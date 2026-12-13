@@ -68,7 +68,11 @@ Object.assign(P, {
   info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
   qr:'<rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/>',
   file:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
-  shirt:'<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>'
+  shirt:'<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>',
+  vote:'<path d="m9 12 2 2 4-4"/><path d="M5 7c0-1.1.9-2 2-2h10a2 2 0 0 1 2 2v12H5V7Z"/><path d="M22 19H2"/>',
+  chart:'<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+  plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',
+  trash:'<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>'
 });
 const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ''}</svg>`;
 /* Botón de sonido de los videos de noticias */
@@ -2516,9 +2520,11 @@ function vigilarRol(user) {
       privRole = r;
       updateAuthUI();
       if (isMemberUI()) { iniciarEscuchasDeMiembro(); upsertMiembro(); }
-      if (coordUI()) { showFab(); loadAllInscripciones(); }
+      if (coordUI()) { showFab(); loadAllInscripciones(); if (typeof syncEncuestaCoordVotos === 'function') syncEncuestaCoordVotos(); }
+      else if (typeof pararEncuestaCoordVotos === 'function') pararEncuestaCoordVotos();
       try { if (document.querySelector('.p-modal')) openAuthModal(); } catch (e) {}
       try { refreshBadges(); } catch (e) {}
+      if (currentSection === 'encuestas' && typeof renderEncuestasView === 'function') renderEncuestasView();
     }, () => {});
   } catch (e) {}
 }
@@ -2692,6 +2698,7 @@ async function loadAllInscripciones() {
     allInscripciones = arr.filter((x) => !migradas.has(x.id)).sort((a, b) => String(b.actualizado || '').localeCompare(String(a.actualizado || '')));
     sincronizarDirectorio();
     if (currentSection === 'comunidad') renderComunidadView();
+    if (currentSection === 'encuestas' && encVistaTab === 'resultados') renderEncuestasView();
     if (fb.setDoc) fb.setDoc(fb.doc(fb.db, 'site', 'stats'), { inscritos: allInscripciones.length }, { merge: true }).catch(() => {});
   } catch (e) {}
 }
@@ -2800,7 +2807,7 @@ function bajarA(id, smooth) {
   clearTimeout(ajusteScroll);
   ajusteScroll = setTimeout(() => { reajustarDestino(); setTimeout(reajustarDestino, 1200); }, 1000);
 }
-const VISTAS = ['comunidad', 'biblioteca', 'juegos'];
+const VISTAS = ['comunidad', 'biblioteca', 'juegos', 'encuestas'];
 function mostrarPagina(cual) {
   const feed = $('#feed');
   if (feed) feed.classList.toggle('hide', VISTAS.includes(cual));
@@ -2822,6 +2829,7 @@ function irA(destino, opt = {}) {
     currentSection = id;
     if (id === 'comunidad') renderComunidadView();
     else if (id === 'biblioteca') renderBibliotecaView();
+    else if (id === 'encuestas') renderEncuestasView();
     else renderJuegosView();
     if (opt.scroll !== false) window.scrollTo({ top: 0, behavior: 'auto' });
     marcarNav(id);
@@ -2899,10 +2907,11 @@ const NAV_CONOCENOS = [
   ['galeria', 'Galería', 'image'],
   ['biblioteca', 'Biblioteca', 'library'],
   ['juegos', 'Juegos', 'gamepad'],
+  ['encuestas', 'Encuestas y votaciones', 'vote'],
   ['unete', 'Únete a JUMA', 'userplus']
 ];
 /* Qué entrada del menú se ilumina según la parte de la página que se está viendo */
-const NAV_DE_SECCION = { biblioteca: 'biblioteca', juegos: 'juegos', inicio: 'inicio', quienes: 'quienes', vive: 'vive', domingos: 'domingos', pilares: 'domingos', consolata: 'consolata', mapa: 'consolata', identidad: 'consolata', santos: 'santos', formacion: 'formacion', fe: 'fe', areas: 'fe', novedades: 'novedades', testimonios: 'novedades', galeria: 'galeria', 'muro-sec': 'galeria', logo: 'unete', unete: 'unete', comunidad: 'comunidad' };
+const NAV_DE_SECCION = { biblioteca: 'biblioteca', juegos: 'juegos', encuestas: 'encuestas', inicio: 'inicio', quienes: 'quienes', vive: 'vive', domingos: 'domingos', pilares: 'domingos', consolata: 'consolata', mapa: 'consolata', identidad: 'consolata', santos: 'santos', formacion: 'formacion', fe: 'fe', areas: 'fe', novedades: 'novedades', testimonios: 'novedades', galeria: 'galeria', 'muro-sec': 'galeria', logo: 'unete', unete: 'unete', comunidad: 'comunidad' };
 let navActual = 'inicio';
 function seccionDeElemento(id) {
   if (NAV_DE_SECCION[id]) return NAV_DE_SECCION[id];
@@ -2916,12 +2925,13 @@ function marcarNav(id) {
     if (a.dataset.nav === navActual) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
   $$('#tabbar [data-tb]').forEach((t) => {
-    const on = (t.dataset.tb === 'noticias' && navActual === 'novedades') || (t.dataset.tb === 'inicio' && navActual !== 'novedades' && navActual !== 'comunidad' && navActual !== 'biblioteca' && navActual !== 'juegos');
+    const on = (t.dataset.tb === 'noticias' && navActual === 'novedades') || (t.dataset.tb === 'inicio' && navActual !== 'novedades' && navActual !== 'comunidad' && navActual !== 'biblioteca' && navActual !== 'juegos' && navActual !== 'encuestas');
     if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
   });
 }
 function navItem(k, t, i, extra = '') {
-  return `<a class="nav-it" href="#${k}" data-nav="${k}" data-view-target="${k}"${k === 'novedades' ? ' id="nav-nov"' : ''}${k === 'comunidad' ? ' id="nav-comunidad"' : ''}>${ic(i)}<span>${esc(t)}</span>${extra}</a>`;
+  const badge = k === 'encuestas' ? '<span class="num hide" id="side-enc-badge"></span>' : extra;
+  return `<a class="nav-it" href="#${k}" data-nav="${k}" data-view-target="${k}"${k === 'novedades' ? ' id="nav-nov"' : ''}${k === 'comunidad' ? ' id="nav-comunidad"' : ''}>${ic(i)}<span>${esc(t)}</span>${badge}</a>`;
 }
 function datosCabecera() {
   const d = (myProfile && myProfile.datos) || {};
@@ -2961,7 +2971,8 @@ function renderShell() {
       ${coord || editor ? `<nav class="nav-group" aria-label="Coordinación"><h2>Coordinación</h2>
         ${coord ? `<button type="button" class="nav-it" data-coord-panel="ins">${ic('users')}<span>Inscritos</span></button>
         <button type="button" class="nav-it" data-coord-panel="qr">${ic('camera')}<span>Asistencia con QR</span></button>
-        <button type="button" class="nav-it" data-coord-panel="cum">${ic('cake')}<span>Cumpleaños y flyers</span></button>` : ''}
+        <button type="button" class="nav-it" data-coord-panel="cum">${ic('cake')}<span>Cumpleaños y flyers</span></button>
+        <button type="button" class="nav-it" data-open-encuestas-admin>${ic('chart')}<span>Encuestas y resultados</span></button>` : ''}
         <button type="button" class="nav-it" data-coord-panel="">${ic('edit')}<span>Editar la página</span></button>
       </nav>` : ''}
       ${isAuth
@@ -3259,9 +3270,11 @@ function setBadge(sel, n) {
 function refreshBadges() {
   const chat = getUnreadChatCount();
   const notif = getUnreadNotifCount();
+  const encPend = typeof getPendingEncuestasCount === 'function' ? getPendingEncuestasCount() : 0;
   /* Barra superior, menú lateral, barra inferior del teléfono y botón de mensajes del perfil */
   ['#top-chat-badge', '#side-chat-badge', '#tab-chat-badge', '#profile-chat-badge'].forEach((b) => setBadge(b, chat));
   ['#top-notif-badge', '#side-notif-badge'].forEach((b) => setBadge(b, notif));
+  ['#side-enc-badge', '#gm-enc-badge'].forEach((b) => setBadge(b, encPend));
   const bell = $('#btn-top-notif'); if (bell) bell.setAttribute('aria-label', notif ? `Notificaciones, ${notif} nueva${notif === 1 ? '' : 's'}` : 'Notificaciones');
   const msg = $('#btn-top-chat'); if (msg) msg.setAttribute('aria-label', chat ? `Mensajes, ${chat} sin leer` : 'Mensajes');
   try {
@@ -3324,7 +3337,7 @@ function openNotificationsModal() {
 /* Hoja «Secciones» (barra inferior del teléfono): las mismas entradas del menú lateral */
 function openGuestMenuModal() {
   const isAuth = !!currentUser;
-  const item = (k, t, i) => `<button type="button" class="nav-it" data-guest-nav="${k}"${seccionDeElemento(currentSection) === k ? ' aria-current="page"' : ''}>${ic(i)}<span>${esc(t)}</span></button>`;
+  const item = (k, t, i) => `<button type="button" class="nav-it" data-guest-nav="${k}"${seccionDeElemento(currentSection) === k ? ' aria-current="page"' : ''}>${ic(i)}<span>${esc(t)}</span>${k === 'encuestas' ? '<span class="num hide" id="gm-enc-badge"></span>' : ''}</button>`;
   const html = `<div class="overlay overlay-sheet" role="dialog" aria-modal="true" aria-labelledby="gm-t">
     <div class="sheet sheet-auto" style="max-width:440px">
       <div class="chat-top notif-head">
@@ -3344,13 +3357,15 @@ function openGuestMenuModal() {
         </div>`}
         ${coordUI() || isEditor() ? `<div class="nav-group" style="margin-top:10px"><h2>Coordinación</h2>
           ${coordUI() ? `<button type="button" class="nav-it" data-coord-panel="qr">${ic('camera')}<span>Asistencia con QR</span></button>
-          <button type="button" class="nav-it" data-coord-panel="cum">${ic('cake')}<span>Cumpleaños y flyers</span></button>` : ''}
+          <button type="button" class="nav-it" data-coord-panel="cum">${ic('cake')}<span>Cumpleaños y flyers</span></button>
+          <button type="button" class="nav-it" data-open-encuestas-admin>${ic('chart')}<span>Encuestas y resultados</span></button>` : ''}
           <button type="button" class="nav-it" data-coord-panel="">${ic('edit')}<span>Editar la página</span></button>
         </div>` : ''}
       </div>
     </div>
   </div>`;
   openModal(html, 'guest-menu');
+  refreshBadges();
 }
 
 /* Busca a un miembro por uid en el directorio (o en las planillas si eres coordinador). */
@@ -3751,6 +3766,7 @@ function renderComunidadView() {
           <div style="display:flex;flex-wrap:wrap;gap:10px">
             ${isJumaMember ? `<button type="button" class="btn btn-white btn-sm" data-open-auth>${ic('idcard')}Mi carnet con QR</button>` : `<button type="button" class="btn btn-white btn-sm" data-open-auth>${ic('user')}Mi perfil</button>`}
             <button type="button" class="btn btn-blue btn-sm" data-open-chat>${ic('msg')}Abrir chat</button>
+            <button type="button" class="btn btn-soft btn-sm" data-view-target="encuestas" style="background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.4)">${ic('vote')}Encuestas y votaciones</button>
             <button type="button" class="btn btn-soft btn-sm" data-open-notifs style="background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.4)">${ic('bell')}Notificaciones</button>
           </div>
         </div>
@@ -3866,6 +3882,7 @@ function updateAuthUI() {
   renderShell();
   refreshBadges();
   if (currentSection === 'comunidad') renderComunidadView();
+  if (currentSection === 'encuestas') renderEncuestasView();
 }
 
 document.addEventListener('input', (e) => {
@@ -4129,6 +4146,13 @@ document.addEventListener('click', (e) => {
     return;
   }
   if (e.target.closest('[data-cargar-mas]')) { e.preventDefault(); cargarMas(); return; }
+  if (e.target.closest('[data-open-encuestas-admin]')) {
+    e.preventDefault();
+    if (modalRoot.firstChild) closeModal();
+    if (typeof encVistaTab !== 'undefined') encVistaTab = coordUI() ? 'resultados' : 'votar';
+    switchSection('encuestas');
+    return;
+  }
   const coordBtn = e.target.closest('[data-coord-panel]');
   if (coordBtn) {
     e.preventDefault();
@@ -5074,11 +5098,13 @@ function iniciarEscuchasDeMiembro() {
     }, () => {});
     escuchas.push(un);
   } catch (e) {}
+  if (typeof iniciarEscuchasEncuestas === 'function') iniciarEscuchasEncuestas();
 }
 function pararEscuchasDeMiembro() {
   escuchas.forEach((f) => { try { f(); } catch (e) {} });
   escuchas = [];
   chatPorConsulta.clear();
+  if (typeof pararEscuchasEncuestas === 'function') pararEscuchasEncuestas();
 }
 
 /* ===================== muro de mensajes (moderado) ===================== */
@@ -5185,7 +5211,7 @@ async function initFirebase() {
       db = fs.getFirestore(a);
     }
     fb = { app: a, db, auth: au.getAuth(a), au };
-    ['doc', 'getDoc', 'setDoc', 'deleteDoc', 'updateDoc', 'collection', 'addDoc', 'getDocs', 'query', 'where', 'orderBy', 'limit', 'onSnapshot', 'serverTimestamp', 'increment', 'arrayUnion'].forEach((k) => { fb[k] = fs[k]; });
+    ['doc', 'getDoc', 'setDoc', 'deleteDoc', 'updateDoc', 'collection', 'addDoc', 'getDocs', 'query', 'where', 'orderBy', 'limit', 'onSnapshot', 'serverTimestamp', 'increment', 'arrayUnion', 'Timestamp'].forEach((k) => { fb[k] = fs[k]; });
     try {
       /* Contenido público de la página (lectura pública en las reglas) */
       fb.onSnapshot(fb.doc(fb.db, 'site', 'config'), (snap) => {
@@ -5297,7 +5323,8 @@ function handleUser(u, force = false) {
     vigilarRol(u);
     iniciarPresencia();
     if (isMemberUI()) { iniciarEscuchasDeMiembro(); upsertMiembro(); }
-    if (coordUI()) { showFab(); loadAllInscripciones(); }
+    if (coordUI()) { showFab(); loadAllInscripciones(); if (typeof syncEncuestaCoordVotos === 'function') syncEncuestaCoordVotos(); }
+    if (currentSection === 'encuestas' && typeof renderEncuestasView === 'function') renderEncuestasView();
     registrarTokenPush(false);
     refreshBadges();
     abrirChatPendiente();
@@ -8149,6 +8176,1177 @@ document.addEventListener('click', (e) => {
   }
   setTimeout(showHello, 1800);
 })();
+
+/* ===================== encuestas y votaciones (solo inscritos; estilo Google Forms; monitor en tiempo real para coordinadores) ===================== */
+const ENC_COLORS = ['#2452C8', '#16A34A', '#F59E0B', '#DC2626', '#7C3AED', '#0891B2', '#DB2777', '#4F46E5', '#65A30D', '#EA580C'];
+let encuestasList = [];
+let encuestasCargadas = false;
+let encSelId = '';
+let encVistaTab = 'votar'; // 'votar' | 'resultados' | 'crear'
+const encBorradores = new Map();
+const encErrores = new Set();
+let encEnviando = false;
+const misVotosEncuestas = new Map();
+const misVotosUnsubs = new Map();
+let encListUnsub = null;
+const encCoordVotos = new Map();
+let encCoordVotosUnsub = null;
+let encCoordVotosId = '';
+let encMonitorSearch = '';
+let encMonitorFilter = '';
+let encBuilder = null;
+let encBuilderSaving = false;
+let encTickTimer = 0;
+
+function encTimeMs(v) {
+  if (!v) return 0;
+  if (typeof v.toMillis === 'function') return v.toMillis();
+  if (typeof v.seconds === 'number') return v.seconds * 1000;
+  if (v.creado && typeof v.creado.toMillis === 'function') return v.creado.toMillis();
+  if (v.creado && typeof v.creado.seconds === 'number') return v.creado.seconds * 1000;
+  return Date.parse(v.fecha || v.actualizado || '') || 0;
+}
+function encInicioMs(enc) {
+  if (!enc) return 0;
+  if (enc.inicioAt) return encTimeMs(enc.inicioAt);
+  return enc.fechaInicio ? (Date.parse(enc.fechaInicio) || 0) : 0;
+}
+function encCierreMs(enc) {
+  if (!enc) return 0;
+  if (enc.cierreAt) return encTimeMs(enc.cierreAt);
+  return enc.fechaLimite ? (Date.parse(enc.fechaLimite) || 0) : 0;
+}
+function encFmtMs(ms) {
+  if (!ms) return '';
+  try {
+    return new Date(ms).toLocaleString('es-VE', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+  } catch (e) { return ''; }
+}
+function encRestante(targetMs, now = Date.now()) {
+  const diff = targetMs - now;
+  if (diff <= 0) return '0m';
+  const mins = Math.ceil(diff / 60000);
+  if (mins < 60) return `${mins} min`;
+  const hrs = Math.floor(mins / 60);
+  const remM = mins % 60;
+  if (hrs < 24) return remM ? `${hrs}h ${remM}m` : `${hrs}h`;
+  const days = Math.floor(hrs / 24);
+  const remH = hrs % 24;
+  return remH ? `${days}d ${remH}h` : `${days}d`;
+}
+function encToLocalInput(ms) {
+  if (!ms) return '';
+  const d = new Date(ms);
+  if (isNaN(d.getTime())) return '';
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function encEstado(enc, now = Date.now()) {
+  const inicioMs = encInicioMs(enc);
+  const cierreMs = encCierreMs(enc);
+  if (!enc || enc.activa === false) {
+    return { code: 'cerrada', label: 'Cerrada', pillCls: 'closed', open: false, inicioMs, cierreMs };
+  }
+  if (inicioMs && now < inicioMs) {
+    return { code: 'programada', label: 'Programada', pillCls: 'sched', open: false, inicioMs, cierreMs };
+  }
+  if (cierreMs && now > cierreMs) {
+    return { code: 'vencida', label: 'Finalizada', pillCls: 'closed', open: false, inicioMs, cierreMs };
+  }
+  return { code: 'abierta', label: 'Abierta', pillCls: 'open', open: true, inicioMs, cierreMs };
+}
+function encFmtFecha(v) {
+  const ms = encTimeMs(v);
+  if (!ms) return 'Reciente';
+  return encFmtMs(ms);
+}
+function getPendingEncuestasCount() {
+  if (!currentUser || !isMemberUI()) return 0;
+  return encuestasList.filter((e) => e && encEstado(e).open && !misVotosEncuestas.get(e.id)).length;
+}
+function encNuevoBorradorBuilder(src = null) {
+  if (src) {
+    return {
+      editId: src.id,
+      titulo: String(src.titulo || ''),
+      descripcion: String(src.descripcion || ''),
+      activa: src.activa !== false,
+      fechaInicio: encToLocalInput(encInicioMs(src)),
+      fechaLimite: encToLocalInput(encCierreMs(src)),
+      preguntas: (Array.isArray(src.preguntas) ? src.preguntas : []).map((q, qi) => ({
+        id: String(q.id || ('q' + (qi + 1))),
+        texto: String(q.texto || ''),
+        tipo: q.tipo === 'multiple' ? 'multiple' : 'single',
+        obligatoria: q.obligatoria !== false,
+        opciones: (Array.isArray(q.opciones) && q.opciones.length ? q.opciones : ['', '']).map((o) => String(o || ''))
+      }))
+    };
+  }
+  return {
+    editId: '',
+    titulo: '',
+    descripcion: '',
+    activa: true,
+    fechaInicio: '',
+    fechaLimite: '',
+    preguntas: [{ id: 'q_' + Date.now().toString(36), texto: '', tipo: 'single', obligatoria: true, opciones: ['', ''] }]
+  };
+}
+function encValidarEncuestaActual() {
+  if (!encuestasList.length) { encSelId = ''; return null; }
+  let cur = encuestasList.find((e) => e.id === encSelId);
+  if (!cur) {
+    cur = encuestasList.find((e) => encEstado(e).open && !misVotosEncuestas.get(e.id))
+      || encuestasList.find((e) => encEstado(e).open)
+      || encuestasList.find((e) => encEstado(e).code === 'programada')
+      || encuestasList[0];
+    encSelId = cur ? cur.id : '';
+  }
+  return cur || null;
+}
+function pararEncuestaCoordVotos() {
+  if (encCoordVotosUnsub) { try { encCoordVotosUnsub(); } catch (e) {} encCoordVotosUnsub = null; }
+  encCoordVotosId = '';
+}
+function syncEncuestaCoordVotos() {
+  if (!coordUI() || !fb || !fb.db || !fb.onSnapshot || !encSelId || encVistaTab !== 'resultados') {
+    pararEncuestaCoordVotos();
+    return;
+  }
+  if (encCoordVotosId === encSelId && encCoordVotosUnsub) return;
+  pararEncuestaCoordVotos();
+  const targetId = encSelId;
+  encCoordVotosId = targetId;
+  try {
+    encCoordVotosUnsub = fb.onSnapshot(fb.collection(fb.db, 'encuestas', targetId, 'votos'), (snap) => {
+      const arr = [];
+      snap.forEach((d) => arr.push(Object.assign({ id: d.id }, d.data())));
+      arr.sort((a, b) => encTimeMs(b) - encTimeMs(a));
+      encCoordVotos.set(targetId, arr);
+      if (currentSection === 'encuestas' && encVistaTab === 'resultados' && encSelId === targetId) {
+        renderEncuestasView();
+      }
+    }, () => {});
+  } catch (e) {}
+}
+function sincronizarMisVotosListeners() {
+  if (!currentUser || !isMemberUI() || !fb || !fb.db || !fb.onSnapshot) return;
+  const uid = currentUser.uid;
+  const activos = new Set(encuestasList.map((e) => e.id));
+  for (const [eid, un] of misVotosUnsubs.entries()) {
+    if (!activos.has(eid)) {
+      try { un(); } catch (e) {}
+      misVotosUnsubs.delete(eid);
+      misVotosEncuestas.delete(eid);
+    }
+  }
+  encuestasList.forEach((enc) => {
+    if (misVotosUnsubs.has(enc.id)) return;
+    try {
+      const un = fb.onSnapshot(fb.doc(fb.db, 'encuestas', enc.id, 'votos', uid), (snap) => {
+        misVotosEncuestas.set(enc.id, snap.exists() ? Object.assign({ id: snap.id }, snap.data()) : null);
+        refreshBadges();
+        if (currentSection === 'encuestas' && encVistaTab === 'votar') renderEncuestasView();
+      }, () => {});
+      misVotosUnsubs.set(enc.id, un);
+    } catch (e) {}
+  });
+}
+function encOrdenarLista() {
+  const rank = { abierta: 0, programada: 1, vencida: 2, cerrada: 3 };
+  encuestasList.sort((a, b) => {
+    const ea = encEstado(a), eb = encEstado(b);
+    const ra = rank[ea.code] ?? 9, rb = rank[eb.code] ?? 9;
+    if (ra !== rb) return ra - rb;
+    if (ea.code === 'programada') return (ea.inicioMs || 0) - (eb.inicioMs || 0);
+    return encTimeMs(b) - encTimeMs(a);
+  });
+}
+function encAsegurarTimer() {
+  if (encTickTimer) return;
+  encTickTimer = setInterval(() => {
+    const hayTemporizador = encuestasList.some((e) => encInicioMs(e) > 0 || encCierreMs(e) > 0);
+    if (!hayTemporizador) return;
+    encOrdenarLista();
+    refreshBadges();
+    if (currentSection === 'encuestas' && encVistaTab !== 'crear') renderEncuestasView();
+  }, 15000);
+}
+function iniciarEscuchasEncuestas() {
+  if (encListUnsub || !currentUser || !isMemberUI() || !fb || !fb.db || !fb.onSnapshot) return;
+  encAsegurarTimer();
+  try {
+    encListUnsub = fb.onSnapshot(fb.collection(fb.db, 'encuestas'), (snap) => {
+      const arr = [];
+      snap.forEach((d) => arr.push(Object.assign({ id: d.id }, d.data())));
+      encuestasList = arr;
+      encOrdenarLista();
+      encuestasCargadas = true;
+      sincronizarMisVotosListeners();
+      refreshBadges();
+      if (currentSection === 'encuestas' && encVistaTab !== 'crear') {
+        if (coordUI() && encVistaTab === 'resultados') syncEncuestaCoordVotos();
+        renderEncuestasView();
+      }
+    }, () => { encuestasCargadas = true; });
+  } catch (e) {}
+}
+function pararEscuchasEncuestas() {
+  if (encTickTimer) { clearInterval(encTickTimer); encTickTimer = 0; }
+  if (encListUnsub) { try { encListUnsub(); } catch (e) {} encListUnsub = null; }
+  for (const un of misVotosUnsubs.values()) { try { un(); } catch (e) {} }
+  misVotosUnsubs.clear();
+  misVotosEncuestas.clear();
+  pararEncuestaCoordVotos();
+  encCoordVotos.clear();
+  encuestasList = [];
+  encuestasCargadas = false;
+  encSelId = '';
+  encVistaTab = 'votar';
+  encBorradores.clear();
+  encErrores.clear();
+  encBuilder = null;
+  encMonitorSearch = '';
+  encMonitorFilter = '';
+}
+function encDonutSvg(counts, totalSelections) {
+  const r = 56, cx = 74, cy = 74, circ = 2 * Math.PI * r;
+  if (!totalSelections) {
+    return `<svg width="148" height="148" viewBox="0 0 148 148" role="img" aria-label="Sin votos aún">
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#E2E8F0" stroke-width="22"/>
+      <text x="${cx}" y="${cy - 2}" text-anchor="middle" font-size="22" font-weight="900" fill="#061536">0</text>
+      <text x="${cx}" y="${cy + 16}" text-anchor="middle" font-size="11" font-weight="700" fill="#64748B">votos</text>
+    </svg>`;
+  }
+  let offset = 0;
+  const segs = counts.map((c, idx) => {
+    if (!c) return '';
+    const len = (c / totalSelections) * circ;
+    const color = ENC_COLORS[idx % ENC_COLORS.length];
+    const el = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${color}" stroke-width="22" stroke-dasharray="${len.toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})"/>`;
+    offset += len;
+    return el;
+  }).join('');
+  return `<svg width="148" height="148" viewBox="0 0 148 148" role="img" aria-label="Gráfica de cantidades">
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#EEF2F7" stroke-width="22"/>
+    ${segs}
+    <text x="${cx}" y="${cy - 2}" text-anchor="middle" font-size="22" font-weight="900" fill="#061536">${totalSelections}</text>
+    <text x="${cx}" y="${cy + 16}" text-anchor="middle" font-size="11" font-weight="700" fill="#64748B">selecciones</text>
+  </svg>`;
+}
+function encResponderMapa(voto, qid) {
+  const r = voto && voto.respuestas && voto.respuestas[qid];
+  return Array.isArray(r) ? r.map(Number).filter((n) => Number.isInteger(n) && n >= 0) : [];
+}
+function encClaveNombre(n) {
+  return String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+}
+function encInscritosUnicos() {
+  const fuente = [].concat(miembros || [], (allInscripciones || []).map((r) => normalizeMember(r)).filter(Boolean));
+  const conCuenta = new Set(fuente.filter((x) => x && !x.sinCuenta && x.nombre).map((x) => encClaveNombre(x.nombre)));
+  const map = new Map();
+  fuente.forEach((m) => {
+    const id = m && (m.uid || m.id);
+    if (!id) return;
+    const nombre = String(m.nombre || m.primerNombre || ((m.datos && (m.datos.nombres || '') + ' ' + (m.datos.apellidos || '')) || '')).trim() || 'Inscrito';
+    if (m.sinCuenta && conCuenta.has(encClaveNombre(nombre))) return;
+    const prev = map.get(id);
+    if (!prev || (!m.sinCuenta && prev.sinCuenta)) {
+      map.set(id, { uid: id, nombre, sinCuenta: !!m.sinCuenta });
+    }
+  });
+  return Array.from(map.values()).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+}
+function encTotalInscritosEstimado() {
+  return encInscritosUnicos().length;
+}
+function encNoHanVotado(votos) {
+  const votedUids = new Set((votos || []).map((v) => v.uid || v.id));
+  const votedNames = new Set((votos || []).map((v) => encClaveNombre(v.nombre)).filter(Boolean));
+  return encInscritosUnicos().filter((m) => !votedUids.has(m.uid) && (!m.sinCuenta || !votedNames.has(encClaveNombre(m.nombre))));
+}
+function encVotosFiltradosHtml(enc, votos) {
+  const qTxt = encMonitorSearch.toLowerCase().trim();
+  const [fQid, fOptStr] = encMonitorFilter ? encMonitorFilter.split(':') : ['', ''];
+  const fOpt = fOptStr !== '' && fOptStr != null ? Number(fOptStr) : -1;
+  const preguntas = Array.isArray(enc.preguntas) ? enc.preguntas : [];
+  const filtrados = (votos || []).filter((v) => {
+    if (qTxt && !String(v.nombre || '').toLowerCase().includes(qTxt)) return false;
+    if (fQid && fOpt >= 0) {
+      if (!encResponderMapa(v, fQid).includes(fOpt)) return false;
+    }
+    return true;
+  });
+  if (!filtrados.length) {
+    return `<div style="padding:18px;text-align:center;color:var(--muted);font-size:14px;background:var(--paper);border-radius:12px;border:1px dashed var(--line-2)">No hay votos que coincidan con este filtro.</div>`;
+  }
+  return filtrados.map((v) => {
+    const resumen = preguntas.map((q, qi) => {
+      const idxs = encResponderMapa(v, q.id);
+      const opts = Array.isArray(q.opciones) ? q.opciones : [];
+      const txt = idxs.map((i) => opts[i]).filter(Boolean).join(', ') || 'Sin respuesta';
+      return `<div style="font-size:13px;color:var(--ink);line-height:1.4"><b>${qi + 1}. ${esc(q.texto)}:</b> <span style="color:var(--royal-d);font-weight:700">${esc(txt)}</span></div>`;
+    }).join('');
+    const ini = String(v.nombre || 'M').trim().charAt(0).toUpperCase();
+    return `<div class="person" style="flex-direction:column;align-items:stretch;gap:8px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0">
+          <span class="avatar" style="width:36px;height:36px;font-size:14px;flex:0 0 auto"><span aria-hidden="true">${esc(ini)}</span></span>
+          <div style="min-width:0">
+            <b style="font-size:14.5px;color:var(--navy);display:block">${esc(v.nombre || 'Inscrito')}</b>
+            <small style="font-size:12px;color:var(--muted)">${esc(v.rol || 'Participante')}</small>
+          </div>
+        </div>
+        <span style="font-size:12px;color:var(--muted);font-weight:600">${esc(encFmtFecha(v))}</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px;padding:8px 10px;border-radius:10px;background:var(--paper);border:1px solid var(--line)">${resumen}</div>
+    </div>`;
+  }).join('');
+}
+function renderEncuestasBuilderHtml() {
+  if (!encBuilder) encBuilder = encNuevoBorradorBuilder();
+  const b = encBuilder;
+  return `
+    <div class="enc-gf-wrap">
+      <div class="enc-gf-head">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+          <span class="enc-pill voted">${ic('edit')}${b.editId ? 'Editar encuesta' : 'Nueva encuesta'}</span>
+          <button type="button" class="btn btn-ghost btn-sm" data-enc-cancel-builder>${ic('back')}Volver</button>
+        </div>
+        <h2 style="margin-bottom:14px">${b.editId ? 'Editar preguntas de la encuesta' : 'Crear encuesta o votación'}</h2>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div>
+            <label for="enc-b-title" style="display:block;font-size:13px;font-weight:800;color:var(--navy);margin-bottom:4px">Título de la encuesta *</label>
+            <input id="enc-b-title" type="text" maxlength="140" value="${esc(b.titulo)}" placeholder="Ej: Elección de fecha para el próximo retiro" class="chat-input" style="width:100%;min-height:44px;background:var(--paper)" data-enc-b-title>
+          </div>
+          <div>
+            <label for="enc-b-desc" style="display:block;font-size:13px;font-weight:800;color:var(--navy);margin-bottom:4px">Descripción o instrucciones (opcional)</label>
+            <textarea id="enc-b-desc" rows="2" maxlength="1000" placeholder="Explica brevemente de qué trata esta votación…" class="chat-input" style="width:100%;padding:10px 12px;background:var(--paper);resize:vertical" data-enc-b-desc>${esc(b.descripcion)}</textarea>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px">
+            <div>
+              <label for="enc-b-inicio" style="display:block;font-size:13px;font-weight:800;color:var(--navy);margin-bottom:4px">Programar apertura (opcional)</label>
+              <input id="enc-b-inicio" type="datetime-local" value="${esc(b.fechaInicio || '')}" class="chat-input" style="width:100%;min-height:42px;background:var(--paper)" data-enc-b-inicio>
+              <small style="display:block;margin-top:3px;font-size:11.5px;color:var(--muted)">Si lo dejas vacío, abre de inmediato.</small>
+            </div>
+            <div>
+              <label for="enc-b-cierre" style="display:block;font-size:13px;font-weight:800;color:var(--navy);margin-bottom:4px">Hora límite de cierre (opcional)</label>
+              <input id="enc-b-cierre" type="datetime-local" value="${esc(b.fechaLimite || '')}" class="chat-input" style="width:100%;min-height:42px;background:var(--paper)" data-enc-b-cierre>
+              <small style="display:block;margin-top:3px;font-size:11.5px;color:var(--muted)">Al llegar esta hora se cierra sola.</small>
+            </div>
+          </div>
+          <label style="display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--ink);cursor:pointer">
+            <input type="checkbox" ${b.activa ? 'checked' : ''} data-enc-b-active style="width:18px;height:18px;accent-color:var(--royal)">
+            <span>Encuesta habilitada (desmarca si quieres mantenerla pausada)</span>
+          </label>
+        </div>
+      </div>
+
+      ${b.preguntas.map((q, qi) => `
+        <div class="enc-q-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap">
+            <b style="font-size:14px;color:var(--royal)">Pregunta ${qi + 1}</b>
+            <div style="display:flex;align-items:center;gap:8px">
+              <select class="chat-input" style="min-height:36px;padding:0 10px;background:var(--paper);font-size:13px;font-weight:700" data-enc-b-qtype="${qi}" aria-label="Tipo de pregunta">
+                <option value="single"${q.tipo === 'single' ? ' selected' : ''}>Opción única (1 voto)</option>
+                <option value="multiple"${q.tipo === 'multiple' ? ' selected' : ''}>Opción múltiple (varias)</option>
+              </select>
+              ${b.preguntas.length > 1 ? `<button type="button" class="btn btn-ghost btn-sm" style="min-height:36px;padding:0 10px;color:#B91C1C" data-enc-b-del-q="${qi}" title="Quitar pregunta">${ic('trash')}Quitar</button>` : ''}
+            </div>
+          </div>
+          <input type="text" maxlength="220" value="${esc(q.texto)}" placeholder="Escribe la pregunta aquí…" class="chat-input" style="width:100%;min-height:44px;background:var(--paper);margin-bottom:12px" data-enc-b-qtxt="${qi}">
+          <div style="display:flex;flex-direction:column;gap:8px">
+            ${q.opciones.map((opt, oi) => `
+              <div style="display:flex;align-items:center;gap:8px">
+                <span style="font-size:13px;font-weight:800;color:var(--muted);width:20px;text-align:center">${oi + 1}.</span>
+                <input type="text" maxlength="140" value="${esc(opt)}" placeholder="Opción ${oi + 1}" class="chat-input" style="flex:1;min-height:40px;background:var(--paper)" data-enc-b-opt="${qi}:${oi}">
+                ${q.opciones.length > 2 ? `<button type="button" class="x-btn" style="width:36px;height:36px;min-height:36px" data-enc-b-del-opt="${qi}:${oi}" aria-label="Quitar opción">${ic('x')}</button>` : ''}
+              </div>
+            `).join('')}
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;flex-wrap:wrap">
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              <button type="button" class="btn btn-ghost btn-sm" style="min-height:36px" data-enc-b-add-opt="${qi}">${ic('plus')}Agregar opción</button>
+              <button type="button" class="btn btn-ghost btn-sm" style="min-height:36px" data-enc-b-fill-members="${qi}" title="Carga los nombres de los inscritos como opciones para premios">${ic('users')}Cargar inscritos</button>
+            </div>
+            <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer">
+              <input type="checkbox" ${q.obligatoria ? 'checked' : ''} data-enc-b-qreq="${qi}" style="width:16px;height:16px;accent-color:var(--royal)">
+              <span>Obligatoria</span>
+            </label>
+          </div>
+        </div>
+      `).join('')}
+
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:4px">
+        <button type="button" class="btn btn-ghost" data-enc-b-add-q>${ic('plus')}Agregar otra pregunta</button>
+        <button type="button" class="btn btn-primary" data-enc-b-save ${encBuilderSaving ? 'disabled' : ''}>${ic('check')}${encBuilderSaving ? 'Guardando…' : (b.editId ? 'Guardar cambios' : 'Publicar encuesta')}</button>
+      </div>
+    </div>`;
+}
+function renderEncuestasFormularioHtml(enc) {
+  const miVoto = misVotosEncuestas.get(enc.id) || null;
+  const preguntas = Array.isArray(enc.preguntas) ? enc.preguntas : [];
+  const borrador = encBorradores.get(enc.id) || {};
+  const est = encEstado(enc);
+  const tiempoInfo = est.code === 'programada'
+    ? `Abre el ${encFmtMs(est.inicioMs)} (en ${encRestante(est.inicioMs)})`
+    : (est.cierreMs ? (est.code === 'abierta' ? `Hora límite: ${encFmtMs(est.cierreMs)} · quedan ${encRestante(est.cierreMs)}` : `Cerró: ${encFmtMs(est.cierreMs)}`) : '');
+  const header = `
+    <div class="enc-gf-head">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span class="enc-pill ${est.pillCls}">${est.open ? 'Votación abierta' : (est.code === 'programada' ? 'Programada' : 'Votación cerrada')}</span>
+          ${tiempoInfo ? `<span style="font-size:12.5px;color:var(--royal-d);font-weight:700">${ic('clock')} ${esc(tiempoInfo)}</span>` : ''}
+        </div>
+        <span style="font-size:12.5px;color:var(--muted);font-weight:700">${preguntas.length} pregunta${preguntas.length === 1 ? '' : 's'}</span>
+      </div>
+      <h2>${esc(enc.titulo)}</h2>
+      ${enc.descripcion ? `<p>${esc(enc.descripcion)}</p>` : ''}
+      <div style="margin-top:12px;padding:9px 12px;border-radius:10px;background:#F8FAFC;border:1px solid var(--line);font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:8px">
+        <span style="color:var(--royal);display:inline-flex">${ic('lock')}</span>
+        <span>Tu voto es privado para los demás inscritos. Solo la coordinación puede ver el conteo y quién gana.</span>
+      </div>
+    </div>`;
+
+  if (miVoto) {
+    return `
+      <div class="enc-gf-wrap">
+        ${header}
+        <div class="enc-done">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+            <span class="ico-badge" style="background:#DCFCE7;color:#166534">${ic('check')}</span>
+            <div>
+              <h3 style="margin:0;font-size:20px;color:var(--navy)">¡Tu voto ha sido registrado!</h3>
+              <small style="color:var(--muted);font-size:13px">Enviado el ${esc(encFmtFecha(miVoto))}</small>
+            </div>
+          </div>
+          <p style="margin:6px 0 14px;font-size:14.5px;color:var(--muted)">Gracias por participar. Los resultados no son públicos para mantener la imparcialidad de la votación.</p>
+          <details class="profile-acc" style="border:1px solid var(--line);border-radius:12px;background:var(--paper)">
+            <summary style="padding:11px 14px;font-size:13.5px">Ver lo que elegiste</summary>
+            <div style="padding:0 14px 12px;display:flex;flex-direction:column;gap:8px">
+              ${preguntas.map((q, qi) => {
+                const idxs = encResponderMapa(miVoto, q.id);
+                const opts = Array.isArray(q.opciones) ? q.opciones : [];
+                const txt = idxs.map((i) => opts[i]).filter(Boolean).join(', ') || 'Sin respuesta';
+                return `<div style="font-size:13.5px;color:var(--ink)"><b>${qi + 1}. ${esc(q.texto)}</b><br><span style="color:var(--royal);font-weight:700">${esc(txt)}</span></div>`;
+              }).join('')}
+            </div>
+          </details>
+        </div>
+      </div>`;
+  }
+
+  if (!est.open) {
+    const tit = est.code === 'programada'
+      ? `Esta votación abre el ${encFmtMs(est.inicioMs)}`
+      : (est.code === 'vencida' ? 'Tiempo límite cumplido' : 'Esta votación ya fue cerrada');
+    const desc = est.code === 'programada'
+      ? `Está programada para iniciar automáticamente en ${encRestante(est.inicioMs)}.`
+      : (est.code === 'vencida'
+        ? `El plazo para votar terminó el ${encFmtMs(est.cierreMs)}.`
+        : 'La coordinación cerró la recepción de respuestas para esta encuesta.');
+    return `
+      <div class="enc-gf-wrap">
+        ${header}
+        <div class="enc-q-card" style="text-align:center;padding:28px 20px">
+          <span class="ico-big" aria-hidden="true">${ic(est.code === 'programada' ? 'clock' : 'lock')}</span>
+          <b style="display:block;font-size:17px;color:var(--navy);margin-bottom:4px">${esc(tit)}</b>
+          <p style="margin:0;font-size:14px;color:var(--muted)">${esc(desc)}</p>
+        </div>
+      </div>`;
+  }
+
+  return `
+    <form class="enc-gf-wrap" id="enc-vote-form" data-enc-id="${esc(enc.id)}">
+      ${header}
+      ${preguntas.map((q, qi) => {
+        const sel = Array.isArray(borrador[q.id]) ? borrador[q.id] : [];
+        const isMulti = q.tipo === 'multiple';
+        const isErr = encErrores.has(q.id);
+        const opts = Array.isArray(q.opciones) ? q.opciones : [];
+        return `
+          <div class="enc-q-card${isErr ? ' is-err' : ''}" data-enc-qcard="${esc(q.id)}">
+            <div class="enc-q-title">
+              <span class="enc-q-num">${qi + 1}</span>
+              <span>${esc(q.texto)}${q.obligatoria !== false ? '<span class="enc-req" title="Obligatoria">*</span>' : ''}</span>
+            </div>
+            <div style="font-size:12.5px;color:var(--muted);margin:-6px 0 12px;font-weight:600">${isMulti ? 'Puedes marcar varias opciones' : 'Elige una sola opción'}</div>
+            <div class="enc-opts">
+              ${opts.map((opt, oi) => {
+                const checked = sel.includes(oi);
+                return `<label class="enc-opt${checked ? ' sel' : ''}">
+                  <input type="${isMulti ? 'checkbox' : 'radio'}" name="enc-q-${esc(q.id)}" value="${oi}" data-enc-opt="${esc(enc.id)}:${esc(q.id)}:${oi}:${isMulti ? 'm' : 's'}" ${checked ? 'checked' : ''}>
+                  <span>${esc(opt)}</span>
+                </label>`;
+              }).join('')}
+            </div>
+            ${isErr ? `<div style="margin-top:10px;font-size:12.5px;font-weight:700;color:#DC2626">Esta pregunta es obligatoria.</div>` : ''}
+          </div>`;
+      }).join('')}
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:6px 2px">
+        <button type="button" class="btn btn-ghost btn-sm" data-enc-clear-draft="${esc(enc.id)}">Limpiar selección</button>
+        <button type="submit" class="btn btn-primary" ${encEnviando ? 'disabled' : ''}>${ic('send')}${encEnviando ? 'Enviando voto…' : 'Enviar voto'}</button>
+      </div>
+    </form>`;
+}
+function encAnalizarPregunta(q, votos) {
+  const opts = Array.isArray(q.opciones) ? q.opciones : [];
+  const counts = opts.map(() => 0);
+  const votersByOpt = opts.map(() => []);
+  let totalSelections = 0;
+  let qVotersCount = 0;
+  (votos || []).forEach((v) => {
+    const sel = encResponderMapa(v, q.id);
+    if (sel.length) qVotersCount++;
+    sel.forEach((idx) => {
+      if (idx >= 0 && idx < opts.length) {
+        counts[idx]++;
+        totalSelections++;
+        votersByOpt[idx].push(v);
+      }
+    });
+  });
+  const maxCount = counts.length ? Math.max(...counts) : 0;
+  const ganadoresIdx = maxCount > 0 ? counts.map((c, i) => (c === maxCount ? i : -1)).filter((i) => i >= 0) : [];
+  const denom = q.tipo === 'multiple' ? (qVotersCount || 1) : (totalSelections || 1);
+  return { opts, counts, votersByOpt, totalSelections, qVotersCount, maxCount, ganadoresIdx, denom };
+}
+function renderEncuestasResultadosHtml(enc) {
+  const votos = encCoordVotos.get(enc.id) || [];
+  const totalVotos = votos.length;
+  const totalInscritos = encTotalInscritosEstimado();
+  const pctPart = totalInscritos > 0 ? Math.min(100, Math.round((totalVotos / totalInscritos) * 100)) : 0;
+  const preguntas = Array.isArray(enc.preguntas) ? enc.preguntas : [];
+  const faltan = encNoHanVotado(votos);
+  const est = encEstado(enc);
+  const analisis = preguntas.map((q) => encAnalizarPregunta(q, votos));
+  const labelGana = est.open ? 'Va ganando' : 'Ganador';
+
+  return `
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <div class="com-card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px">
+            <span class="enc-pill live"><i></i>Monitor en tiempo real</span>
+            <span class="enc-pill ${est.pillCls}">${est.label}</span>
+            ${est.cierreMs ? `<span style="font-size:12.5px;color:var(--muted);font-weight:700">${est.open ? 'Cierra ' + esc(encFmtMs(est.cierreMs)) + ' (' + esc(encRestante(est.cierreMs)) + ')' : 'Límite: ' + esc(encFmtMs(est.cierreMs))}</span>` : ''}
+            ${est.code === 'programada' ? `<span style="font-size:12.5px;color:var(--royal-d);font-weight:700">Abre: ${esc(encFmtMs(est.inicioMs))}</span>` : ''}
+          </div>
+          <h2 style="margin:4px 0 0;font-size:22px;color:var(--navy)">${esc(enc.titulo)}</h2>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <button type="button" class="btn btn-ghost btn-sm" data-enc-toggle-active="${esc(enc.id)}">${ic(enc.activa ? 'lock' : 'check')}${enc.activa ? 'Cerrar votación' : 'Reabrir votación'}</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-enc-edit="${esc(enc.id)}">${ic('edit')}Editar</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-enc-csv="${esc(enc.id)}">${ic('download')}CSV</button>
+          <button type="button" class="btn btn-ghost btn-sm" style="color:#B91C1C" data-enc-delete="${esc(enc.id)}">${ic('trash')}Eliminar</button>
+        </div>
+      </div>
+
+      <div class="enc-kpis">
+        <div class="enc-kpi"><small>Total de votos</small><b>${totalVotos}</b></div>
+        <div class="enc-kpi"><small>Inscritos en directorio</small><b>${totalInscritos || '—'}</b></div>
+        <div class="enc-kpi"><small>Participación</small><b>${totalInscritos ? pctPart + '%' : '—'}</b></div>
+      </div>
+
+      <div class="com-card">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px">
+          <div>
+            <b class="com-h">${ic('star')}${est.open ? 'Quién va ganando por categoría' : 'Ganadores de la encuesta'}</b>
+            <small style="font-size:12.5px;color:var(--muted);display:block">${est.open ? 'Liderazgo actual en tiempo real (solo visible para coordinadores).' : 'Resultado final según los votos recibidos.'}</small>
+          </div>
+        </div>
+        <div class="enc-win-grid">
+          ${preguntas.map((q, qi) => {
+            const a = analisis[qi];
+            if (!a.ganadoresIdx.length) {
+              return `<div class="enc-win-card empty"><small style="font-size:12px;font-weight:700;color:var(--muted)">${qi + 1}. ${esc(q.texto)}</small><b style="font-size:14.5px;color:var(--muted)">Sin votos aún</b></div>`;
+            }
+            const empate = a.ganadoresIdx.length > 1;
+            const nombres = a.ganadoresIdx.map((i) => a.opts[i]).join(' · ');
+            const pct = a.totalSelections ? Math.min(100, Math.round((a.maxCount / a.denom) * 100)) : 0;
+            return `<div class="enc-win-card${empate ? ' tie' : ''}">
+              <small style="font-size:12px;font-weight:800;color:${empate ? '#1E40AF' : '#92400E'}">${qi + 1}. ${esc(q.texto)}</small>
+              <b style="font-size:16px;color:var(--navy)">${empate ? '⚖️ Empate: ' : '🏆 '}${esc(nombres)}</b>
+              <span style="font-size:12.5px;font-weight:700;color:var(--ink)">${a.maxCount} voto${a.maxCount === 1 ? '' : 's'} (${pct}%)${empate ? ' c/u' : ''}</span>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+
+      ${preguntas.map((q, qi) => {
+        const { opts, counts, votersByOpt, totalSelections, qVotersCount, ganadoresIdx, denom } = analisis[qi];
+        const hayEmpate = ganadoresIdx.length > 1;
+        return `
+          <div class="com-card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:16px">
+              <div>
+                <span style="font-size:12px;font-weight:800;color:var(--royal);text-transform:uppercase;letter-spacing:.04em">Pregunta ${qi + 1} · ${q.tipo === 'multiple' ? 'Opción múltiple' : 'Opción única'}</span>
+                <h3 style="margin:3px 0 0;font-size:18px;color:var(--navy)">${esc(q.texto)}</h3>
+              </div>
+              <span style="font-size:13px;font-weight:700;color:var(--muted)">${qVotersCount} respuesta${qVotersCount === 1 ? '' : 's'}</span>
+            </div>
+            <div class="enc-chart-grid">
+              <div class="enc-bars">
+                ${opts.map((opt, oi) => {
+                  const c = counts[oi];
+                  const pct = totalSelections ? Math.min(100, Math.round((c / denom) * 100)) : 0;
+                  const color = ENC_COLORS[oi % ENC_COLORS.length];
+                  const esTop = ganadoresIdx.includes(oi);
+                  return `
+                    <div class="enc-bar-row">
+                      <div class="enc-bar-top">
+                        <span class="enc-bar-lbl"><i class="enc-dot" style="background:${color}"></i><span>${esc(opt)}</span>${esTop ? `<span class="enc-pill win" style="padding:2px 8px;font-size:11px">${hayEmpate ? '⚖️ Empate' : '🏆 ' + labelGana}</span>` : ''}</span>
+                        <span class="enc-bar-val">${c} voto${c === 1 ? '' : 's'} (${pct}%)</span>
+                      </div>
+                      <div class="enc-bar-track"><div class="enc-bar-fill" style="width:${pct}%;background:${color}"></div></div>
+                    </div>`;
+                }).join('')}
+              </div>
+              <div class="enc-donut-wrap">
+                ${encDonutSvg(counts, totalSelections)}
+                <small style="font-size:12px;color:var(--muted);font-weight:600">Distribución visual</small>
+              </div>
+            </div>
+            <div class="enc-voters-box">
+              <b style="font-size:13.5px;color:var(--navy)">¿Quiénes votaron por cada opción?</b>
+              ${opts.map((opt, oi) => {
+                const list = votersByOpt[oi];
+                const color = ENC_COLORS[oi % ENC_COLORS.length];
+                return `
+                  <details class="enc-voters-opt"${list.length > 0 && list.length <= 20 ? ' open' : ''}>
+                    <summary>
+                      <span style="display:flex;align-items:center;gap:8px"><i class="enc-dot" style="background:${color}"></i>${esc(opt)}</span>
+                      <span style="color:var(--royal);font-weight:800">${list.length}</span>
+                    </summary>
+                    ${list.length ? `<div class="enc-chips">${list.map((v) => `<span class="enc-chip">${esc(v.nombre || 'Inscrito')} <small>· ${esc(encFmtFecha(v))}</small></span>`).join('')}</div>` : `<div style="margin-top:6px;font-size:12.5px;color:var(--muted)">Nadie ha votado por esta opción todavía.</div>`}
+                  </details>`;
+              }).join('')}
+            </div>
+          </div>`;
+      }).join('')}
+
+      <div class="com-card">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px">
+          <div>
+            <b class="com-h">${ic('users')}Monitor individual de votantes (${totalVotos})</b>
+            <small style="font-size:12.5px;color:var(--muted);display:block">Filtra por nombre o por la opción que eligieron.</small>
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+          <input type="search" id="enc-mon-search" value="${esc(encMonitorSearch)}" placeholder="Buscar votante por nombre…" class="chat-input" style="flex:1 1 200px;min-height:42px;background:var(--paper)">
+          <select id="enc-mon-filter" class="chat-input" style="flex:1 1 220px;min-height:42px;background:var(--paper);font-size:13.5px" aria-label="Filtrar por opción votada">
+            <option value="">Todas las respuestas</option>
+            ${preguntas.map((q, qi) => (Array.isArray(q.opciones) ? q.opciones : []).map((opt, oi) => {
+              const key = `${q.id}:${oi}`;
+              return `<option value="${esc(key)}"${encMonitorFilter === key ? ' selected' : ''}>P${qi + 1}: ${esc(opt)}</option>`;
+            }).join('')).join('')}
+          </select>
+        </div>
+        <div id="enc-mon-voters-list" style="display:flex;flex-direction:column;gap:10px">
+          ${encVotosFiltradosHtml(enc, votos)}
+        </div>
+      </div>
+
+      <div class="com-card">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px">
+          <div>
+            <b class="com-h">${ic('calcheck')}Control de participación: quién votó y quién no</b>
+            <small style="font-size:12.5px;color:var(--muted);display:block">Seguimiento en tiempo real de todos los inscritos.</small>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px">
+          <div style="padding:12px 14px;border-radius:14px;background:#F0FDF4;border:1px solid #BBF7D0">
+            <b style="display:flex;align-items:center;justify-content:space-between;font-size:14px;color:#166534;margin-bottom:8px">
+              <span>Ya votaron</span><span>${totalVotos}</span>
+            </b>
+            ${votos.length ? `<div class="enc-chips">${votos.map((v) => `<span class="enc-chip" style="border-color:#BBF7D0">${esc(v.nombre || 'Inscrito')} <small>· ${esc(encFmtFecha(v))}</small></span>`).join('')}</div>` : `<p style="margin:0;font-size:13px;color:#166534;opacity:.8">Nadie ha votado todavía.</p>`}
+          </div>
+          <div style="padding:12px 14px;border-radius:14px;background:#F8FAFC;border:1px solid var(--line)">
+            <b style="display:flex;align-items:center;justify-content:space-between;font-size:14px;color:var(--navy);margin-bottom:8px">
+              <span>No han votado</span><span>${faltan.length}</span>
+            </b>
+            ${faltan.length ? `<div class="enc-chips">${faltan.map((m) => `<span class="enc-chip">${esc(m.nombre)}${m.sinCuenta ? ' <small>(sin cuenta)</small>' : ''}</span>`).join('')}</div>` : `<p style="margin:0;font-size:13px;color:var(--muted)">¡Todos los inscritos del directorio han votado!</p>`}
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+function renderEncuestasView() {
+  const el = $('#view-encuestas');
+  if (!el) return;
+  if (!currentUser) {
+    el.innerHTML = `
+      <div class="wrap" style="padding:60px 20px;text-align:center">
+        <span class="ico-big" aria-hidden="true">${ic('vote')}</span>
+        <h2 class="h-display h-lg">Encuestas y Votaciones · Solo Inscritos</h2>
+        <p class="body" style="max-width:54ch;margin:12px auto 24px">Inicia sesión con tu cuenta de JUMA Duaca para participar en las votaciones activas.</p>
+        <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap">
+          <button type="button" class="btn btn-primary" data-open-auth>${ic('login')}Iniciar sesión</button>
+          <button type="button" class="btn btn-ghost" data-open-form>${ic('userplus')}Quiero ser parte</button>
+        </div>
+      </div>`;
+    return;
+  }
+  if (!isMemberUI()) {
+    el.innerHTML = `
+      <div class="wrap" style="padding:60px 20px;text-align:center">
+        <span class="ico-big" aria-hidden="true">${ic('edit')}</span>
+        <h2 class="h-display h-lg">Solo los inscritos pueden votar</h2>
+        <p class="body" style="max-width:56ch;margin:12px auto 24px">Ya iniciaste sesión como <b>${esc(currentUser.email || currentUser.displayName || 'usuario')}</b>, pero necesitas completar tu planilla de inscripción en JUMA para poder votar en las encuestas.</p>
+        <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap">
+          <button type="button" class="btn btn-primary" data-open-form>${ic('edit')}Llenar mi planilla</button>
+          <button type="button" class="btn btn-ghost" data-open-auth>${ic('user')}Ver mi cuenta</button>
+        </div>
+      </div>`;
+    return;
+  }
+  if (!fb || !fb.db) {
+    el.innerHTML = `
+      <div class="wrap" style="padding:60px 20px;text-align:center">
+        <span class="ico-big" aria-hidden="true">${ic('vote')}</span>
+        <h2 class="h-display h-lg">Encuestas y votaciones</h2>
+        <p class="body" style="max-width:54ch;margin:12px auto 0">Conéctate a internet para cargar las encuestas activas y enviar tu voto.</p>
+      </div>`;
+    return;
+  }
+
+  const isCoord = coordUI();
+  if (!isCoord && encVistaTab !== 'votar') encVistaTab = 'votar';
+  const cur = encValidarEncuestaActual();
+  if (isCoord && encVistaTab === 'resultados' && cur) syncEncuestaCoordVotos();
+  else pararEncuestaCoordVotos();
+
+  const headerHtml = `
+    <div class="enc-head">
+      <div>
+        <p class="eyebrow" style="margin:0 0 6px">Participación JUMA</p>
+        <h1 class="h-display h-lg" style="margin:0">Encuestas y votaciones</h1>
+      </div>
+      ${isCoord ? `<button type="button" class="btn btn-primary btn-sm" data-enc-new>${ic('plus')}Nueva encuesta</button>` : ''}
+    </div>
+    ${isCoord ? `
+      <div class="enc-subtabs">
+        <button type="button" class="enc-tab${encVistaTab === 'votar' ? ' active' : ''}" data-enc-tab="votar">${ic('vote')}Formulario (Votar)</button>
+        <button type="button" class="enc-tab${encVistaTab === 'resultados' ? ' active' : ''}" data-enc-tab="resultados">${ic('chart')}Resultados en vivo</button>
+        <button type="button" class="enc-tab${encVistaTab === 'crear' ? ' active' : ''}" data-enc-tab="crear">${ic('plus')}${encBuilder && encBuilder.editId ? 'Editar encuesta' : 'Cargar preguntas'}</button>
+      </div>` : ''}`;
+
+  if (isCoord && encVistaTab === 'crear') {
+    el.innerHTML = `<div class="enc-wrap">${headerHtml}${renderEncuestasBuilderHtml()}</div>`;
+    return;
+  }
+
+  if (!encuestasCargadas && !encuestasList.length) {
+    el.innerHTML = `<div class="enc-wrap">${headerHtml}<div class="com-card" style="text-align:center;padding:36px 20px"><div class="loading" aria-label="Cargando encuestas"><i></i><i></i><i></i></div><p style="margin:8px 0 0;color:var(--muted);font-size:14px">Cargando encuestas…</p></div></div>`;
+    return;
+  }
+
+  if (!encuestasList.length) {
+    el.innerHTML = `<div class="enc-wrap">${headerHtml}
+      <div class="com-card" style="text-align:center;padding:42px 20px">
+        <span class="ico-big" aria-hidden="true">${ic('vote')}</span>
+        <h2 style="margin:0 0 6px;font-size:20px;color:var(--navy)">No hay encuestas publicadas todavía</h2>
+        <p style="margin:0 auto;max-width:48ch;color:var(--muted);font-size:14.5px">${isCoord ? 'Pulsa «Nueva encuesta» para cargar las preguntas y abrir la primera votación.' : 'Cuando los coordinadores publiquen una votación, aparecerá aquí para que puedas participar.'}</p>
+      </div></div>`;
+    return;
+  }
+
+  const listHtml = `
+    <div class="enc-list">
+      ${encuestasList.map((e) => {
+        const yaVote = !!misVotosEncuestas.get(e.id);
+        const sel = cur && cur.id === e.id;
+        const pCount = Array.isArray(e.preguntas) ? e.preguntas.length : 0;
+        const est = encEstado(e);
+        const subTime = est.code === 'programada'
+          ? `Abre: ${encFmtMs(est.inicioMs)}`
+          : (est.cierreMs ? `${est.open ? 'Límite' : 'Cerró'}: ${encFmtMs(est.cierreMs)}` : encFmtFecha(e));
+        return `
+          <div class="enc-item${sel ? ' active' : ''}">
+            <div class="enc-item-top">
+              <span class="enc-pill ${est.pillCls}">${est.label}</span>
+              ${yaVote ? `<span class="enc-pill voted">${ic('check')}Votado</span>` : ''}
+            </div>
+            <b style="font-size:16.5px;color:var(--navy);line-height:1.25">${esc(e.titulo)}</b>
+            <small style="color:var(--muted);font-size:12.5px">${pCount} pregunta${pCount === 1 ? '' : 's'} · ${esc(subTime)}</small>
+            <div style="display:flex;gap:8px;margin-top:auto;padding-top:4px;flex-wrap:wrap">
+              <button type="button" class="btn ${sel && encVistaTab === 'votar' ? 'btn-primary' : 'btn-ghost'} btn-sm" style="flex:1;min-height:38px" data-enc-select="${esc(e.id)}">${yaVote ? 'Ver mi voto' : (est.open ? 'Votar' : 'Ver')}</button>
+              ${isCoord ? `<button type="button" class="btn ${sel && encVistaTab === 'resultados' ? 'btn-primary' : 'btn-ghost'} btn-sm" style="min-height:38px" data-enc-results="${esc(e.id)}" title="Resultados en vivo">${ic('chart')}Resultados</button>` : ''}
+            </div>
+          </div>`;
+      }).join('')}
+    </div>`;
+
+  const bodyHtml = cur
+    ? (isCoord && encVistaTab === 'resultados' ? renderEncuestasResultadosHtml(cur) : renderEncuestasFormularioHtml(cur))
+    : '';
+
+  el.innerHTML = `<div class="enc-wrap">${headerHtml}${listHtml}${bodyHtml}</div>`;
+}
+async function encGuardarBuilder() {
+  if (!coordUI() || !fb || !fb.db || encBuilderSaving || !encBuilder) return;
+  const b = encBuilder;
+  const titulo = b.titulo.trim();
+  if (!titulo) { showToast('Escribe un título para la encuesta.'); return; }
+  const preguntasLimpias = b.preguntas.map((q, qi) => ({
+    id: String(q.id || ('q' + (qi + 1))),
+    texto: String(q.texto || '').trim(),
+    tipo: q.tipo === 'multiple' ? 'multiple' : 'single',
+    obligatoria: q.obligatoria !== false,
+    opciones: (q.opciones || []).map((o) => String(o || '').trim()).filter(Boolean)
+  }));
+  for (let i = 0; i < preguntasLimpias.length; i++) {
+    if (!preguntasLimpias[i].texto) { showToast(`Escribe el texto de la pregunta ${i + 1}.`); return; }
+    if (preguntasLimpias[i].opciones.length < 2) { showToast(`La pregunta ${i + 1} necesita al menos 2 opciones.`); return; }
+  }
+  const inicioDate = b.fechaInicio ? new Date(b.fechaInicio) : null;
+  const cierreDate = b.fechaLimite ? new Date(b.fechaLimite) : null;
+  if (inicioDate && isNaN(inicioDate.getTime())) { showToast('Fecha de inicio no válida.'); return; }
+  if (cierreDate && isNaN(cierreDate.getTime())) { showToast('Hora límite de cierre no válida.'); return; }
+  if (inicioDate && cierreDate && cierreDate.getTime() <= inicioDate.getTime()) {
+    showToast('La hora límite de cierre debe ser posterior a la hora de inicio.');
+    return;
+  }
+  encBuilderSaving = true;
+  renderEncuestasView();
+  try {
+    const { fullName } = datosCabecera();
+    const ahora = new Date().toISOString();
+    const toTs = (d) => (d ? (fb.Timestamp && fb.Timestamp.fromDate ? fb.Timestamp.fromDate(d) : d) : null);
+    const payload = {
+      titulo: titulo.slice(0, 140),
+      descripcion: b.descripcion.trim().slice(0, 1000),
+      preguntas: preguntasLimpias,
+      activa: !!b.activa,
+      fechaInicio: inicioDate ? inicioDate.toISOString() : '',
+      fechaLimite: cierreDate ? cierreDate.toISOString() : '',
+      inicioAt: toTs(inicioDate),
+      cierreAt: toTs(cierreDate),
+      creadoPorUid: miUid(),
+      creadoPorNombre: fullName.slice(0, 80),
+      actualizado: fb.serverTimestamp(),
+      fecha: ahora
+    };
+    if (b.editId) {
+      await fb.updateDoc(fb.doc(fb.db, 'encuestas', b.editId), payload);
+      encSelId = b.editId;
+      showToast('Encuesta actualizada.');
+    } else {
+      payload.creado = fb.serverTimestamp();
+      const ref = await fb.addDoc(fb.collection(fb.db, 'encuestas'), payload);
+      encSelId = ref.id;
+      showToast('Encuesta publicada para todos los inscritos.');
+    }
+    encBuilder = null;
+    encVistaTab = 'votar';
+  } catch (err) {
+    showToast('No se pudo guardar la encuesta. Verifica tu conexión o permisos.');
+  } finally {
+    encBuilderSaving = false;
+    renderEncuestasView();
+  }
+}
+async function encEliminarEncuesta(eid) {
+  if (!coordUI() || !fb || !fb.db || !eid) return;
+  if (!confirm('¿Eliminar esta encuesta y todos sus votos? Esta acción no se puede deshacer.')) return;
+  try {
+    const votosSnap = await fb.getDocs(fb.collection(fb.db, 'encuestas', eid, 'votos'));
+    await Promise.all(votosSnap.docs.map((d) => fb.deleteDoc(d.ref)));
+    await fb.deleteDoc(fb.doc(fb.db, 'encuestas', eid));
+    encCoordVotos.delete(eid);
+    if (encSelId === eid) encSelId = '';
+    encVistaTab = 'votar';
+    showToast('Encuesta eliminada.');
+    renderEncuestasView();
+  } catch (err) {
+    showToast('No se pudo eliminar la encuesta.');
+  }
+}
+function encExportarCsv(eid) {
+  const enc = encuestasList.find((e) => e.id === eid);
+  const votos = encCoordVotos.get(eid) || [];
+  if (!enc) return;
+  const preguntas = Array.isArray(enc.preguntas) ? enc.preguntas : [];
+  const csvEsc = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const headers = ['Votante', 'Rol', 'Fecha y hora'].concat(preguntas.map((q, i) => `P${i + 1}: ${q.texto}`));
+  const rows = [headers.map(csvEsc).join(',')];
+  votos.forEach((v) => {
+    const cols = [v.nombre || 'Inscrito', v.rol || 'Participante', encFmtFecha(v)];
+    preguntas.forEach((q) => {
+      const opts = Array.isArray(q.opciones) ? q.opciones : [];
+      const txt = encResponderMapa(v, q.id).map((i) => opts[i]).filter(Boolean).join(' | ');
+      cols.push(txt);
+    });
+    rows.push(cols.map(csvEsc).join(','));
+  });
+  const blob = new Blob(['\uFEFF' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `resultados-${String(enc.titulo || 'encuesta').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40)}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+document.addEventListener('click', async (e) => {
+  const rootEnc = $('#view-encuestas');
+  if (!rootEnc || !rootEnc.contains(e.target)) return;
+
+  const selBtn = e.target.closest('[data-enc-select]');
+  if (selBtn) {
+    encSelId = selBtn.dataset.encSelect;
+    encVistaTab = 'votar';
+    encErrores.clear();
+    renderEncuestasView();
+    return;
+  }
+  const resBtn = e.target.closest('[data-enc-results]');
+  if (resBtn && coordUI()) {
+    encSelId = resBtn.dataset.encResults;
+    encVistaTab = 'resultados';
+    encMonitorSearch = '';
+    encMonitorFilter = '';
+    renderEncuestasView();
+    return;
+  }
+  const tabBtn = e.target.closest('[data-enc-tab]');
+  if (tabBtn && coordUI()) {
+    const t = tabBtn.dataset.encTab;
+    encVistaTab = t;
+    if (t === 'crear' && !encBuilder) encBuilder = encNuevoBorradorBuilder();
+    renderEncuestasView();
+    return;
+  }
+  if (e.target.closest('[data-enc-new]') && coordUI()) {
+    encBuilder = encNuevoBorradorBuilder();
+    encVistaTab = 'crear';
+    renderEncuestasView();
+    return;
+  }
+  if (e.target.closest('[data-enc-cancel-builder]')) {
+    encBuilder = null;
+    encVistaTab = 'votar';
+    renderEncuestasView();
+    return;
+  }
+  const editBtn = e.target.closest('[data-enc-edit]');
+  if (editBtn && coordUI()) {
+    const enc = encuestasList.find((x) => x.id === editBtn.dataset.encEdit);
+    if (enc) {
+      encBuilder = encNuevoBorradorBuilder(enc);
+      encVistaTab = 'crear';
+      renderEncuestasView();
+    }
+    return;
+  }
+  const toggleBtn = e.target.closest('[data-enc-toggle-active]');
+  if (toggleBtn && coordUI() && fb && fb.db) {
+    const enc = encuestasList.find((x) => x.id === toggleBtn.dataset.encToggleActive);
+    if (enc) {
+      try {
+        await fb.updateDoc(fb.doc(fb.db, 'encuestas', enc.id), { activa: !enc.activa, actualizado: fb.serverTimestamp() });
+        showToast(enc.activa ? 'Votación cerrada.' : 'Votación abierta.');
+      } catch (err) { showToast('No se pudo cambiar el estado.'); }
+    }
+    return;
+  }
+  const delBtn = e.target.closest('[data-enc-delete]');
+  if (delBtn && coordUI()) {
+    encEliminarEncuesta(delBtn.dataset.encDelete);
+    return;
+  }
+  const csvBtn = e.target.closest('[data-enc-csv]');
+  if (csvBtn && coordUI()) {
+    encExportarCsv(csvBtn.dataset.encCsv);
+    return;
+  }
+  const clrBtn = e.target.closest('[data-enc-clear-draft]');
+  if (clrBtn) {
+    encBorradores.delete(clrBtn.dataset.encClearDraft);
+    encErrores.clear();
+    renderEncuestasView();
+    return;
+  }
+  if (e.target.closest('[data-enc-b-add-q]') && encBuilder) {
+    encBuilder.preguntas.push({ id: 'q_' + Date.now().toString(36) + '_' + encBuilder.preguntas.length, texto: '', tipo: 'single', obligatoria: true, opciones: ['', ''] });
+    renderEncuestasView();
+    return;
+  }
+  const delQ = e.target.closest('[data-enc-b-del-q]');
+  if (delQ && encBuilder && encBuilder.preguntas.length > 1) {
+    encBuilder.preguntas.splice(+delQ.dataset.encBDelQ, 1);
+    renderEncuestasView();
+    return;
+  }
+  const addOpt = e.target.closest('[data-enc-b-add-opt]');
+  if (addOpt && encBuilder) {
+    const q = encBuilder.preguntas[+addOpt.dataset.encBAddOpt];
+    if (q && q.opciones.length < 60) { q.opciones.push(''); renderEncuestasView(); }
+    return;
+  }
+  const fillMem = e.target.closest('[data-enc-b-fill-members]');
+  if (fillMem && encBuilder) {
+    const q = encBuilder.preguntas[+fillMem.dataset.encBFillMembers];
+    const inscritos = encInscritosUnicos().map((m) => m.nombre).filter(Boolean).slice(0, 60);
+    if (q && inscritos.length >= 2) {
+      q.opciones = inscritos;
+      renderEncuestasView();
+      showToast(`Se cargaron ${inscritos.length} inscritos como opciones.`);
+    } else {
+      showToast('Aún no hay suficientes inscritos cargados en el directorio.');
+    }
+    return;
+  }
+  const delOpt = e.target.closest('[data-enc-b-del-opt]');
+  if (delOpt && encBuilder) {
+    const [qi, oi] = delOpt.dataset.encBDelOpt.split(':').map(Number);
+    const q = encBuilder.preguntas[qi];
+    if (q && q.opciones.length > 2) { q.opciones.splice(oi, 1); renderEncuestasView(); }
+    return;
+  }
+  if (e.target.closest('[data-enc-b-save]') && coordUI()) {
+    encGuardarBuilder();
+  }
+});
+
+document.addEventListener('change', (e) => {
+  const rootEnc = $('#view-encuestas');
+  if (!rootEnc || !rootEnc.contains(e.target)) return;
+
+  const optIn = e.target.closest('[data-enc-opt]');
+  if (optIn) {
+    const [eid, qid, oiStr, mode] = optIn.dataset.encOpt.split(':');
+    const oi = Number(oiStr);
+    const draft = Object.assign({}, encBorradores.get(eid) || {});
+    if (mode === 'm') {
+      const prev = new Set(Array.isArray(draft[qid]) ? draft[qid] : []);
+      if (optIn.checked) prev.add(oi); else prev.delete(oi);
+      draft[qid] = Array.from(prev).sort((a, b) => a - b);
+    } else {
+      draft[qid] = [oi];
+    }
+    encBorradores.set(eid, draft);
+    encErrores.delete(qid);
+    const card = optIn.closest('[data-enc-qcard]');
+    if (card) {
+      card.classList.remove('is-err');
+      $$('.enc-opt', card).forEach((lbl) => {
+        const inp = lbl.querySelector('input');
+        lbl.classList.toggle('sel', !!(inp && inp.checked));
+      });
+    }
+    return;
+  }
+
+  if (e.target.id === 'enc-mon-filter') {
+    encMonitorFilter = e.target.value;
+    const enc = encValidarEncuestaActual();
+    const listEl = $('#enc-mon-voters-list');
+    if (enc && listEl) listEl.innerHTML = encVotosFiltradosHtml(enc, encCoordVotos.get(enc.id) || []);
+    return;
+  }
+
+  if (encBuilder) {
+    if (e.target.hasAttribute('data-enc-b-inicio')) { encBuilder.fechaInicio = e.target.value; return; }
+    if (e.target.hasAttribute('data-enc-b-cierre')) { encBuilder.fechaLimite = e.target.value; return; }
+    if (e.target.hasAttribute('data-enc-b-active')) { encBuilder.activa = e.target.checked; return; }
+    if (e.target.hasAttribute('data-enc-b-qtype')) {
+      const qi = +e.target.dataset.encBQtype;
+      if (encBuilder.preguntas[qi]) encBuilder.preguntas[qi].tipo = e.target.value === 'multiple' ? 'multiple' : 'single';
+      return;
+    }
+    if (e.target.hasAttribute('data-enc-b-qreq')) {
+      const qi = +e.target.dataset.encBQreq;
+      if (encBuilder.preguntas[qi]) encBuilder.preguntas[qi].obligatoria = e.target.checked;
+      return;
+    }
+  }
+});
+
+document.addEventListener('input', (e) => {
+  const rootEnc = $('#view-encuestas');
+  if (!rootEnc || !rootEnc.contains(e.target)) return;
+
+  if (e.target.id === 'enc-mon-search') {
+    encMonitorSearch = e.target.value;
+    const enc = encValidarEncuestaActual();
+    const listEl = $('#enc-mon-voters-list');
+    if (enc && listEl) listEl.innerHTML = encVotosFiltradosHtml(enc, encCoordVotos.get(enc.id) || []);
+    return;
+  }
+  if (!encBuilder) return;
+  if (e.target.hasAttribute('data-enc-b-title')) { encBuilder.titulo = e.target.value; return; }
+  if (e.target.hasAttribute('data-enc-b-desc')) { encBuilder.descripcion = e.target.value; return; }
+  if (e.target.hasAttribute('data-enc-b-inicio')) { encBuilder.fechaInicio = e.target.value; return; }
+  if (e.target.hasAttribute('data-enc-b-cierre')) { encBuilder.fechaLimite = e.target.value; return; }
+  if (e.target.hasAttribute('data-enc-b-qtxt')) {
+    const qi = +e.target.dataset.encBQtxt;
+    if (encBuilder.preguntas[qi]) encBuilder.preguntas[qi].texto = e.target.value;
+    return;
+  }
+  if (e.target.hasAttribute('data-enc-b-opt')) {
+    const [qi, oi] = e.target.dataset.encBOpt.split(':').map(Number);
+    if (encBuilder.preguntas[qi] && encBuilder.preguntas[qi].opciones) encBuilder.preguntas[qi].opciones[oi] = e.target.value;
+  }
+});
+
+document.addEventListener('submit', async (e) => {
+  const formEl = e.target.closest('#enc-vote-form');
+  if (!formEl) return;
+  e.preventDefault();
+  if (encEnviando || !currentUser || !isMemberUI() || !fb || !fb.db) return;
+  const eid = formEl.dataset.encId;
+  const enc = encuestasList.find((x) => x.id === eid);
+  const est = enc ? encEstado(enc) : null;
+  if (!enc || !est || !est.open) {
+    showToast(est && est.code === 'programada' ? 'Esta votación aún no ha abierto.' : 'Esta votación ya fue cerrada.');
+    return;
+  }
+  if (misVotosEncuestas.get(eid)) { showToast('Ya registraste tu voto en esta encuesta.'); return; }
+
+  const draft = encBorradores.get(eid) || {};
+  const preguntas = Array.isArray(enc.preguntas) ? enc.preguntas : [];
+  encErrores.clear();
+  preguntas.forEach((q) => {
+    const sel = Array.isArray(draft[q.id]) ? draft[q.id] : [];
+    if (q.obligatoria !== false && sel.length === 0) encErrores.add(q.id);
+  });
+  if (encErrores.size > 0) {
+    renderEncuestasView();
+    const firstErr = formEl.querySelector('.is-err');
+    if (firstErr) firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    showToast('Responde las preguntas obligatorias marcadas con *.');
+    return;
+  }
+
+  const respuestas = {};
+  preguntas.forEach((q) => {
+    respuestas[q.id] = Array.isArray(draft[q.id]) ? draft[q.id] : [];
+  });
+
+  encEnviando = true;
+  renderEncuestasView();
+  try {
+    const { fullName } = datosCabecera();
+    const rolTxt = privRole === 'admin' ? 'Cuenta maestra' : roleLabel(myRole());
+    await fb.setDoc(fb.doc(fb.db, 'encuestas', eid, 'votos', currentUser.uid), {
+      uid: currentUser.uid,
+      nombre: fullName.slice(0, 100) || 'Inscrito',
+      rol: rolTxt,
+      respuestas,
+      creado: fb.serverTimestamp(),
+      fecha: new Date().toISOString()
+    });
+    encBorradores.delete(eid);
+    encErrores.clear();
+    showToast('¡Tu voto ha sido registrado!');
+  } catch (err) {
+    showToast('No se pudo enviar tu voto. Verifica tu conexión e intenta de nuevo.');
+  } finally {
+    encEnviando = false;
+    renderEncuestasView();
+  }
+});
 
 /* ===================== arranque ===================== */
 let newestSeen = '', oldFiles = [];
