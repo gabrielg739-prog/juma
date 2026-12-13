@@ -287,6 +287,49 @@ service cloud.firestore {
       }
     }
 
+    // ---------- Encuestas y votaciones (solo inscritos votan; solo coordinadores cargan preguntas y ven resultados) ----------
+    match /encuestas/{encuestaId} {
+      allow read: if isMember();
+      allow create, update: if isCoord()
+        && request.resource.data.keys().hasOnly(['titulo', 'descripcion', 'preguntas', 'activa', 'fechaInicio', 'fechaLimite', 'inicioAt', 'cierreAt', 'creadoPorUid', 'creadoPorNombre', 'creado', 'actualizado', 'fecha'])
+        && request.resource.data.titulo is string
+        && request.resource.data.titulo.size() > 0
+        && request.resource.data.titulo.size() <= 140
+        && request.resource.data.get('descripcion', '') is string
+        && request.resource.data.get('descripcion', '').size() <= 1000
+        && request.resource.data.preguntas is list
+        && request.resource.data.preguntas.size() > 0
+        && request.resource.data.preguntas.size() <= 50
+        && request.resource.data.activa is bool;
+      allow delete: if isCoord();
+
+      match /votos/{uid} {
+        function encExists() {
+          return exists(/databases/$(database)/documents/encuestas/$(encuestaId));
+        }
+        function encData() {
+          return get(/databases/$(database)/documents/encuestas/$(encuestaId)).data;
+        }
+        allow get: if isCoord() || (isMember() && uid == request.auth.uid);
+        allow list: if isCoord();
+        allow create: if signedIn()
+          && isMember()
+          && uid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['uid', 'nombre', 'rol', 'respuestas', 'creado', 'fecha'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.nombre is string
+          && request.resource.data.nombre.size() > 0
+          && request.resource.data.nombre.size() <= 100
+          && request.resource.data.respuestas is map
+          && request.resource.data.creado == request.time
+          && encExists()
+          && encData().activa == true
+          && (!('inicioAt' in encData()) || encData().inicioAt == null || request.time >= encData().inicioAt)
+          && (!('cierreAt' in encData()) || encData().cierreAt == null || request.time <= encData().cierreAt);
+        allow delete: if isCoord();
+      }
+    }
+
     // Todo lo demás (por ejemplo tokens antiguos o site/push_estado) queda cerrado para la app.
   }
 }
