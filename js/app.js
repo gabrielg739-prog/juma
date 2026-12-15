@@ -5365,12 +5365,13 @@ async function initFirebase() {
           if (Array.isArray(data.items)) {
             advItems = data.items;
             const sorted = advSortedItems();
-            if (!advSelectedId || !sorted.some((x) => x.id === advSelectedId)) {
-              advSelectedId = sorted[0] ? sorted[0].id : '';
+            if (advSelectedId && !sorted.some((x) => x.id === advSelectedId)) {
+              advSelectedId = '';
             }
             if (currentSection === 'adviento' && typeof advEditing !== 'undefined' && !advEditing && typeof renderAdvientoView === 'function') {
               renderAdvientoView();
             }
+            if (typeof window.__jorielOnAdviento === 'function') window.__jorielOnAdviento();
           }
         }
       }, () => {});
@@ -8135,62 +8136,695 @@ document.addEventListener('click', (e) => {
   const santo = (i) => { const d = $$('.patron-d')[i]; if (!d) return ''; const name = txt(d.querySelector('summary b')); const ps = $$('.pd-txt p', d).map((p) => p.innerHTML); return `<p><b>${esc(name)}</b></p>` + P(ps); };
   const waLinks = () => waNums().map((n) => `<a href="https://wa.me/${n}" target="_blank" rel="noopener">${esc(waLabel(n))}</a>`).join(' o ');
 
+  const INTENT_LABELS = {
+    saludo: 'Saludar a Joriel',
+    despedida_gracias: 'Despedida',
+    identidad_joriel: '¿Quién es Joriel y cómo funciona?',
+    seguimiento_profundizar: 'Profundizar más',
+    seguimiento_tip: 'Dame otro tip',
+    que_puedo_hacer_hoy: '¿Qué puedo hacer hoy en JUMA?',
+    proxima_posada: '🕯️ Próxima Posada y lugar',
+    historia_posadas: '📜 Historia y guión de las Posadas',
+    tips_posadas: '💡 Tips para vivir las Posadas',
+    que_llevar_posada_encuentro: '🎒 Qué llevar y si tiene algún costo',
+    curiosidades_biblia_adviento: '✨ Significado bíblico del Adviento y Navidad',
+    que_es_juma: '¿Qué es JUMA?',
+    reuniones_horario: '¿Cuándo y dónde nos reunimos?',
+    inscripcion: '¿Cómo me inscribo en JUMA?',
+    contacto_coordinadores: 'Contacto con coordinadores',
+    formacion_general: 'Los 5 años de formación y pilares',
+    continente_africa: '1.º año · África (Verde)',
+    continente_america: '2.º año · América (Rojo)',
+    continente_europa: '3.º año · Europa (Blanco)',
+    continente_asia: '4.º año · Asia (Amarillo)',
+    continente_oceania: '5.º año · Oceanía (Azul)',
+    areas_servicio: 'Áreas de servicio',
+    guia_liderazgo_coordinar: '🌟 Liderazgo y servir como encargado',
+    dinamicas_animacion: '🎭 Tips para animar y dinámicas',
+    evangelizar_amigos: '💬 Cómo invitar amigos y evangelizar',
+    relacion_familia_padres: '🏠 Familia, diálogo y permisos',
+    estudio_trabajo_tiempo: '⏳ Organizar estudios, tiempo y JUMA',
+    dudas_fe_iglesia: '⛪ Dudas de fe católica',
+    juegos: '🎮 Juegos de JUMA',
+    tips_juegos: '🕹️ Trucos y tips para los juegos',
+    puntos_rangos: '🏆 Puntos misioneros y ranking',
+    biblioteca_libros: '📚 Biblioteca y Cancionero',
+    encuestas_sorteo: '🗳️ Encuestas y Sorteo',
+    cumpleanos: '🎂 Cumpleaños de JUMA',
+    comunidad_muro: '👥 Comunidad, Muro y Carnet',
+    evangelio_hoy: 'Evangelio de hoy',
+    rosario_misterios: 'Misterios del Rosario hoy',
+    rosario_misionero: 'Rosario Misionero',
+    liturgia_color: 'Color litúrgico de hoy',
+    partes_misa: 'Partes de la Misa',
+    cantos_misa: 'Cantos para la Misa',
+    oraciones: 'Oraciones católicas',
+    tips_vida_oracion: '🙏 Tips para orar cada día',
+    santos_consolata: 'Santos y Beatos de JUMA',
+    mapa_consolata: 'Mapa misionero en el mundo',
+    testimonios: 'Testimonios misioneros',
+    animo_consejo: '💙 Palabra de aliento espiritual',
+    vocacion_proposito: '🌟 Vocación y propósito',
+    app_tecnica_offline: '📲 Usar sin internet e instalar app',
+    como_usar_secciones_app: '🧭 Guía de secciones de la app',
+    actividades_retiros: 'Próximas actividades y retiros',
+    ayuda_general: 'Guía general de temas'
+  };
+
+  /* Memoria conversacional + base de tips y explicaciones profundas estilo Gemini de JUMA */
+  const jCtx = { lastTopic: '', tipIdx: 0, turns: 0, seen: new Set() };
+
+  const JUMA_DEEP = {
+    proxima_posada: {
+      more: 'Cuando entres a <b>Adviento y Posadas</b>, toca la posada del día para abrir su vista individual con el horario de encuentro, el nombre de la casa anfitriona, el botón desplegable <b>«🗺️ Cómo llegar»</b> (mapa interactivo de Duaca) y la liturgia exacta con la lectura bíblica, reflexión y oración.',
+      tips: [
+        'Llega 5–10 minutos antes al punto de encuentro para saludar y caminar juntos con orden hasta la casa anfitriona.',
+        'Lleva el Cancionero de Aguinaldos abierto en tu teléfono (en la Biblioteca) para cantar los aguinaldos y <i>El Travolta de Petare</i> en el compartir.',
+        'Si vas por primera vez o llevas a un amigo, preséntalo con los coordinadores al llegar para hacerlo sentir parte de la familia JUMA.'
+      ]
+    },
+    historia_posadas: {
+      more: 'En la guía de cada posada encontrarás el paso a paso completo: 1) Historia y sentido de las Posadas, 2) Canción inicial por turnos Afuera y Adentro + el coro <i>Tun, tun</i>, 3) Guión de oración con el Acto de Contrición («Jesús, mi Señor y Redentor»), Evangelio + 10 Avemarías, letanías y «Bajo tu amparo», y 4) Lectura de la Biblia Católica, reflexión amplia, explicación y oración universal.',
+      tips: [
+        'Para la canción inicial de pedir posada divídanse en dos grupos claros (los de afuera y los de adentro) y canten todos juntos el coro final <i>Tun, tun</i>.',
+        'La estrella de 7 picos de la piñata tradicional nos recuerda vencer los pecados capitales y recibir con alegría los frutos de la gracia.'
+      ]
+    },
+    reuniones_horario: {
+      more: 'Tu primer domingo en JUMA es súper relajado: empezamos poniéndonos en presencia de Dios, hacemos una dinámica de integración para romper el hielo, compartimos un tema formativo según el continente del año y cerramos con avisos y compartir fraterno.',
+      tips: [
+        'No te preocupes si llegas sin conocer a nadie: en JUMA siempre recibimos con una sonrisa a los nuevos.',
+        'Lleva ropa cómoda, tu Biblia o teléfono con la app descargada y muchas ganas de hacer amigos de fe.'
+      ]
+    },
+    inscripcion: {
+      more: 'Al tocar «Llenar la planilla», completas tus datos personales (y los de tu representante si eres menor de edad), el sistema prepara el mensaje listo y te deja enviarlo directo al WhatsApp del coordinador para activarte en la lista de Comunidad.',
+      tips: [
+        'Una vez inscrito y con sesión iniciada podrás votar en las encuestas, participar en los sorteos al azar, publicar en el muro y aparecer en el ranking oficial.',
+        'Recuerda colocar bien tu fecha de nacimiento en la planilla para que Joriel y todo JUMA te feliciten en tu cumpleaños.'
+      ]
+    },
+    formacion_general: {
+      more: 'El camino dura 5 años inspirados en los cinco continentes del Rosario Misionero: África (Verde), América (Rojo), Europa (Blanco), Asia (Amarillo) y Oceanía (Azul). Cada etapa profundiza en identidad personal, vida comunitaria, espiritualidad allamaniana y proyección misionera.',
+      tips: [
+        'Los 4 pilares —Formación, Evangelización, Animación y Recreación— se equilibran cada mes para crecer tanto en la fe como en la amistad.',
+        'Anota en una libreta una frase o compromiso concreto después de cada tema dominical para llevarlo a tu semana.'
+      ]
+    },
+    areas_servicio: {
+      more: 'Cada área trabaja en equipo bajo la guía de un encargado y un auxiliar: el Coro anima cantos y aguinaldos; Liturgia cuida lecturas, moniciones y oración; Logística organiza espacios, audio y compartir; Animación prepara dinámicas y recreación.',
+      tips: [
+        'No necesitas ser experto para empezar: acércate al encargado del área que más te llame la atención y dile «quiero aprender y ayudar».',
+        'Servir desde lo pequeño —como acomodar sillas, preparar una lectura o recibir a los nuevos— refleja exactamente el espíritu de San José Allamano.'
+      ]
+    },
+    juegos: {
+      more: 'Todos los juegos guardan tus récords y suman puntos misioneros hacia tu perfil. En <b>Huyendo del pecado (Navidad)</b> juegas con Santa Claus huyendo del Grinch y puedes comprar patinetas y mejoras en la tienda; <b>Gran Premio de la Fe</b> es carreras 3D; <b>Palabras JUMA</b> trae 500 niveles y <b>Rueda y pinta</b> 260 niveles únicos.',
+      tips: [
+        'En <i>Huyendo del pecado</i>, sube primero el Imán y el Multiplicador en la tienda para multiplicar rápido tus monedas navideñas y desbloquear patinetas con escudo.',
+        'En <i>Gran Premio de la Fe</i>, si un teléfono va justo de recursos puedes elegir Calidad Media o Baja en Ajustes para correr al máximo de FPS.'
+      ]
+    },
+    puntos_rangos: {
+      more: 'La app calcula automáticamente tu racha diaria y suma puntos por leer reflexiones, explorar secciones de fe, leer la Biblioteca y terminar partidas. Desde <b>Comunidad → Tu Perfil</b> puedes abrir el botón <b>«🏆 Ver ranking de puntos»</b> para ver la tabla de puntos misioneros y el top de Huyendo del pecado.',
+      tips: [
+        'Entrar unos minutos todos los días para leer el Evangelio o una oración mantiene tu racha activa y te da más puntos constantemente.',
+        'Hay 10 rangos misioneros: los últimos rangos exigen constancia semanal, así que combina lectura, asistencia y juegos.'
+      ]
+    },
+    animo_consejo: {
+      more: 'En la vida espiritual todos pasamos momentos secos, cansancio o tristeza. San José Allamano repetía que la santidad consiste en hacer bien las cosas ordinarias de cada día con mucho amor a Dios, sin agobiarse por ser perfectos de golpe.',
+      tips: [
+        'Haz una pausa de 2 minutos hoy, apaga el ruido del teléfono y dile con tus palabras a Jesús exactamente lo que te preocupa.',
+        'No cargues todo solo: conversar con un buen amigo de JUMA o un coordinador siempre aligera la mochila.'
+      ]
+    },
+    tips_vida_oracion: {
+      more: 'Orar no es repetir palabras mecánicamente sino conversar con Dios como con un amigo que te escucha. Puedes empezar con 5 minutos fijos al despertar o antes de dormir: 1) Agradecer algo del día, 2) Leer 3 versículos del Evangelio, 3) Pedir por alguien más.',
+      tips: [
+        'Si te distraes mientras rezas el Rosario o una oración, no te frustres: vuelve suave la atención a Dios cada vez que lo notes; ese regreso también es oración.',
+        'Rezar el Acto de Contrición («Jesús, mi Señor y Redentor») antes de dormir te ayuda a descansar en paz con Dios.'
+      ]
+    },
+    dinamicas_animacion: {
+      more: 'Una buena dinámica en JUMA cumple tres cosas: involucra a todos (sin burlas ni exclusión), dura entre 5 y 12 minutos y deja un mensaje corto que conecta con el tema del encuentro.',
+      tips: [
+        'Si te da pena hablar en público, prepara solo 2 ideas claras en la cabeza, respira hondo, sonríe y mira a 2 o 3 compañeros de confianza.',
+        'Para romper el hielo funciona genial formar parejas o tríos rápidos donde compartan su nombre y una meta o cosa favorita.'
+      ]
+    },
+    evangelizar_amigos: {
+      more: 'La mejor evangelización entre jóvenes nace de la alegría auténtica y el testimonio coherente, no de regañar ni juzgar a los demás. Invita sin presión: «El domingo voy a un encuentro juvenil súper bueno donde cantamos, jugamos y aprendemos de fe, ¿te animas a ir conmigo?»',
+      tips: [
+        'Escucha primero lo que viven tus amigos antes de hablar; muchas veces una palabra de apoyo abre más puertas que mil discursos.',
+        'Invítalos primero a una Posada navideña o a una actividad recreativa de JUMA para que vivan el ambiente cercano.'
+      ]
+    },
+    tips_posadas: {
+      more: 'Además de la guía litúrgica, en JUMA Duaca nos enfocamos en compartir con sencillez: llegamos directo al punto de encuentro, caminamos juntos hasta la casa, cantamos Afuera/Adentro + Tun Tun, rezamos el Acto de Contrición, proclamamos el Evangelio con 10 Avemarías y convivimos en familia.',
+      tips: [
+        'Revisa el botón «🗺️ Cómo llegar» dentro de tu Posada en Adviento para ver exactamente la ruta desde el punto de encuentro hasta la casa.',
+        'Lleva el Cancionero de Aguinaldos abierto en la app para cantar los aguinaldos y El Travolta de Petare.',
+        'Llega 5 minutos antes al punto de encuentro y si invitas a un amigo preséntalo al coordinador para hacerlo sentir en casa.'
+      ]
+    },
+    tips_juegos: {
+      more: 'En Huyendo del pecado acumulas multiplicadores con las misiones y mejoras del menú; en Gran Premio de la Fe ganas más tiempo si derrapas en curvas; en Palabras JUMA puedes usar pistas si una palabra se te resiste.',
+      tips: [
+        'Sube primero Imán y Multiplicador en la tienda navideña de Huyendo del pecado para multiplicar tus monedas.',
+        'Usa una patineta con escudo en Huyendo del pecado para resistir un choque con el Grinch o obstáculos.',
+        'Cada partida suma puntos misioneros diarios a tu Perfil: revisa tu puesto en «🏆 Ver ranking de puntos».'
+      ]
+    },
+    biblioteca_libros: {
+      more: 'En la Biblioteca JUMA puedes leer directo dentro de la app (con modo Claro, Sepia u Oscuro) o descargar en formato eBook EPUB/PDF el Manual de Identidad JUMA, «Los quiero así» de José Allamano y el Cancionero de 46 Aguinaldos.',
+      tips: [
+        'En teléfono, toca el botón «☰ Canciones» dentro del Cancionero para abrir el menú lateral y saltar directo a cualquier aguinaldo.',
+        'Si cantan aguinaldos con cuatro venezolano, el Cancionero trae el sistema cifrado y los rasgueos explicados al final.'
+      ]
+    },
+    que_puedo_hacer_hoy: {
+      more: 'Desde el menú principal puedes entrar a Adviento (ver posadas), Juegos (ganar puntos misioneros), Biblioteca (leer o cantar aguinaldos), Encuestas (votar o ver sorteos) y Comunidad (muro, perfil y ranking).',
+      tips: [
+        'Revisa el Evangelio y los Misterios del Rosario de hoy en la sección de Fe para mantener tu racha diaria.',
+        'Conversa conmigo sobre cualquier duda de JUMA o pídeme tips para animar, orar o invitar a un amigo.'
+      ]
+    },
+    guia_liderazgo_coordinar: {
+      more: 'Un buen encargado o auxiliar en JUMA no manda desde arriba: sirve primero, escucha con paciencia a los compañeros de su área, reparte tareas claras y cuida que nadie se sienta excluido.',
+      tips: [
+        'Si hay desánimo o tensión en tu equipo, habla en privado con cariño antes de corregir frente a todos.',
+        'Antes de pedir algo al grupo, empieza tú dando el ejemplo con puntualidad y alegría.'
+      ]
+    },
+    relacion_familia_padres: {
+      more: 'Cuando nuestros padres ponen dudas o límites para asistir, la mejor respuesta cristiana es el respeto, cumplir primero con los deberes del hogar y el estudio, y mostrarles quiénes son los coordinadores y el ambiente sano de JUMA.',
+      tips: [
+        'Invita a tus padres a conocer la página o preséntales a los coordinadores adultos/asesores para darles total confianza.',
+        'Nunca mientas para salir a una actividad: la transparencia y responsabilidad abren más puertas que discutir.'
+      ]
+    },
+    estudio_trabajo_tiempo: {
+      more: 'Dios también se glorifica cuando estudias con excelencia. Organizar la semana te permite cumplir exámenes, trabajos y vivir la misión del domingo sin vivir estresado.',
+      tips: [
+        'Adelanta tareas entre viernes y sábado por la mañana para ir libre y en paz a la reunión del domingo o posada.',
+        'Si tienes semana fuerte de evaluaciones, avisa con tiempo al encargado de tu área: en JUMA entendemos y nos apoyamos.'
+      ]
+    },
+    dudas_fe_iglesia: {
+      more: 'Tener dudas de fe no es pecado: significa que quieres amar a Dios con tu inteligencia, no por pura costumbre. En JUMA, junto a la Palabra y el acompañamiento de los Misioneros de la Consolata, vamos profundizando el porqué de la Misa, la Virgen, los Sacramentos y la Biblia.',
+      tips: [
+        'Cuando tengas una duda concreta (Misa, Confesión, María, Biblia), pregúntamela directo o llévala al encuentro del domingo.',
+        'Recuerda: la fe católica adora únicamente a Dios y venera/honra con amor filial a María y los santos como amigos en el cielo.'
+      ]
+    },
+    general: {
+      tips: [
+        'Hoy puedes leer el Evangelio del día en Fe, revisar la próxima Posada en Adviento o subir tus puntos jugando un rato.',
+        'San José Allamano nos recuerda: «No basta hacer el bien, hay que hacerlo bien». Ponle cariño a lo pequeño que hagas hoy.',
+        'En JUMA nadie camina solo: si necesitas ayuda práctica o espiritual, siempre hay un coordinador y hermanos misioneros dispuestos a escucharte.'
+      ]
+    }
+  };
+
+  function saludoHorario() {
+    const h = new Date().getHours();
+    if (h < 12) return '¡Buenos días';
+    if (h < 19) return '¡Buenas tardes';
+    return '¡Buenas noches';
+  }
+
+  function nextTipFor(topic) {
+    const bucket = (JUMA_DEEP[topic] && JUMA_DEEP[topic].tips) || JUMA_DEEP.general.tips;
+    const tip = bucket[jCtx.tipIdx % bucket.length];
+    jCtx.tipIdx++;
+    return tip;
+  }
+
+  function respondByIntent(intent, q, t) {
+    const FE = window.JUMA_FE;
+    const reg = typeof getRegisteredUserRecord === 'function' ? getRegisteredUserRecord() : null;
+    const primerNom = reg ? (reg.nombre || ((reg.datos && reg.datos.nombres) || '')).trim().split(/\s+/)[0] : '';
+
+    switch (intent) {
+      case 'saludo': {
+        const prox = proxPosadaInfo();
+        const extraP = prox ? `🕯️ Recuerda que tenemos posada <b>${esc(prox.etiqueta)}</b> (${esc(prox.item.titulo || 'Posada')}${prox.item.casaNombre ? ' · 🏠 ' + esc(prox.item.casaNombre) : ''}).` : '';
+        return P([
+          `${saludoHorario()}${primerNom ? ', <b>' + esc(primerNom) + '</b>' : ''}! Qué alegría conversar contigo. 😄`,
+          extraP,
+          'Soy como tu guía personal de JUMA: dime si quieres tips, saber de las posadas, juegos, libros, encuestas o simplemente conversar.'
+        ]);
+      }
+      case 'despedida_gracias':
+        return P(['¡Siempre a la orden! Que Dios te bendiga y la Virgen Consolata te acompañe en todo lo que hagas hoy. Te esperamos en JUMA. 💙✨']);
+      case 'identidad_joriel': {
+        const paramsTxt = (window.JORIEL_NN && window.JORIEL_NN.params) ? window.JORIEL_NN.params.toLocaleString('es-VE') : '2.166.580';
+        return P([
+          '¡Soy <b>Joriel</b>! Tu guía inteligente 100% centrado en <b>JUMA Duaca</b>. 😄',
+          `Funciono con una <b>Súper Red Neuronal Wide &amp; Deep de ${paramsTxt} parámetros</b>, análisis de tono emocional, memoria de conversación y datos en vivo de nuestra comunidad — todo dentro de la app sin internet extra ni pagos.`,
+          'Puedo guiarte si eres nuevo, darte tips de oración o animación, decirte dónde es la Posada hoy, ayudarte con los juegos o acompañarte en dudas de fe.'
+        ]);
+      }
+      case 'que_llevar_posada_encuentro':
+        return P([
+          '🎒 <b>Participar en JUMA y en las Posadas es totalmente gratuito</b> — nadie cobra por entrar ni pertenecer al movimiento.',
+          '• <b>Para reuniones dominicales:</b> ropa cómoda y decente, ganas de compartir y (si tienes) tu Biblia o teléfono con la app.<br>• <b>Para las Posadas:</b> puntualidad en el punto de encuentro, tu Cancionero abierto para cantar aguinaldos y si desean hacer un compartir fraterno sencillo, cada coordinador avisa con tiempo si se lleva algo voluntario.'
+        ]) + '<button type="button" class="jbtn" data-goto="#adviento">Ver Posadas</button>';
+      case 'curiosidades_biblia_adviento': {
+        let extra = '';
+        if (has(t, ['oro', 'incienso', 'mirra', 'mago', 'reyes'])) {
+          extra = '🌟 Los dones de los Magos tienen un símbolo precioso: <b>oro</b> (porque Jesús es Rey), <b>incienso</b> (porque es Dios) y <b>mirra</b> (porque asumió nuestra humanidad y daría su vida).';
+        } else if (has(t, ['corona', 'vela'])) {
+          extra = '🕯️ La <b>Corona de Adviento</b> tiene forma circular (el amor infinito de Dios), ramas verdes (esperanza) y 4 velas (moradas de preparación, rosada del domingo <i>Gaudete</i> de alegría y a veces una blanca central por Cristo en Navidad).';
+        } else {
+          extra = '✨ El <b>Adviento</b> dura 4 semanas preparándonos para recibir a Jesús (<i>Emmanuel</i> = Dios con nosotros). El pesebre nos enseña que la grandeza de Dios eligió la sencillez y humildad para acercarse a todos.';
+        }
+        return P([extra, 'En la sección de Adviento tienes las lecturas completas de cada día según la Biblia Católica con su explicación.']) + '<button type="button" class="jbtn" data-goto="#adviento">Ver lecturas de Posadas</button>';
+      }
+      case 'guia_liderazgo_coordinar':
+        return P([
+          '🌟 <b>Consejos para liderar y servir en JUMA con espíritu misionero:</b>',
+          JUMA_DEEP.guia_liderazgo_coordinar.more,
+          `💡 <b>Tip de liderazgo:</b> ${nextTipFor('guia_liderazgo_coordinar')}`
+        ]) + '<button type="button" class="jbtn" data-jask="dame otro tip">💡 Otro consejo de liderazgo</button>';
+      case 'relacion_familia_padres':
+        return P([
+          '🏠 <b>Diálogo con tu familia sobre JUMA:</b>',
+          JUMA_DEEP.relacion_familia_padres.more,
+          `💡 <b>Tip práctico:</b> ${nextTipFor('relacion_familia_padres')}`
+        ]);
+      case 'estudio_trabajo_tiempo':
+        return P([
+          '⏳ <b>Cómo equilibrar estudios, deberes y JUMA:</b>',
+          JUMA_DEEP.estudio_trabajo_tiempo.more,
+          `💡 <b>Tip de organización:</b> ${nextTipFor('estudio_trabajo_tiempo')}`
+        ]);
+      case 'dudas_fe_iglesia': {
+        let esp = '⛪ ';
+        if (has(t, ['maria', 'virgen', 'adorar', 'venerar'])) esp += 'A <b>Dios</b> se le <b>adora</b> como Creador; a la <b>Virgen María</b> y a los santos no los adoramos sino que los <b>honramos y amamos</b> porque son los mejores amigos de Jesús y nos llevan siempre hacia Él.';
+        else if (has(t, ['misa', 'domingo'])) esp += 'Vamos a <b>Misa</b> porque ahí Jesús mismo nos alimenta con su Palabra y con su Cuerpo y Sangre en la Eucaristía: es el motor semanal de todo misionero.';
+        else if (has(t, ['confes', 'pecado', 'sacerdote'])) esp += 'En la <b>Confesión</b> es Jesús quien nos perdona con misericordia a través del sacerdote, limpiando el corazón y dándonos fuerzas nuevas para levantarnos.';
+        else esp += JUMA_DEEP.dudas_fe_iglesia.more;
+        return P([esp, 'En nuestra sección de <b>Fe</b> tienes guías claras de la Misa, el Rosario, colores litúrgicos y oraciones.']) + '<button type="button" class="jbtn" data-goto="#fe">Explorar sección Fe</button>';
+      }
+      case 'como_usar_secciones_app':
+        return P([
+          '🧭 <b>Mapa rápido para moverte por la app de JUMA:</b>',
+          '• <b>Inicio / Fe / Formación / Santos:</b> identidad JUMA, 5 años, Misa, Rosario y Mapa Consolata.<br>• <b>Adviento y Posadas:</b> calendario, ruta en Duaca, canto, guión y lecturas bíblicas.<br>• <b>Biblioteca:</b> libros interactivos, EPUB/PDF y Cancionero.<br>• <b>Juegos:</b> minijuegos católicos que suman puntos.<br>• <b>Encuestas y Comunidad:</b> votaciones, sorteos, muro de fotos, perfil, carnet QR y ranking.'
+        ]);
+      case 'seguimiento_profundizar': {
+        const topic = jCtx.lastTopic;
+        if (topic && JUMA_DEEP[topic] && JUMA_DEEP[topic].more) {
+          return P([
+            `Claro, te detallo un poco más sobre <b>${esc(INTENT_LABELS[topic] || 'ese tema')}</b>:`,
+            JUMA_DEEP[topic].more,
+            `💡 <b>Tip práctico:</b> ${nextTipFor(topic)}`
+          ]) + '<button type="button" class="jbtn" data-jask="dame otro tip">💡 Dame otro tip</button>';
+        }
+        return P(['Con gusto profundizo 😊 ¿Sobre qué tema te gustaría que entremos en detalle: las Posadas, los juegos, los puntos, la formación o la vida de oración?']) + '<button type="button" class="jbtn" style="margin:4px 6px 0 0" data-jask="Posada de hoy">🕯️ Posadas</button><button type="button" class="jbtn" style="margin:4px 6px 0 0" data-jask="Soy nuevo guíame">🌟 Soy nuevo</button>';
+      }
+      case 'seguimiento_tip': {
+        const topic = jCtx.lastTopic || 'general';
+        return P([
+          `💡 <b>Tip JUMA${topic !== 'general' && INTENT_LABELS[topic] ? ' (' + esc(INTENT_LABELS[topic]) + ')' : ''}:</b>`,
+          nextTipFor(topic)
+        ]) + '<button type="button" class="jbtn" style="margin:4px 6px 0 0" data-jask="dame otro tip">💡 Otro tip más</button>' + (topic !== 'general' && JUMA_DEEP[topic] && JUMA_DEEP[topic].more ? '<button type="button" class="jbtn" style="margin:4px 6px 0 0" data-jask="explícame más sobre eso">📖 Ver paso a paso</button>' : '');
+      }
+      case 'que_puedo_hacer_hoy': {
+        const prox = proxPosadaInfo();
+        const pend = typeof getPendingEncuestasCount === 'function' ? getPendingEncuestasCount() : 0;
+        const tip = nextTipFor('general');
+        return P([
+          `${saludoHorario()}${primerNom ? ', <b>' + esc(primerNom) + '</b>' : ''}! Aquí tienes un plan perfecto para hoy en JUMA:`,
+          prox ? `1. <b>Adviento:</b> prepárate para la posada <b>${esc(prox.etiqueta)}</b> (${esc(prox.item.titulo || 'Posada')}${prox.item.casaNombre ? ' en ' + esc(prox.item.casaNombre) : ''}).` : '1. <b>Lectura espiritual:</b> entra al Evangelio o Misterios del Rosario de hoy y gana tus puntos diarios.',
+          pend > 0 ? `2. <b>Encuestas:</b> tienes <b>${pend} votación(es) pendiente(s)</b> por responder.` : '2. <b>Biblioteca y Cancionero:</b> repasa los aguinaldos venezolanos o lee <i>Los quiero así</i>.',
+          '3. <b>Juegos:</b> supera tu récord en <i>Huyendo del pecado</i> o <i>Palabras JUMA</i> para escalar en el ranking.',
+          `💡 <b>Tip de Joriel:</b> ${tip}`
+        ]) + (prox ? `<button type="button" class="jbtn" style="margin:4px 6px 0 0" data-goto-posada="${esc(prox.item.id)}">🕯️ Ir a Posada</button>` : '<button type="button" class="jbtn" style="margin:4px 6px 0 0" data-goto="#juegos">🎮 Ir a Juegos</button>') + '<button type="button" class="jbtn" style="margin:4px 6px 0 0" data-jask="dame otro tip">💡 Otro consejo</button>';
+      }
+      case 'tips_posadas':
+        return P([
+          '🕯️ <b>Consejos prácticos para vivir las Posadas en JUMA:</b>',
+          '• <b>Puntualidad y ruta:</b> revisa el punto de encuentro y toca <i>«🗺️ Cómo llegar»</i> en Adviento para ubicarte sin perderte.<br>• <b>Participación viva:</b> lleva el <i>Cancionero de Aguinaldos</i> a mano para animar los cantos y participa con devoción en las 10 Avemarías y la lectura del día.<br>• <b>Espíritu comunitario:</b> invita a un amigo o familiar y comparte con alegría sin olvidar que celebramos el nacimiento de Jesús.'
+        ]) + '<button type="button" class="jbtn" data-goto="#adviento">🕯️ Abrir Posadas</button>';
+      case 'dinamicas_animacion':
+        return P([
+          '🎭 <b>Guía rápida para animar reuniones y vencer la pena:</b>',
+          JUMA_DEEP.dinamicas_animacion.more,
+          `💡 <b>Tip:</b> ${nextTipFor('dinamicas_animacion')}`
+        ]) + '<button type="button" class="jbtn" data-jask="dame otro tip">💡 Otro tip de animación</button>';
+      case 'evangelizar_amigos':
+        return P([
+          '💬 <b>Cómo invitar a tus amigos y hablar de Dios naturalmente:</b>',
+          JUMA_DEEP.evangelizar_amigos.more,
+          `💡 <b>Tip:</b> ${nextTipFor('evangelizar_amigos')}`
+        ]) + '<button type="button" class="jbtn" data-jask="dame otro tip">💡 Otro tip para invitar</button>';
+      case 'tips_juegos':
+        return P([
+          '🕹️ <b>Trucos y tips para destacar en los juegos de JUMA:</b>',
+          '• <b>Huyendo del pecado (Navidad):</b> mejora primero el <b>Imán</b> y el <b>Multiplicador</b>, y compra una patineta con escudo para salvarte de choques con el Grinch.<br>• <b>Gran Premio de la Fe:</b> usa Calidad Media o Baja si tu teléfono se calienta o va lento, y derrapa en curvas para recargar turbo.<br>• <b>Palabras JUMA y Rueda y pinta:</b> tómate unos segundos para mirar las sílabas o esquinas libres antes de moverte.'
+        ]) + '<button type="button" class="jbtn" data-goto="#juegos">🎮 Jugar ahora</button>';
+      case 'tips_vida_oracion':
+        return P([
+          '🙏 <b>Tips para crecer en la oración diaria (sin agobios):</b>',
+          JUMA_DEEP.tips_vida_oracion.more,
+          `💡 <b>Tip práctico:</b> ${nextTipFor('tips_vida_oracion')}`
+        ]) + '<button type="button" class="jbtn" data-feopen="ora">📖 Ver oraciones</button>';
+      case 'vocacion_proposito':
+        return P([
+          '🌟 <b>Descubriendo lo que Dios sueña para ti:</b>',
+          'Tu vocación se construye paso a paso en lo cotidiano: 1) Ora pidiendo luz con sinceridad (como María en la Anunciación), 2) Sirve donde estés ahora en JUMA, tu familia o estudio, y 3) Escucha los dones que Dios puso en ti para hacer el bien.',
+          'San José Allamano enseñaba: «Dios no quiere cosas raras, quiere lo ordinario hecho con amor extraordinario».'
+        ]) + '<button type="button" class="jbtn" data-jask="dame otro tip">💡 Consejo vocacional</button>';
+      case 'ayuda_general':
+        return P([
+          '✨ <b>¿En qué te puedo guiar hoy?</b> Como la IA de JUMA, puedes hablarme con tus propias palabras sobre:',
+          '• <b>Adviento y Posadas:</b> fechas, casas anfitrionas, ruta y guión.<br>• <b>JUMA Duaca:</b> qué somos, horarios, inscripción, 5 años de formación y áreas.<br>• <b>App y comunidad:</b> juegos, puntos, ranking, biblioteca, encuestas y cumpleaños.<br>• <b>Fe y vida diaria:</b> Evangelio, Rosario, oraciones, santos, tips de animación y palabras de aliento.'
+        ]) + '<button type="button" class="jbtn" data-jask="que puedo hacer hoy en juma">🌟 Plan para hoy</button>';
+      case 'proxima_posada': {
+        const prox = proxPosadaInfo();
+        const todas = (typeof advSortedItems === 'function') ? advSortedItems().filter((x) => !x.fecha || x.fecha >= advLocalIsoDate(0)) : [];
+        if (prox) {
+          const mas = todas.slice(1, 4).map((x) => `• <b>${esc(advFmtFecha(x.fecha) || x.dia || 'Posada')}</b>: ${esc(x.titulo || 'Posada')}${x.casaNombre ? ' · 🏠 ' + esc(x.casaNombre) : ''}${x.refHora ? ' (' + esc(advFmtHora(x.refHora)) + ')' : ''}`).join('<br>');
+          return P([
+            `🕯️ ¡Estamos viviendo las <b>Posadas de Adviento</b> en JUMA! La próxima es <b>${esc(prox.etiqueta)}</b>:`,
+            `✨ <b>${esc(prox.item.titulo || 'Posada')}</b>${prox.pNum ? ` (${prox.pNum}ª Posada)` : ''}<br>📍 Encuentro: <b>${esc(prox.item.refNombre || 'Por confirmar')}</b>${prox.item.refHora ? ` a las <b>${esc(advFmtHora(prox.item.refHora))}</b>` : ''}<br>🏠 Casa: <b>${esc(prox.item.casaNombre || 'Por confirmar')}</b>${prox.item.casaHora ? ` (${esc(advFmtHora(prox.item.casaHora))})` : ''}`,
+            mas ? `Próximas fechas:<br>${mas}` : ''
+          ]) + `<button type="button" class="jbtn" data-goto-posada="${esc(prox.item.id)}">🕯️ Abrir esta Posada</button>`;
+        }
+        return P([
+          '🕯️ En diciembre celebramos las <b>Posadas de Adviento</b>: nos reunimos directamente en el punto de encuentro y la casa anfitriona para rezar, cantar y compartir.',
+          'Aún no hay una posada próxima en el calendario; entra a Adviento para ver la guía completa o esperar nuevas fechas.'
+        ]) + '<button type="button" class="jbtn" data-goto="#adviento">Ir a Adviento y Posadas</button>';
+      }
+      case 'historia_posadas':
+        return P([
+          '📜 <b>Las Posadas</b> son la novena de preparación para la Navidad (del 16 al 24 de diciembre). Surgieron en México en el siglo XVI con las «jornadas» de Fray Diego de Soria en el convento de Acolman para enseñar los misterios de la fe y el camino de José y María a Belén.',
+          'En <b>JUMA Duaca</b> nos reunimos directo en el punto de encuentro y la casa anfitriona (sin procesión por calles), cantamos pidiendo posada (Afuera, Adentro y coro <i>Tun, tun</i>), rezamos el Acto de Contrición («Jesús, mi Señor y Redentor»), proclamamos el Evangelio + <b>10 Avemarías</b>, leemos la reflexión y compartimos.'
+        ]) + '<button type="button" class="jbtn" data-goto="#adviento">Abrir guía de Posadas</button>';
+      case 'que_es_juma':
+        return P([
+          '<b>JUMA</b> significa <b>Juventud Misionera Allamaniana</b>. Somos el movimiento juvenil de los Misioneros de la Consolata en Duaca.',
+          '<b>Nuestro objetivo:</b> promover espacios de formación, evangelización y misión para los jóvenes. ¡Somos «misioneros en la cabeza, en la boca y en el corazón»!'
+        ]) + '<button type="button" class="jbtn" data-goto="#quienes">Conocer más de JUMA</button>';
+      case 'reuniones_horario': {
+        const d = domingos(); const n = d[0];
+        return P([
+          `Nos reunimos <b>todos los domingos</b>. Hora: <b>${esc(hora())}</b>. Lugar: <b>${esc(lugar())}</b>.`,
+          n ? `El próximo encuentro es el <b>${n.dia} de ${n.mes}</b>: ${esc(n.tema)}.` : '',
+          `<a href="${esc(mapsUrl())}" target="_blank" rel="noopener" style="display:inline-block;margin-top:4px;color:var(--royal);font-weight:800;text-decoration:underline">📍 Ver cómo llegar en Google Maps</a>`,
+          'Cada encuentro tiene oración, formación, animación y compartir.'
+        ]);
+      }
+      case 'inscripcion':
+        return P([
+          '¡Qué alegría que quieras unirte a JUMA! 🙌',
+          'Si eres joven (y si eres menor de edad, con los datos de tu representante), solo llena la <b>planilla de inscripción</b> aquí mismo y envíala por WhatsApp a un coordinador con un toque.'
+        ]) + '<button type="button" class="jbtn" data-open-form>Llenar la planilla</button>';
+      case 'contacto_coordinadores':
+        return P([
+          `Puedes escribirle directo a un coordinador por WhatsApp: ${waLinks()}.`,
+          'También síguenos en <a href="https://www.instagram.com/juma_duaca/" target="_blank" rel="noopener">Instagram</a>, <a href="https://www.tiktok.com/@juma.duaca" target="_blank" rel="noopener">TikTok</a> y nuestro <a href="https://whatsapp.com/channel/0029VaqbBJ972WTqOwLsLL0u" target="_blank" rel="noopener">canal de WhatsApp</a>.'
+        ]);
+      case 'formacion_general':
+        return P([
+          'La formación misionera dura <b>cinco años</b> (uno por cada continente y color de franela) y se apoya en cuatro pilares: <b>formación, evangelización, animación y recreación/compartir</b>:',
+          YEARS.map((y) => `• <b>${esc(y.ord)}, ${esc(y.name)}:</b> ${esc(y.title)}`).join('<br>'),
+          'Pregúntame por cualquier continente (África, América, Europa, Asia u Oceanía).'
+        ]) + '<button type="button" class="jbtn" data-goto="#formacion">Ver formación</button>';
+      case 'continente_africa':
+      case 'continente_america':
+      case 'continente_europa':
+      case 'continente_asia':
+      case 'continente_oceania': {
+        const idxMap = { continente_africa: 0, continente_america: 1, continente_europa: 2, continente_asia: 3, continente_oceania: 4 };
+        const y = yearData(idxMap[intent]);
+        return P([`<b>${esc(y.ord)} · ${esc(y.name)} (${esc(y.eje)})</b>`, `<b>${esc(y.title)}.</b> ${esc(y.text)}`, 'Temas principales: ' + y.topics.slice(0, 5).map((x) => esc(x.t)).join(', ') + '.']);
+      }
+      case 'areas_servicio': {
+        const ar = $$('#areas .areas h3').map((h) => esc(txt(h)));
+        return P(['Cada joven tiene un don para servir. Nuestras áreas en JUMA son:', (ar.length ? ar.join(', ') : 'Coro, Liturgia, Logística, Animación') + '.', 'Cada área cuenta con un encargado y un auxiliar.']);
+      }
+      case 'juegos': {
+        if (has(t, ['huyendo', 'santa', 'grinch', 'patineta'])) {
+          return P(['🛷 <b>Huyendo del pecado (Edición Navidad):</b> corres con Santa Claus esquivando obstáculos mientras El Grinch te persigue. Usa monedas para subir imán, multiplicador, jetpack y comprar patinetas con escudo.']) + '<button type="button" class="jbtn" data-goto="#juegos">Jugar Huyendo del pecado</button>';
+        }
+        if (has(t, ['premio', 'carro', 'carrera'])) {
+          return P(['🏎️ <b>Gran Premio de la Fe:</b> carreras 3D por pistas temáticas. Puedes elegir Calidad Media o Baja en ajustes para máxima fluidez y usar derrape en curvas para ganar turbo.']) + '<button type="button" class="jbtn" data-goto="#juegos">Ir a Juegos</button>';
+        }
+        if (has(t, ['palabras', 'rueda', 'sacristan'])) {
+          return P(['🧩 <b>Palabras JUMA</b> tiene 500 niveles de crucigrama misionero y <b>Rueda y pinta</b> 260 niveles de laberintos; además tienes <b>El Sacristán</b>, <b>Memoria de Santos</b>, <b>Ángel que vuela</b> y <b>Cuentas de Gracia</b>.']) + '<button type="button" class="jbtn" data-goto="#juegos">Ir a Juegos</button>';
+        }
+        return P([
+          '🎮 En la sección de <b>Juegos</b> tienes minijuegos católicos para divertirte y ganar puntos misioneros:',
+          '• <b>Huyendo del pecado (Navidad):</b> con Santa Claus, El Grinch, patinetas y mejoras.<br>• <b>Gran Premio de la Fe:</b> carreras 3D.<br>• <b>Palabras JUMA</b> (500 niveles), <b>Rueda y pinta</b> (260 niveles), <b>El Sacristán</b>, <b>Memoria de Santos</b>, <b>Ángel que vuela</b> y <b>Cuentas de Gracia</b>.'
+        ]) + '<button type="button" class="jbtn" data-goto="#juegos">Ir a Juegos</button>';
+      }
+      case 'puntos_rangos': {
+        const misPts = typeof misioneros !== 'undefined' ? misioneros.puntos() : 0;
+        const niv = typeof misioneros !== 'undefined' && typeof misioneros.nivelActual === 'function' ? misioneros.nivelActual() : null;
+        return P([
+          '🏆 Ganas <b>puntos misioneros</b> al leer la Biblia/oraciones/libros, entrar a tus secciones y jugar minijuegos cada día (manteniendo tu racha).',
+          niv ? `Ahora mismo tienes <b>${misPts.toLocaleString('es-VE')} puntos</b> y tu rango actual es <b>${esc(niv.nombre)}</b>.` : 'Hay 10 rangos misioneros por desbloquear conforme sumas puntos.',
+          'En tu <b>Perfil</b> encontrarás el botón <b>«🏆 Ver ranking de puntos»</b> para comparar tu puntaje y los récords con toda la comunidad.'
+        ]) + '<button type="button" class="jbtn" data-goto="#comunidad">Ir a mi Perfil y Ranking</button>';
+      }
+      case 'biblioteca_libros': {
+        if (has(t, ['cancionero', 'aguinaldo', 'travolta', 'cuatro'])) {
+          return P(['🎶 El <b>Cancionero Venezolano · Aguinaldos</b> trae 46 aguinaldos tradicionales con acordes para cuatro venezolano (incluyendo <i>El Travolta de Petare</i>). En teléfono usa el botón <b>«☰ Canciones»</b> para abrir el índice rápido y navegar sin estorbos.']) + '<button type="button" class="jbtn" data-goto="#biblioteca">Abrir Cancionero</button>';
+        }
+        return P([
+          '📚 En la <b>Biblioteca JUMA</b> puedes leer directo o descargar en EPUB/PDF:',
+          '• <b>Manual de identidad JUMA</b><br>• <b>Los quiero así</b> (espiritualidad del beato José Allamano)<br>• <b>Cancionero Venezolano · Aguinaldos</b> (46 cantos con acordes para cuatro + <i>El Travolta de Petare</i>)'
+        ]) + '<button type="button" class="jbtn" data-goto="#biblioteca">Abrir Biblioteca</button>';
+      }
+      case 'encuestas_sorteo': {
+        const pend = typeof getPendingEncuestasCount === 'function' ? getPendingEncuestasCount() : 0;
+        const visRifa = typeof rifaData !== 'undefined' && rifaData && rifaData.visible;
+        return P([
+          '🗳️ En <b>Encuestas y votaciones</b> los jóvenes inscritos pueden votar en las encuestas activas antes de su fecha límite.',
+          pend > 0 ? `Tienes <b>${pend} votación(es) pendiente(s)</b> por responder.` : 'Cuando haya una votación publicada por los coordinadores aparecerá ahí.',
+          visRifa ? '🎲 ¡Además hay un <b>Sorteo / Rifa visible</b> activo ahora mismo!' : 'Los sorteos con ruleta al azar aparecen en esa misma sección cuando un coordinador los habilita.'
+        ]) + '<button type="button" class="jbtn" data-goto="#encuestas">Ir a Encuestas y Sorteos</button>';
+      }
+      case 'cumpleanos': {
+        const bdayList = getCumpleanosList(cfg).filter((c) => c.esHoy);
+        if (bdayList.length) {
+          return P([
+            `🎂 ¡Hoy está(n) de cumpleaños en JUMA: <b>${bdayList.map((c) => esc(c.nombre)).join(', ')}</b>! 🎉`,
+            'Puedes felicitarles por WhatsApp desde el aviso o en la sección de Comunidad.'
+          ]) + '<button type="button" class="jbtn" data-goto="#comunidad">Ver Comunidad</button>';
+        }
+        const proxC = getCumpleanosList(cfg).filter((c) => c.dias >= 0).slice(0, 3);
+        return P([
+          '🎂 Hoy no tenemos cumpleañeros registrados en JUMA.',
+          proxC.length ? 'Próximos cumpleaños: ' + proxC.map((c) => `<b>${esc(c.nombre)}</b> (${esc(c.fechaTxt || 'pronto')})`).join(', ') + '.' : 'Puedes ver todos los cumpleaños del mes en Comunidad.'
+        ]);
+      }
+      case 'comunidad_muro':
+        return P([
+          '👥 En <b>Comunidad</b> ves tu perfil misionero, tu código QR para pasar asistencia, el ranking de puntos, la galería/muro, las notificaciones y los compañeros inscritos.'
+        ]) + '<button type="button" class="jbtn" data-goto="#comunidad">Ir a Comunidad</button>';
+      case 'evangelio_hoy':
+        if (FE) {
+          const L = FE.liturgia(new Date());
+          return P([`Hoy es <b>${esc(L.fiesta || L.nombre)}</b> (ciclo ${L.ciclo}, año ${L.par}).`, 'Lee las lecturas y el Evangelio de hoy aquí:', '<a href="https://www.vaticannews.va/es/evangelio-de-hoy.html" target="_blank" rel="noopener">Lecturas y Evangelio de hoy (Vatican News)</a><br><a href="https://evangeliodeldia.org/" target="_blank" rel="noopener">Evangelio y reflexión del día</a>']);
+        }
+        break;
+      case 'rosario_misterios':
+        if (FE) {
+          const m = FE.misteriosHoy(new Date());
+          return P([`Hoy se rezan los <b>${esc(m.n.toLowerCase())}</b>:`, m.l.map((x, i) => `${i + 1}. ${esc(x)}`).join('<br>'), 'En cada misterio: 1 Padre Nuestro, 10 Avemarías y 1 Gloria.']) + '<button type="button" class="jbtn" data-feopen="ros">Ver guía del Rosario</button>';
+        }
+        break;
+      case 'rosario_misionero':
+        if (FE) {
+          return P(['El <b>rosario misionero</b> ofrece cada decena por un continente:', FE.MISIONERO.map(([, , c, s], i) => `• <b>${i + 1}.ª ${esc(c)}:</b> ${esc(s)}`).join('<br>'), '¡Son los mismos colores de nuestros cinco años!']) + '<button type="button" class="jbtn" data-feopen="rmi">Ver rosario misionero</button>';
+        }
+        break;
+      case 'liturgia_color':
+        if (FE) {
+          const L = FE.liturgia(new Date());
+          return P([`Hoy es <b>${esc(L.fiesta || L.nombre)}</b>.`, `Tiempo: <b>${esc(L.tiempo)}</b>. Color: <b>${esc(L.color.n)}</b>.`, `Significa: ${esc(L.color.s)}`]) + '<button type="button" class="jbtn" data-feopen="col">Ver colores litúrgicos</button>';
+        }
+        break;
+      case 'partes_misa':
+        if (FE) {
+          return P(['La misa tiene cinco partes:', FE.MISA.map(([n, p]) => `• <b>${esc(n)}</b> — ${esc(p.toLowerCase())}`).join('<br>'), 'Cuando el sacerdote dice «El Señor esté con ustedes», respondemos: «Y con tu espíritu».']) + '<button type="button" class="jbtn" data-feopen="misa">Ver guía de la Misa</button>';
+        }
+        break;
+      case 'cantos_misa':
+        if (FE) {
+          return P(['Algunos cantos conocidos para la misa:', FE.CANTOS.map(([m, l]) => `• <b>${esc(m)}:</b> ${l.map(esc).join(', ')}`).join('<br>'), 'Y si buscas aguinaldos navideños para las Posadas, revisa el Cancionero en la Biblioteca. 🎶']) + '<button type="button" class="jbtn" data-goto="#biblioteca">Ver Cancionero</button>';
+        }
+        break;
+      case 'oraciones': {
+        if (FE) {
+          const o = FE.oracion(t);
+          if (o) return `<p><b>${esc(o.t)}</b></p>` + (o.x || []).map((p) => `<p>${esc(p)}</p>`).join('') + (o.l ? `<p>${o.l.map((x, i) => `${i + 1}. ${esc(x)}`).join('<br>')}</p>` : '');
+          return P(['Tengo el Padre Nuestro, Ave María, Credo, Salve, Ángel de la guarda, Acto de contrición («Jesús, mi Señor y Redentor») y más. Escríbeme el nombre de la que necesites.']) + '<button type="button" class="jbtn" data-feopen="ora">Ver todas las oraciones</button>';
+        }
+        break;
+      }
+      case 'santos_consolata':
+        if (has(t, ['cafasso'])) return santo(2);
+        if (has(t, ['leonella', 'sgorbati', 'somalia'])) return santo(3);
+        if (has(t, ['irene', 'stefani', 'nyaatha', 'kenia'])) return santo(4);
+        if (has(t, ['allamano', 'fundador'])) return santo(1);
+        if (has(t, ['consolata'])) return santo(0);
+        return P(['Nos acompañan María Consolata, San José Allamano, San José Cafasso, la beata Leonella Sgorbati y la beata Irene Stefani.', 'También conocerás santos jóvenes como San Carlo Acutis, Domingo Savio, Chiara Badano y Laura Vicuña.']) + '<button type="button" class="jbtn" data-goto="#santos">Ver santos y beatos</button>';
+      case 'mapa_consolata':
+        if (FE) {
+          return P([`Los Misioneros y las Misioneras de la Consolata están en <b>${FE.PAISES ? Object.keys(FE.PAISES).length : 34} países</b> de África, América, Europa y Asia. ¡Y Duaca está en ese mapa!`, 'Pregúntame por cualquier país, por ejemplo: «¿Desde cuándo están en Venezuela?»']) + '<button type="button" class="jbtn" data-goto="#mapa">Ver el mapa</button>';
+        }
+        break;
+      case 'testimonios':
+        return P(['En «Experiencias que nos marcaron» puedes leer testimonios reales de jóvenes y misioneros de JUMA.']) + '<button type="button" class="jbtn" data-goto="#testimonios">Ver testimonios</button>';
+      case 'animo_consejo': {
+        const frase = FRASES[Math.floor(Math.random() * FRASES.length)];
+        return P([
+          '💙 No estás solo(a): Dios camina contigo incluso en los días pesados o tristes. Respira hondo y pon lo que sientes en manos de Jesús y de Nuestra Madre Consolata.',
+          `Recuerda esta palabra de San José Allamano: ${frase}`,
+          `Si quieres hablar o desahogarte con alguien de confianza en JUMA, escríbele a nuestros coordinadores: ${waLinks()}.`
+        ]);
+      }
+      case 'app_tecnica_offline':
+        return P([
+          '📲 ¡Sí! La app de JUMA funciona como PWA / aplicación instalable y guarda juegos, libros, guías de Posadas y oraciones para usarlos <b>sin internet</b>.',
+          'Si ves una actualización nueva, recarga la página o abre y cierra la app con internet para que el Service Worker descargue los cambios recientes.'
+        ]);
+      case 'actividades_retiros': {
+        const proxP = proxPosadaInfo();
+        const a = (cfg.actividades || []).filter((x) => x && x.t);
+        const ps = [];
+        if (proxP) ps.push(`🕯️ <b>Próxima Posada (${esc(proxP.etiqueta)}):</b> ${esc(proxP.item.titulo || 'Posada')} · 📍 ${esc(proxP.item.refNombre || 'Por confirmar')} → 🏠 ${esc(proxP.item.casaNombre || 'Por confirmar')}`);
+        if (a.length) ps.push('Próximas actividades:<br>' + a.map((x) => `• <b>${esc(x.t)}</b>${x.f ? ' — ' + esc(x.f) : ''}${x.d ? ': ' + esc(x.d) : ''}`).join('<br>'));
+        else if (!proxP) ps.push('Hacemos posadas, retiros, campamentos y misiones en caseríos. Las fechas se anuncian en la app y en nuestro canal de WhatsApp.');
+        return P(ps) + (proxP ? `<button type="button" class="jbtn" data-goto-posada="${esc(proxP.item.id)}">🕯️ Abrir Posada</button>` : '');
+      }
+    }
+    return null;
+  }
+
+  function detectarTonoEmpatico(t, intent) {
+    if (['animo_consejo', 'relacion_familia_padres'].includes(intent)) return '';
+    if (has(t, ['nervios', 'pena ', 'miedo', 'preocup', 'estres', 'triste', 'agobiad', 'dificil', 'verguenza'])) {
+      return '<p style="color:#1E48A8;font-weight:700">💙 Tranquilo(a), es súper normal sentirse así al principio — vamos paso a paso:</p>';
+    }
+    return '';
+  }
+
+  function attachFollowupChips(html, topic) {
+    if (!topic || !JUMA_DEEP[topic]) return html;
+    const btns = [];
+    if (JUMA_DEEP[topic].more && !jCtx.seen.has(topic + ':more')) {
+      btns.push('<button type="button" class="jbtn" style="margin:6px 6px 0 0;background:#0A235C" data-jask="explícame más sobre eso">📖 Profundizar</button>');
+    }
+    if (JUMA_DEEP[topic].tips) {
+      btns.push('<button type="button" class="jbtn" style="margin:6px 6px 0 0;background:#15803D" data-jask="dame otro tip">💡 Dame un tip</button>');
+    }
+    return btns.length ? html + '<div style="margin-top:4px">' + btns.join('') + '</div>' : html;
+  }
+
   function answer(q) {
     const t = ' ' + norm(q) + ' ';
-    if (has(t, ['quien eres', 'eres real', 'eres un robot', 'eres una ia', 'como te llamas', 'tu nombre', 'joriel'])) return P(['¡Soy <b>Joriel</b>! Un joven misionero de JUMA y el asistente de esta página. 😄', 'Te cuento sobre nuestros encuentros, la formación, los santos y cómo inscribirte. Soy un asistente automático: si algo no lo sé, te paso con un coordinador.']);
     const FE = window.JUMA_FE;
+    jCtx.turns++;
+
+    // 1. Entidades exactas (oración puntual, país en el mapa o santo específico)
     if (FE) {
-      if (has(t, ['rosario misionero'])) return P(['El <b>rosario misionero</b> se reza como el de siempre, pero cada decena tiene un color y se ofrece por un continente:', FE.MISIONERO.map(([, , c, s], i) => `• <b>${i + 1}.ª ${esc(c)}:</b> ${esc(s)}`).join('<br>'), '¡Son los mismos colores de nuestros cinco años de formación!']) + '<button type="button" class="jbtn" data-feopen="rmi">Ver el rosario misionero</button>';
-      if (has(t, [' rosario', ' misterio'])) { const m = FE.misteriosHoy(new Date()); return P([`Hoy se rezan los <b>${esc(m.n.toLowerCase())}</b>:`, m.l.map((x, i) => `${i + 1}. ${esc(x)}`).join('<br>'), 'En cada misterio: 1 Padre Nuestro, 10 Avemarías y 1 Gloria.']) + '<button type="button" class="jbtn" data-feopen="ros">Ver la guía del rosario</button>'; }
-      if (has(t, [' color', ' tiempo liturgico', ' liturgia de hoy', ' dia liturgico'])) { const L = FE.liturgia(new Date()); return P([`Hoy es <b>${esc(L.fiesta || L.nombre)}</b>.`, `Tiempo: <b>${esc(L.tiempo)}</b>. Color: <b>${esc(L.color.n)}</b>.`, `Significa: ${esc(L.color.s)}`]) + '<button type="button" class="jbtn" data-feopen="col">Ver los colores litúrgicos</button>'; }
-      if (has(t, [' evangelio', ' lecturas', ' lectura de hoy', ' palabra de hoy', ' reflexion del dia'])) { const L = FE.liturgia(new Date()); return P([`Hoy es <b>${esc(L.fiesta || L.nombre)}</b> (ciclo ${L.ciclo}, año ${L.par}).`, 'Aquí puedes leer las lecturas, el Evangelio y la reflexión de hoy:', '<a href="https://www.vaticannews.va/es/evangelio-de-hoy.html" target="_blank" rel="noopener">Lecturas y Evangelio de hoy (Vatican News)</a><br><a href="https://evangeliodeldia.org/" target="_blank" rel="noopener">Evangelio y reflexión del día</a>']); }
-      if (has(t, [' cancion', ' canto', ' cantar', ' musica', ' alabanza'])) return P(['Algunos cantos conocidos para la misa:', FE.CANTOS.map(([m, l]) => `• <b>${esc(m)}:</b> ${l.map(esc).join(', ')}`).join('<br>'), 'Pregúntale al coro de JUMA cuáles se cantan este domingo. 🎶']);
-      if (has(t, [' misa', ' eucaristia', ' consagracion', ' comulgar', ' comunion ', ' responder en misa'])) return P(['La misa tiene cinco partes:', FE.MISA.map(([n, p]) => `• <b>${esc(n)}</b> — ${esc(p.toLowerCase())}`).join('<br>'), 'Cuando el sacerdote dice «El Señor esté con ustedes», respondemos: «Y con tu espíritu».']) + '<button type="button" class="jbtn" data-feopen="misa">Ver la guía de la misa</button>';
+      const o = FE.oracion(t);
+      if (o) {
+        jCtx.lastTopic = 'oraciones';
+        return `<p><b>${esc(o.t)}</b></p>` + (o.x || []).map((p) => `<p>${esc(p)}</p>`).join('') + (o.l ? `<p>${o.l.map((x, i) => `${i + 1}. ${esc(x)}`).join('<br>')}</p>` : '');
+      }
+
       const AL = { cd: ['congo'], us: ['eeuu', 'usa', 'norteamerica'], kr: ['corea'], sz: ['suazilandia', 'eswatini'], dj: ['djibouti'], gw: ['guinea bisau', 'guinea'], kz: ['kazajstan', 'kazakhstan'], kg: ['kirguizistan', 'kirguistan'], gb: ['inglaterra', 'gran bretana', 'londres'], ci: ['costa de marfil'] };
       const PK = FE.PAISES ? Object.keys(FE.PAISES).find((k) => [norm(FE.PAISES[k].n).trim()].concat(AL[k] || []).some((x) => t.includes(' ' + x + ' '))) : null;
       if (PK && has(t, [' desde', ' cuando', ' llegaron', ' llego', ' estan', ' esta la', ' consolata', ' misioner', ' mision', ' pagina', ' web', ' ano ', ' anos'])) {
+        jCtx.lastTopic = 'mapa_consolata';
         const d = FE.PAISES[PK]; const quien = d.q === 'mc' ? 'Misioneras de la Consolata' : 'Misioneros de la Consolata';
         return P([d.y ? (d.y === 1901 ? `Los Misioneros de la Consolata nacieron en <b>${esc(d.n)}</b> en <b>1901</b>.` : `Los <b>${quien}</b> están en <b>${esc(d.n)}</b> desde <b>${d.y}</b>.`) : `En <b>${esc(d.n)}</b> están las <b>${quien}</b>.`].concat(d.x ? [esc(d.x)] : []).concat([`Su página: <a href="${d.w}" target="_blank" rel="noopener">${esc(d.w.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a>`])) + `<button type="button" class="jbtn" data-mapk="${PK}">Verlo en el mapa</button>`;
       }
-      if (has(t, [' mapa', ' paises', ' en el mundo', ' donde estan los misioneros', ' donde estan'])) return P([`Los Misioneros y las Misioneras de la Consolata están en <b>${FE.PAISES ? Object.keys(FE.PAISES).length : 34} países</b> de África, América, Europa y Asia. ¡Y Duaca está en ese mapa!`, 'Pregúntame por un país, por ejemplo: «¿Desde cuándo están en Argentina?»']) + '<button type="button" class="jbtn" data-goto="#mapa">Ver el mapa</button>';
-      if (has(t, [' testimonio', ' experiencia'])) return P(['En la sección «Experiencias que nos marcaron» puedes leer testimonios de jóvenes y misioneros de JUMA.']) + '<button type="button" class="jbtn" data-goto="#testimonios">Ver testimonios</button>';
-      const o = FE.oracion(t);
-      if (o) return `<p><b>${esc(o.t)}</b></p>` + (o.x || []).map((p) => `<p>${esc(p)}</p>`).join('') + (o.l ? `<p>${o.l.map((x, i) => `${i + 1}. ${esc(x)}`).join('<br>')}</p>` : '');
-      if (has(t, [' oracion', ' oraciones', ' rezar', ' orar'])) return P(['Tengo muchas oraciones: el Padre Nuestro, el Ave María, el Credo, la Salve, el Ángel de la guarda, el acto de contrición y más. Escríbeme el nombre de la que quieras.']) + '<button type="button" class="jbtn" data-feopen="ora">Ver todas las oraciones</button>';
     }
-    if (has(t, [' hola ', 'buenas', 'buen dia', 'saludos', ' hey '])) return P(['¡Hola! Qué alegría que estés aquí. 😊', 'Pregúntame lo que quieras sobre JUMA: cuándo nos reunimos, cómo inscribirte, la formación o nuestros santos.']);
-    if (has(t, ['gracias', 'chao', 'adios', 'hasta luego', 'bendicion'])) return P(['¡A ti! Que Dios te bendiga y la Virgen Consolata te acompañe. Te esperamos el domingo. 💙']);
-    if (has(t, ['inscrib', 'planilla', 'formulario', 'unirme', 'unir ', 'entrar', 'participar', 'formar parte', 'ser parte', 'como me meto', 'registr'])) return P(['¡Qué bueno que quieras ser parte de JUMA!', 'Llena la planilla de inscripción aquí mismo. Al final la envías por WhatsApp a un coordinador con un toque.']) + '<button type="button" class="jbtn" data-open-form>Llenar la planilla</button>';
-    if (has(t, ['whatsapp', 'contacto', 'telefono', 'numero', 'llamar', 'escribir', 'instagram', 'tiktok', 'redes'])) return P([`Puedes escribirle a un coordinador por WhatsApp: ${waLinks()}.`, 'También estamos en <a href="https://www.instagram.com/juma_duaca/" target="_blank" rel="noopener">Instagram</a>, <a href="https://www.tiktok.com/@juma.duaca" target="_blank" rel="noopener">TikTok</a> y en nuestro <a href="https://whatsapp.com/channel/0029VaqbBJ972WTqOwLsLL0u" target="_blank" rel="noopener">canal de WhatsApp</a>.']);
-    const ys = YEARS.map((y) => norm(y.name).trim());
-    const yi = ys.findIndex((n) => t.includes(' ' + n + ' ') || t.includes(' ' + n));
-    if (yi >= 0) { const y = yearData(yi); return P([`<b>${esc(y.ord)} · ${esc(y.name)} (${esc(y.eje)})</b>`, `<b>${esc(y.title)}.</b> ${esc(y.text)}`, 'Algunos temas: ' + y.topics.slice(0, 5).map((x) => esc(x.t)).join(', ') + '.']); }
-    if (has(t, ['formacion', 'anos', 'continente', 'curso', 'temas', 'estudi', 'aprend'])) return P(['La formación dura <b>cinco años</b>, y cada año lleva el color y la franela de un continente:', YEARS.map((y) => `• <b>${esc(y.ord)}, ${esc(y.name)}:</b> ${esc(y.title)}`).join('<br>'), 'Pregúntame por un continente (por ejemplo «Asia») y te cuento más.']);
-    if (has(t, ['actividad', 'evento', 'retiro', 'campament', 'mision', 'proxim', 'calendario', 'agenda', 'fecha'])) {
-      const a = (cfg.actividades || []).filter((x) => x && x.t);
-      if (a.length) return P(['Estas son las próximas actividades:', a.map((x) => `• <b>${esc(x.t)}</b>${x.f ? ' — ' + esc(x.f) : ''}${x.d ? ': ' + esc(x.d) : ''}`).join('<br>'), 'Y además nos vemos todos los domingos.']);
-      return P(['Hacemos retiros, campamentos, misiones en caseríos y servicio social. Las fechas se anuncian en el canal de WhatsApp y en nuestras redes.']);
+    if (has(t, ['cafasso'])) { jCtx.lastTopic = 'santos_consolata'; return santo(2); }
+    if (has(t, ['leonella', 'sgorbati', 'perdono', 'somalia'])) { jCtx.lastTopic = 'santos_consolata'; return santo(3); }
+    if (has(t, ['irene', 'stefani', 'nyaatha', 'kenia'])) { jCtx.lastTopic = 'santos_consolata'; return santo(4); }
+
+    // 2. Clasificación con Súper Red Neuronal (>1,066,000 parámetros + memoria y multi-intención)
+    if (window.JORIEL_NN && typeof window.JORIEL_NN.predict === 'function') {
+      const pred = window.JORIEL_NN.predict(q);
+      const margin = (pred && Array.isArray(pred.top) && pred.top[1]) ? (pred.confidence - pred.top[1].prob) : (pred ? pred.confidence : 0);
+      if (pred && pred.intent && (pred.confidence >= 0.34 || (pred.confidence >= 0.24 && margin >= 0.06))) {
+        const esSeguimiento = pred.intent === 'seguimiento_profundizar' || pred.intent === 'seguimiento_tip';
+        let r = respondByIntent(pred.intent, q, t);
+        if (pred.intent === 'seguimiento_profundizar' && jCtx.lastTopic) {
+          jCtx.seen.add(jCtx.lastTopic + ':more');
+        }
+        // Si la consulta combina claramente 2 temas distintos (ej: "posada de hoy y puntos"), responder ambos
+        const sec = !esSeguimiento && Array.isArray(pred.top) && pred.top[1];
+        if (r && sec && sec.intent !== pred.intent && sec.prob >= 0.22 && pred.confidence < 0.72 && !['saludo', 'despedida_gracias', 'seguimiento_profundizar', 'seguimiento_tip'].includes(sec.intent)) {
+          const r2 = respondByIntent(sec.intent, q, t);
+          if (r2) r += '<hr style="border:0;border-top:1px dashed #CBD5E1;margin:10px 0">' + r2;
+        }
+        if (!esSeguimiento && !['saludo', 'despedida_gracias', 'ayuda_general'].includes(pred.intent)) {
+          jCtx.lastTopic = pred.intent;
+        }
+        if (r) {
+          const temaFinal = esSeguimiento ? jCtx.lastTopic : pred.intent;
+          const empatia = detectarTonoEmpatico(t, temaFinal);
+          return attachFollowupChips(empatia + r, temaFinal);
+        }
+      }
+      if (pred && Array.isArray(pred.top) && pred.confidence >= 0.14) {
+        const sugs = pred.top
+          .filter((x) => x.prob >= 0.08 && INTENT_LABELS[x.intent])
+          .slice(0, 3)
+          .map((x) => `<button type="button" class="jbtn" style="margin:4px 6px 0 0" data-jask="${esc(INTENT_LABELS[x.intent])}">${esc(INTENT_LABELS[x.intent])}</button>`)
+          .join('');
+        if (sugs) {
+          return P(['Para darte la respuesta exacta, cuéntame si te refieres a alguno de estos temas 🤔:', sugs, `O si prefieres hablar directo con alguien del equipo: ${waLinks()}.`]);
+        }
+      }
     }
-    if (has(t, ['cuando', 'hora', 'dia ', 'domingo', 'reun', 'encuentro', 'donde', 'lugar', 'direccion', 'ubicacion', 'semana'])) {
-      const d = domingos(); const n = d[0];
-      return P([`Nos reunimos <b>todos los domingos</b>. Hora: <b>${esc(hora())}</b>. Lugar: <b>${esc(lugar())}</b>.`, n ? `El próximo es el <b>${n.dia} de ${n.mes}</b>: ${esc(n.tema)}.` : '', `<a href="${esc(mapsUrl())}" target="_blank" rel="noopener" style="display:inline-block;margin-top:4px;color:var(--royal);font-weight:800;text-decoration:underline">📍 Ver cómo llegar en Google Maps</a>`, 'Cada encuentro tiene oración, formación y compartir. ¡Llega temprano y trae tu alegría!']);
-    }
-    if (has(t, ['frase', 'cita', 'consejo', 'mensaje', 'reflexion', 'palabra'])) return P(['Una frase de San José Allamano:', FRASES[Math.floor(Math.random() * FRASES.length)]]);
-    if (has(t, ['cafasso'])) return santo(2);
-    if (has(t, ['leonella', 'sgorbati', 'perdono', 'somalia'])) return santo(3);
-    if (has(t, ['irene', 'stefani', 'nyaatha', 'kenia'])) return santo(4);
-    if (has(t, ['allamano', 'fundador', 'jose'])) return santo(1);
-    if (has(t, ['virgen', 'consolata', 'maria', 'patrona', 'madre'])) return santo(0);
-    if (has(t, ['santo', 'santos', 'beata', 'beato'])) return P(['Nos acompañan María Consolata, San José Allamano, San José Cafasso, la beata Leonella Sgorbati y la beata Irene Stefani.', 'En la sección «Santos y beatos» también conocerás a santos jóvenes como Carlo Acutis, Domingo Savio, Chiara Badano y Laura Vicuña.']) + '<button type="button" class="jbtn" data-goto="#santos">Ver santos y beatos</button>';
-    if (has(t, ['area', 'servir', 'coro', 'liturgia', 'logistica', 'ayudar', 'donde puedo'])) { const ar = $$('#areas .areas h3').map((h) => esc(txt(h))); return P(['Cada joven tiene un lugar donde servir. Nuestras áreas son:', ar.join(', ') + '.', 'Cada área tiene un encargado y un auxiliar.']); }
-    if (has(t, ['pilar', 'evangeliz', 'animacion', 'recreacion'])) return P(['Cuatro pilares sostienen cada mes: <b>formación</b>, <b>evangelización</b>, <b>animación</b> y <b>recreación y compartir</b>.']);
-    if (has(t, ['mision ', 'vision', 'objetivo', 'que buscan', 'proposito'])) return P(['<b>Nuestro objetivo:</b> promover en los jóvenes espacios de formación, evangelización y misión a través del carisma de los Misioneros de la Consolata.']);
-    if (has(t, ['edad', 'anos tengo', 'menor', 'mayor', 'puedo ir', 'quien puede'])) return P(['JUMA es para jóvenes. Si eres menor de edad, en la planilla te pedimos los datos de tu representante.', `Si tienes dudas sobre tu edad, escríbele a un coordinador: ${waLinks()}.`]);
-    if (has(t, ['juma', 'que es', 'quienes', 'movimiento', 'significa'])) return P(['<b>JUMA</b> significa <b>Juventud Misionera Allamaniana</b>. Somos el movimiento juvenil de los Misioneros de la Consolata en Duaca.', 'Cada domingo nos reunimos para orar, formarnos y salir a la misión. ¡Somos «misioneros en la cabeza, en la boca y en el corazón»!']);
-    return P(['Mmm, esa no me la sé todavía. 🙏', `Puedes preguntarle a un coordinador por WhatsApp: ${waLinks()}.`, 'O toca una de las preguntas de abajo.']);
+
+    // 3. Respaldo ligero
+    if (has(t, ['posada', 'adviento'])) { jCtx.lastTopic = 'proxima_posada'; return respondByIntent('proxima_posada', q, t); }
+    if (has(t, ['hola', 'buenas', 'epa'])) return respondByIntent('saludo', q, t);
+    if (has(t, ['juma'])) { jCtx.lastTopic = 'que_es_juma'; return respondByIntent('que_es_juma', q, t); }
+    return P(['Mmm, sobre eso aún estoy aprendiendo en JUMA. 🙏', `Puedes preguntarle directo a un coordinador por WhatsApp: ${waLinks()}.`, 'O prueba tocar una de las sugerencias de abajo.']);
   }
 
-  const CHIPS = ['¿Qué es JUMA?', '¿Cuándo se reúnen?', '¿Cómo me inscribo?', 'Evangelio de hoy', 'Misterios del rosario de hoy', '¿Qué color litúrgico es hoy?', 'Padre Nuestro', 'Partes de la misa', '¿Desde cuándo está la Consolata en Venezuela?', 'Próximas actividades', 'Los 5 años de formación', '¿Quién fue Allamano?', 'Contacto'];
+  const CHIPS = ['🌟 Soy nuevo, guíame', '🕯️ Próxima Posada', '💡 Dame un tip misionero', '🎮 Juegos y puntos', '📚 Cancionero y libros', '🙏 Evangelio de hoy', '¿Qué puedo hacer hoy?', 'Contacto'];
+
+  function proxPosadaInfo() {
+    if (typeof advSortedItems !== 'function' || typeof advLocalIsoDate !== 'function') return null;
+    const hoy = advLocalIsoDate(0);
+    const manana = advLocalIsoDate(1);
+    const now = new Date();
+    const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    const proximas = advSortedItems().filter((x) => {
+      const f = String(x && x.fecha || '');
+      if (!f) return true;
+      if (f > hoy) return true;
+      if (f < hoy) return false;
+      const hFin = String(x.casaHora || x.refHora || '23:59');
+      return hFin >= hhmm;
+    });
+    if (!proximas.length) return null;
+    const item = proximas[0];
+    const f = String(item.fecha || '');
+    const etiqueta = f === hoy ? 'HOY' : (f === manana ? 'MAÑANA' : (advFmtFecha(f) || item.dia || 'pronto'));
+    const pNum = typeof advResolvePosadaNum === 'function' ? advResolvePosadaNum(item) : 0;
+    return { item, etiqueta, esHoy: f === hoy, esManana: f === manana, pNum };
+  }
+  function abrirPosadaDesdeJoriel(id) {
+    if (typeof advSelectedId !== 'undefined') advSelectedId = id || '';
+    if (typeof advEditing !== 'undefined') advEditing = null;
+    if (typeof advMapOpen !== 'undefined') advMapOpen = false;
+    switchSection('adviento');
+  }
   const btn = document.createElement('button');
   btn.type = 'button'; btn.className = 'jchat-btn'; btn.setAttribute('aria-label', 'Hablar con Joriel, el asistente de JUMA');
   btn.innerHTML = `<img src="${AV}" alt=""><i class="dot" aria-hidden="true"></i><span class="t">Joriel</span>`;
@@ -8211,7 +8845,7 @@ document.addEventListener('click', (e) => {
   function open() {
     if (box) { box.style.display = ''; btn.style.display = 'none'; setTimeout(() => { try { box.querySelector('input').focus({ preventScroll: true }); } catch (e) {} }, 50); return; }
     box = document.createElement('section'); box.className = 'jchat'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Joriel, asistente de JUMA');
-    box.innerHTML = `<div class="jchat-head"><img src="${AV}" alt=""><div><b>Joriel</b><small>Asistente de JUMA · en línea</small></div><button type="button" class="jchat-x" aria-label="Cerrar">${ic('x')}</button></div><div class="jchat-log" aria-live="polite"></div><div class="jchips">${CHIPS.map((c) => `<button type="button">${esc(c)}</button>`).join('')}</div><form><label for="jchat-in" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Escribe tu pregunta</label><input id="jchat-in" type="text" autocomplete="off" placeholder="Escribe tu pregunta…"><button type="submit">Enviar</button></form>`;
+    box.innerHTML = `<div class="jchat-head"><img src="${AV}" alt=""><div><b>Joriel</b><small>Súper IA de JUMA · 2.16M+ parámetros</small></div><button type="button" class="jchat-x" aria-label="Cerrar">${ic('x')}</button></div><div class="jchat-log" aria-live="polite"></div><div class="jchips">${CHIPS.map((c) => `<button type="button">${esc(c)}</button>`).join('')}</div><form><label for="jchat-in" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Escribe tu pregunta</label><input id="jchat-in" type="text" autocomplete="off" placeholder="Conversa con Joriel sobre JUMA…"><button type="submit">Enviar</button></form>`;
     document.body.appendChild(box); btn.style.display = 'none';
     log = box.querySelector('.jchat-log');
     box.querySelector('.jchat-x').addEventListener('click', close);
@@ -8224,6 +8858,8 @@ document.addEventListener('click', (e) => {
       const mk = e.target.closest('[data-mapk]'); if (mk && window.JUMA_FE) { close(); window.JUMA_FE.paisMapa(mk.dataset.mapk); }
       /* Los botones de Joriel abren el bloque del inicio que haga falta y bajan hasta la sección */
       const g = e.target.closest('[data-goto]'); if (g) { close(); switchSection(String(g.dataset.goto || '').replace(/^#/, '')); }
+      const gp = e.target.closest('[data-goto-posada]'); if (gp) { close(); abrirPosadaDesdeJoriel(gp.dataset.gotoPosada); }
+      const ja = e.target.closest('[data-jask]'); if (ja) ask(ja.dataset.jask);
     });
     if (first) {
       first = false;
@@ -8232,11 +8868,17 @@ document.addEventListener('click', (e) => {
       const bdayList = getCumpleanosList(cfg).filter((c) => c.esHoy);
       const primerNom = reg ? (reg.nombre || ((reg.datos && reg.datos.nombres) || '')).trim().split(/\s+/)[0] : '';
 
+      const prox = proxPosadaInfo();
+      const posadaMsgHtml = prox
+        ? `🕯️ <b>Recordatorio de Adviento (${esc(prox.etiqueta)}):</b> tenemos <b>${esc(prox.item.titulo || 'Posada')}</b>${prox.pNum ? ` (${prox.pNum}ª Posada)` : ''}. Punto de encuentro: <b>${esc(prox.item.refNombre || 'Por confirmar')}</b>${prox.item.refHora ? ` a las <b>${esc(advFmtHora(prox.item.refHora))}</b>` : ''} · Casa: <b>${esc(prox.item.casaNombre || 'Por confirmar')}</b>. <button type="button" class="jbtn" style="display:block" data-goto-posada="${esc(prox.item.id)}">🕯️ Ver Posada</button>`
+        : ((new Date().getMonth() === 11) ? '🕯️ ¡Estamos en tiempo de <b>Posadas de Adviento</b>! Puedes revisar las fechas y la guía en la sección Adviento. <button type="button" class="jbtn" style="display:block" data-goto="#adviento">Ver Posadas</button>' : '');
+
       let jMsg = [];
       if (isCelebrant) {
         jMsg = [
           `¡Feliz cumpleaños, <b>${esc(primerNom || 'misionero(a)')}</b>! 🎂🎉`,
           'Hoy el cielo y toda la familia de JUMA Duaca celebramos tu vida. Que Dios y Nuestra Madre la Virgen Consolata te colmen de bendiciones, salud y santidad en tu caminar misionero. ¡Te mando un fuerte abrazo! 🎈🎁✨',
+          posadaMsgHtml,
           '¿En qué te puedo ayudar hoy en tu día especial?'
         ];
       } else if (bdayList.length > 0) {
@@ -8260,12 +8902,14 @@ document.addEventListener('click', (e) => {
           `¡Hola${primerNom ? ', <b>' + esc(primerNom) + '</b>' : ''}! Soy <b>Joriel</b> 👋.`,
           `Hoy tenemos una gran fiesta misionera en JUMA: ¡<b>${esc(nombresHoy)}</b> está de cumpleaños hoy! 🎂🎈 No olvides ${pronFelicitar}.`,
           waChatBtns,
+          posadaMsgHtml,
           'Te cuento sobre nuestros encuentros, formación, oraciones y cómo participar. ¿Qué quieres saber?'
         ];
       } else {
         jMsg = [
-          '¡Hola! Soy <b>Joriel</b>, joven misionero de JUMA Duaca. 👋',
-          'Te cuento cuándo nos reunimos, cómo inscribirte, cómo es la formación y quiénes son nuestros santos. ¿Qué quieres saber?'
+          `¡Hola${primerNom ? ', <b>' + esc(primerNom) + '</b>' : ''}! Soy <b>Joriel</b>, joven misionero de JUMA Duaca. 👋`,
+          posadaMsgHtml,
+          'Te cuento cuándo nos reunimos, las posadas, cómo inscribirte, cómo es la formación y quiénes son nuestros santos. ¿Qué quieres saber?'
         ];
       }
       add(`<img class="jfull" src="${FULL}" alt="Joriel saludando">` + P(jMsg));
@@ -8286,9 +8930,21 @@ document.addEventListener('click', (e) => {
     const bdayList = getCumpleanosList(cfg).filter((c) => c.esHoy);
     const primerNom = reg ? (reg.nombre || ((reg.datos && reg.datos.nombres) || '')).trim().split(/\s+/)[0] : '';
 
+    const prox = proxPosadaInfo();
     let bTitle = '¡Hola! Soy Joriel 👋';
     let bText = 'Bienvenido a JUMA Duaca. Si quieres saber cuándo nos reunimos o cómo unirte, pregúntame.';
     let bBtn = 'Hablar con Joriel';
+    let bPosadaHtml = '';
+
+    if (prox) {
+      const detalleHora = prox.item.refHora ? ` a las ${esc(advFmtHora(prox.item.refHora))}` : '';
+      const detalleRef = prox.item.refNombre ? ` · Salida: ${esc(prox.item.refNombre)}` : '';
+      const detalleCasa = prox.item.casaNombre ? ` → 🏠 ${esc(prox.item.casaNombre)}` : '';
+      bPosadaHtml = `<div style="margin:6px 0 8px;padding:8px 10px;border-radius:10px;background:#EEF4FF;border:1px solid #BFDBFE;font-size:12.8px;line-height:1.4;color:#061536">
+        <b>🕯️ Posada ${esc(prox.etiqueta)}:</b> ${esc(prox.item.titulo || 'Posada')}${detalleHora}${detalleRef}${detalleCasa}
+        <div style="margin-top:6px"><button type="button" class="btn btn-primary btn-sm" style="min-height:30px;padding:0 12px;font-size:12px" data-hello-posada="${esc(prox.item.id)}">🕯️ Abrir Posada</button></div>
+      </div>`;
+    }
 
     if (isCelebrant) {
       const isFemMe = reg ? (detectGender(reg) === 'Mujer') : false;
@@ -8302,6 +8958,12 @@ document.addEventListener('click', (e) => {
       const pronFelicitar = bdayList.length === 1 ? (firstIsFem ? 'felicitarla' : 'felicitarlo') : 'felicitarles';
       bTitle = primerNom ? `¡Hola, ${esc(primerNom)}! Soy Joriel 👋` : '¡Hola! Soy Joriel 👋';
       bText = `🎉 ¡Hoy está de cumpleaños ${esc(nomCumple)}! 🎂🎈 No olvides ${pronFelicitar} en este día tan especial.`;
+    } else if (prox) {
+      bTitle = `🕯️ ¡Recuerda la Posada (${esc(prox.etiqueta)})!`;
+      bText = `Soy Joriel: no te pierdas «${esc(prox.item.titulo || 'la Posada')}»${prox.item.casaNombre ? ' en ' + esc(prox.item.casaNombre) : ''}.`;
+    } else if (new Date().getMonth() === 11) {
+      bTitle = primerNom ? `🕯️ ¡Hola, ${esc(primerNom)}! Soy Joriel` : '🕯️ ¡Hola! Soy Joriel 👋';
+      bText = 'Estamos en Adviento y Posadas. Toca aquí para ver la guía o pregúntame cuándo nos reunimos.';
     }
 
     let bWaHtml = '';
@@ -8325,11 +8987,30 @@ document.addEventListener('click', (e) => {
     }
 
     hello = document.createElement('div'); hello.className = 'jhello'; hello.setAttribute('role', 'status');
-    hello.innerHTML = `<img src="${FULL}" alt="" class="jhello-img"><div class="jhello-b"><button type="button" class="jhello-x" aria-label="Cerrar saludo">${ic('x')}</button><b>${bTitle}</b><p>${bText}</p>${bWaHtml}<button type="button" class="jhello-go" style="margin-top:4px">${bBtn}</button></div>`;
+    hello.innerHTML = `<img src="${FULL}" alt="" class="jhello-img"><div class="jhello-b"><button type="button" class="jhello-x" aria-label="Cerrar saludo">${ic('x')}</button><b>${bTitle}</b><p>${bText}</p>${bWaHtml}<div id="jhello-posada-slot">${bPosadaHtml}</div><button type="button" class="jhello-go" style="margin-top:4px">${bBtn}</button></div>`;
     document.body.appendChild(hello);
     hello.querySelector('.jhello-x').addEventListener('click', hideHello);
     hello.querySelector('.jhello-go').addEventListener('click', () => { hideHello(); open(); });
     hello.querySelector('.jhello-img').addEventListener('click', () => { hideHello(); open(); });
+    const wireHelloPosada = () => {
+      const hpBtn = hello && hello.querySelector('[data-hello-posada]');
+      if (hpBtn) hpBtn.addEventListener('click', () => { const id = hpBtn.dataset.helloPosada; hideHello(); abrirPosadaDesdeJoriel(id); });
+    };
+    wireHelloPosada();
+    window.__jorielOnAdviento = () => {
+      if (!hello) return;
+      const p2 = proxPosadaInfo();
+      const slot = hello.querySelector('#jhello-posada-slot');
+      if (!p2 || !slot) return;
+      const dHora = p2.item.refHora ? ` a las ${esc(advFmtHora(p2.item.refHora))}` : '';
+      const dRef = p2.item.refNombre ? ` · Salida: ${esc(p2.item.refNombre)}` : '';
+      const dCasa = p2.item.casaNombre ? ` → 🏠 ${esc(p2.item.casaNombre)}` : '';
+      slot.innerHTML = `<div style="margin:6px 0 8px;padding:8px 10px;border-radius:10px;background:#EEF4FF;border:1px solid #BFDBFE;font-size:12.8px;line-height:1.4;color:#061536">
+        <b>🕯️ Posada ${esc(p2.etiqueta)}:</b> ${esc(p2.item.titulo || 'Posada')}${dHora}${dRef}${dCasa}
+        <div style="margin-top:6px"><button type="button" class="btn btn-primary btn-sm" style="min-height:30px;padding:0 12px;font-size:12px" data-hello-posada="${esc(p2.item.id)}">🕯️ Abrir Posada</button></div>
+      </div>`;
+      wireHelloPosada();
+    };
     /* El saludo se va solo: a los 12 segundos o cuando la persona empieza a desplazarse (pasados 2,5 s) */
     const t0 = Date.now();
     const alDesplazar = () => { if (Date.now() - t0 > 2500) { hideHello(); window.removeEventListener('scroll', alDesplazar); } };
@@ -10382,9 +11063,9 @@ const ADV_TUN_TUN_CORO = 'Tun, tun. ¿Quién es?\nGente de paz,\nábranos la pue
 
 const ADV_POSADAS_GUION = [
   { titulo: 'Entrada', texto: 'En el nombre del Padre y del Hijo y del Espíritu Santo. Amén.\nHermanos, estamos aquí reunidos esta noche para recordar el camino de María y José a Belén. Así como Dios preparó al pueblo de Israel para recibir al Salvador, hoy nos preparamos para celebrar la Navidad, fiesta de la venida de Dios entre nosotros.' },
-  { titulo: 'Rito Penitencial', texto: 'Hermanos, pidámosle perdón a Dios por nuestros pecados, especialmente cuando hemos sido egoístas y no atendemos con caridad las necesidades de los demás. Digamos todos: Yo confieso ante Dios todopoderoso...' },
-  { titulo: 'Liturgia de la Palabra y Oración Universal', texto: 'Se proclama la Lectura, la Reflexión y las Peticiones correspondientes a la Posada asignada para este día.' },
-  { titulo: 'Santo Rosario y Antífona (Bajo tu amparo)', texto: 'Reunidos en la casa anfitriona (sin procesión), se reza el misterio del Santo Rosario y las Letanías, y antes de la oración final se dice:\nBajo tu amparo nos acogemos, Santa Madre de Dios. No deseches las súplicas que te dirigimos en nuestras necesidades; antes bien, líbranos de todos los peligros, oh Virgen gloriosa y bendita. Ruega por nosotros, Santa Madre de Dios, para que merezcamos alcanzar las gracias prometidas por Jesucristo.' },
+  { titulo: 'Rito Penitencial', texto: 'Hermanos, pidámosle perdón a Dios por nuestros pecados, especialmente cuando hemos sido egoístas y no atendemos con caridad las necesidades de los demás. Digamos todos el Yo confieso ante Dios todopoderoso y rezamos el Acto de Contrición:\n\n«Jesús, mi Señor y Redentor, yo me arrepiento de todos los pecados que he cometido hasta hoy, y me pesa de todo corazón, porque con ellos ofendí a un Dios tan bueno. Propongo firmemente no volver a pecar, y confío en que, por tu infinita misericordia, me has de conceder el perdón de mis culpas y me has de llevar a la vida eterna. Amén.»' },
+  { titulo: 'Liturgia de la Palabra y Oración Universal', texto: 'Se proclama el Evangelio, la Reflexión, las Peticiones y la Oración Universal correspondientes a la Posada asignada para este día. Luego del Evangelio, se rezan 10 Avemarías (un misterio del Santo Rosario).' },
+  { titulo: 'Santo Rosario y Antífona (Bajo tu amparo)', texto: 'Reunidos en la casa anfitriona (sin procesión), se culmina el misterio del Santo Rosario con las Letanías, y antes de la oración final se dice:\nBajo tu amparo nos acogemos, Santa Madre de Dios. No deseches las súplicas que te dirigimos en nuestras necesidades; antes bien, líbranos de todos los peligros, oh Virgen gloriosa y bendita. Ruega por nosotros, Santa Madre de Dios, para que merezcamos alcanzar las gracias prometidas por Jesucristo.' },
   { titulo: 'Oración Final', texto: 'Oremos. Infunde tu gracia en nuestros corazones, para que habiendo conocido por el anuncio del ángel la encarnación de tu Hijo, seamos llevados, por su Pasión y su muerte, a la gloria de la resurrección. Por Cristo Nuestro Señor. Amén.' }
 ];
 
@@ -10404,7 +11085,8 @@ const ADV_POSADAS_LITURGIA = [
     lectura: 'Lucas 1, 26-33',
     textoBiblico: 'Al sexto mes, el ángel Gabriel fue enviado por Dios a una ciudad de Galilea llamada Nazaret, a una virgen desposada con un hombre llamado José, de la casa de David; el nombre de la virgen era María. Y entrando el ángel a donde ella estaba, le dijo: «Alégrate, llena de gracia, el Señor está contigo». Al oír estas palabras, ella se turbó y se preguntaba qué significaría este saludo. El ángel le dijo: «No temas, María, porque has hallado gracia delante de Dios; vas a concebir en el seno y darás a luz un hijo, a quien pondrás por nombre Jesús. Él será grande y será llamado Hijo del Altísimo. El Señor Dios le dará el trono de David, su padre; reinará sobre la casa de Jacob para siempre y su reino no tendrá fin». (Biblia Católica)',
     autor: 'San Cirilo de Jerusalén',
-    reflexion: 'Se nos anuncian dos venidas de Cristo: la primera en humildad y pobreza, envuelto en pañales en un pesebre y entregándose en la cruz; la segunda, llena de poder y gloria. No nos quedemos solo mirando al pasado, sino esperemos despiertos al Señor que viene a nuestro encuentro aclamándolo con fe.',
+    reflexion: 'El anuncio de la Navidad nos recuerda dos venidas de Jesucristo: la primera en la historia, y una segunda al final de los tiempos, mucho más gloriosa que la primera. La primera se realizó en la humildad y el sufrimiento; la segunda traerá consigo la plenitud y la corona del Reino. En Cristo todo tiene esta doble dimensión.\n\nSu nacimiento mismo es doble: como Hijo eterno del Padre antes de todos los siglos, y nacido de la Virgen María en la plenitud de los tiempos. También su venida es doble: primero vino en lo oculto, en silencio, como lluvia suave que cae sobre el césped; al final vendrá en el esplendor abierto de su gloria.\n\nEn su primera venida fue envuelto en pañales y recostado en un pobre pesebre, y cargó con la cruz pasando por encima del desprecio humano; en su segunda venida aparecerá vestido de luz, lleno de poder y rodeado de todos los ángeles. Por eso no nos quedemos mirando solo el pasado, sino esperemos despiertos y con alegría su venida, saliendo a su encuentro para proclamar con fe: «¡Bendito el que viene en el nombre del Señor!».',
+    explicacion: '¿Qué nos enseña hoy? La Navidad no es solo recordar un nacimiento antiguo de hace dos mil años. Dios sigue viniendo a nuestra vida hoy en lo sencillo (en nuestra familia, en la oración, en el prójimo) y nos prepara para encontrarnos con Él para siempre. Vivir el Adviento es abrirle la puerta con ilusión desde ahora.',
     oracion: 'Oremos:\n• Para que recorriendo junto a María y José el camino a Belén abramos sin miedo nuestro corazón a Cristo. — Ven Señor, no tardes.\n• Para que sepamos recibir a Cristo en esta Navidad. — Ven Señor, no tardes.\n• Para que por medio de los Sacramentos y la vida de gracia preparemos nuestro corazón para recibir a Cristo. — Ven Señor, no tardes.'
   },
   {
@@ -10413,7 +11095,8 @@ const ADV_POSADAS_LITURGIA = [
     lectura: 'Lucas 1, 34-38',
     textoBiblico: 'María respondió al ángel: «¿Cómo será esto, si no conozco varón?» El ángel le respondió: «El Espíritu Santo vendrá sobre ti y el poder del Altísimo te cubrirá con su sombra; por eso el que ha de nacer será santo y será llamado Hijo de Dios. Mira que también Isabel, tu parienta, ha concebido un hijo en su vejez, y este es el sexto mes de la que era tenida por estéril, porque ninguna cosa es imposible para Dios». Entonces María dijo: «He aquí la sierva del Señor; hágase en mí según tu palabra». Y el ángel se fue de su presencia. (Biblia Católica)',
     autor: 'San Juan Pablo II',
-    reflexion: 'María vivió una fidelidad amorosa buscando comprender el designio de Dios en su vida y en la historia. Su pregunta al ángel refleja esa búsqueda humilde, paciente y generosa del corazón humano que solo encuentra plena respuesta en el Señor.',
+    reflexion: 'La fidelidad de María se manifiesta en que, movida por el amor, quiso comprender en profundidad lo que Dios estaba obrando en su vida y para toda la humanidad. Su pregunta al ángel («¿Cómo será esto?») no nace de la duda ni de la desconfianza, sino del deseo sincero de entender cómo colaborar con el plan divino.\n\nDesde los tiempos antiguos, esa actitud interior se expresa con una frase cargada de fuerza espiritual: «buscar el rostro del Señor». No puede haber verdadera fidelidad si antes no existe esa búsqueda ardiente, constante, paciente y generosa de la voluntad de Dios.\n\nCuando en el corazón humano brota una pregunta honesta sobre la vida, el sentido y el camino a seguir, solo Dios tiene la respuesta definitiva; más aún, Él mismo es la respuesta plena que calma y orienta el corazón.',
+    explicacion: '¿Qué nos enseña hoy? Preguntarle a Dios «¿qué quieres de mí?» no es falta de fe, sino señal de amistad con Él. María nos enseña a no conformarnos con vivir en automático: nos invita a rezar con sinceridad, escuchar su Palabra y responder con valentía como ella: «Hágase en mí según tu palabra».',
     oracion: 'Oremos:\n• Para que, al igual que María, tengamos un alma llena de gracia para escuchar el llamado de Dios. — Te rogamos Señor.\n• Para que por medio de la oración, como lo hacía María, descubramos nuestra vocación. — Te rogamos Señor.\n• Para que sepamos imitar la fidelidad de María a la voluntad de Dios. — Te rogamos Señor.'
   },
   {
@@ -10422,7 +11105,8 @@ const ADV_POSADAS_LITURGIA = [
     lectura: 'Mateo 1, 18-21',
     textoBiblico: 'El nacimiento de Jesucristo fue de esta manera: María, su madre, estaba desposada con José y, antes de empezar a vivir juntos, se encontró encinta por obra del Espíritu Santo. Su marido, José, que era justo y no quería ponerla en evidencia, resolvió repudiarla en secreto. Así lo tenía planeado, cuando el Ángel del Señor se le apareció en sueños y le dijo: «José, hijo de David, no temas tomar contigo a María tu mujer, porque lo engendrado en ella es del Espíritu Santo. Dará a luz un hijo, y tú le pondrás por nombre Jesús, porque él salvará a su pueblo de sus pecados». (Biblia Católica)',
     autor: 'San Atanasio',
-    reflexion: 'El Verbo eterno de Dios, incorpóreo e invisible, se compadeció de nuestra debilidad y tomó en el seno de la Virgen un cuerpo humano como el nuestro. Así convirtió nuestra propia naturaleza en templo suyo para vencer la muerte y ofrecernos salvación por amor.',
+    reflexion: 'El Hijo eterno de Dios —espiritual, incorpóreo e invisible— quiso venir personalmente a nuestro mundo, aunque nunca estuvo ausente, porque con su presencia sostiene toda la creación junto al Padre. Sin embargo, vino por pura bondad hacia nosotros y se dejó ver y tocar.\n\nAl mirar la fragilidad humana y el poder de la muerte que nos amenazaba, no permitió que se perdiera la obra salida de las manos de Dios al crear al hombre. Por eso asumió para sí un cuerpo exactamente como el nuestro. Habría podido tomar una apariencia superior o solo mostrarse desde lejos, pero prefirió compartir nuestra propia naturaleza humana.\n\nEn el vientre puro de María se formó un templo vivo —su propio cuerpo humano— para habitar entre nosotros, darse a conocer de cerca y, entregando ese mismo cuerpo por amor en la cruz, librarnos de la muerte y darnos vida nueva.',
+    explicacion: '¿Qué nos enseña hoy? Jesús no salvó al mundo a distancia ni con discursos teóricos: se hizo uno de nosotros, sintió cansancio, frío, amistad y alegría como cualquier joven. Eso significa que nuestro cuerpo, nuestra historia cotidiana y nuestra familia valen muchísimo para Dios y son el lugar donde Él quiere hacerse presente.',
     oracion: 'Oremos:\n• Para que el nacimiento de Cristo sirva para renovar nuestra alma. — Te rogamos Señor.\n• Para que por medio de nuestros actos diarios demos testimonio de la presencia de Dios entre nosotros. — Te rogamos Señor.\n• Para que, al igual que José y María, sepamos llevar a Cristo a todas las almas. — Te rogamos Señor.'
   },
   {
@@ -10431,7 +11115,8 @@ const ADV_POSADAS_LITURGIA = [
     lectura: 'Lucas 1, 39-45',
     textoBiblico: 'En aquellos mismos días, María se levantó y se puso en camino de prisa hacia la montaña, a una ciudad de Judá; entró en casa de Zacarías y saludó a Isabel. Aconteció que, en cuanto Isabel oyó el saludo de María, saltó la criatura en su vientre. Se llenó Isabel de Espíritu Santo y, levantando la voz, exclamó: «¡Bendita tú entre las mujeres, y bendito el fruto de tu vientre! ¿Quién soy yo para que me visite la madre de mi Señor? Pues, en cuanto tu saludo llegó a mis oídos, la criatura saltó de alegría en mi vientre. ¡Bienaventurada la que ha creído, porque lo que le ha dicho el Señor se cumplirá!». (Biblia Católica)',
     autor: 'San Pablo VI',
-    reflexion: 'La belleza interior de María brota de su pureza e integridad y de su unión íntima con Dios: como un espejo limpio que refleja el cielo, ella nos muestra la dignidad para la cual fue creado el ser humano y su vínculo único con el misterio de la salvación.',
+    reflexion: 'Al contemplar la pureza y santidad de María brota la admiración por la belleza interior de su vida. Si nos preguntamos de dónde nace esa hermosura tan grande, descubrimos que brota de su cercanía única con Dios y de haber conservado íntegra la imagen de Creador en su corazón.\n\nAsí como un espejo limpio refleja fielmente la luz del cielo, María refleja en su vida lo que Dios soñó desde el principio para cada ser humano. En ella contemplamos un retrato luminoso de la bondad y ternura de Dios, sin mancha ni egoísmo, que nos ayuda a conocer mejor quién es el Señor.\n\nEsa belleza espiritual no se queda solo en su persona, sino en todo lo que realiza siguiendo el plan divino: llevada por el Espíritu, corre a servir a su prima Isabel llevando en su seno al Salvador del mundo, unida para siempre al mayor misterio de la historia.',
+    explicacion: '¿Qué nos enseña hoy? La verdadera belleza de una persona no está en lo superficial ni en presumir, sino en tener un corazón limpio y atento a servir a los demás, como María saliendo aprisa a ayudar a Isabel. Cuando llevas a Jesús en el corazón, hasta tu saludo transmite alegría y paz.',
     oracion: 'Oremos:\n• Para que hagamos nuestras las virtudes de la Santísima Virgen. — Escúchanos Señor.\n• Para que, al igual que María, seamos caritativos con quienes nos rodean. — Escúchanos Señor.\n• Para que, como Juan el Bautista, saltemos de gozo por la presencia del Señor entre nosotros. — Escúchanos Señor.'
   },
   {
@@ -10440,8 +11125,9 @@ const ADV_POSADAS_LITURGIA = [
     lectura: 'Mateo 1, 22-25',
     textoBiblico: 'Todo esto sucedió para que se cumpliese el oráculo del Señor por medio del profeta: «Mirad: la virgen concebirá y dará a luz un hijo, y le pondrán por nombre Emmanuel», que traducido significa: «Dios con nosotros». Despertando José del sueño, hizo como el ángel del Señor le había mandado, y tomó consigo a su mujer. Y no la conoció hasta que dio a luz un hijo, a quien puso por nombre Jesús. (Biblia Católica)',
     autor: 'San Bernardino de Siena',
-    reflexion: 'San José ocupa un lugar providencial en la entrada de Cristo en el mundo: él culmina las promesas del Antiguo Testamento al acoger, cuidar y custodiar personalmente al Hijo de Dios con respeto, obediencia y amor de padre.',
-    oracion: 'Oremos:\n• Para que imitemos a San José como siervos dóciles de Dios. — Padre escúchanos.\n• Para que, como San José, nuestros actos cotidianos sirvan al plan de salvación de Dios. — Padre escúchanos.\n• Para que aprendamos de San José a cuidar con responsabilidad a nuestras familias. — Padre escúchanos.'
+    reflexion: 'Si pensamos en la misión de San José dentro de la historia de la salvación, descubrimos que es el hombre escogido y providencial gracias al cual la llegada de Jesucristo al mundo se realizó con dignidad, cuidado y paz familiar. Toda la Iglesia reconoce que, después de la Virgen María, debe a San José una gratitud muy especial.\n\nEn José culmina toda la larga espera del Antiguo Testamento: en él se cumplen finalmente las promesas hechas durante siglos a los patriarcas y a los profetas. Muchos anhelaron ver al Mesías desde lejos; solo José tuvo la dicha de recibirlo en casa, abrazarlo, protegerlo y llamarlo hijo cada día.\n\nY esa cercanía respetuosa y llena de cariño paterno que Jesús vivió junto a José en la tierra en Nazaret no terminó con la muerte, sino que permanece colmada y glorificada junto a Él en el cielo.',
+    explicacion: '¿Qué nos enseña hoy? San José casi no habla en el Evangelio, pero demuestra su amor con hechos concretos: cuida, trabaja, protege y obedece a Dios aun cuando no entiende todo al instante. Es el modelo perfecto de lealtad silenciosa y responsabilidad en la familia y en nuestra comunidad.',
+    oracion: 'Oremos:\n• Para que imitemos a San José como siervos dóciles de Dios. — Padre escúchanos.\n• Para que, como San José, nuestros actos cotidianos sirvan al plan de salvación de Dios. — Padre escúchanos.\n• Para que aprendamos de San José a ser buenos padres y ejemplos responsables en nuestras familias. — Padre escúchanos.'
   },
   {
     num: 6,
@@ -10449,7 +11135,8 @@ const ADV_POSADAS_LITURGIA = [
     lectura: 'Lucas 2, 1-7',
     textoBiblico: 'Sucedió en aquellos días que salió un decreto del emperador Augusto, ordenando que se empadronase todo el mundo. Este primer empadronamiento se hizo siendo Quirino gobernador de Siria. Y todos iban a empadronarse, cada cual a su ciudad. Subió también José desde Galilea, de la ciudad de Nazaret, a Judea, a la ciudad de David, que se llama Belén, por ser él de la casa y familia de David, para empadronarse con María, su esposa, que estaba encinta. Y sucedió que, mientras estaban allí, se le cumplieron los días del alumbramiento, y dio a luz a su hijo primogénito, lo envolvió en pañales y lo recostó en un pesebre, porque no había sitio para ellos en la posada. (Biblia Católica)',
     autor: 'San Agustín',
-    reflexion: 'Despierta, tú que duermes, porque por ti Dios se hizo hombre y viene a iluminarte con su luz. Sin su nacimiento en nuestra historia y su entrega salvadora estaríamos perdidos; Él asumió nuestra condición humana para rescatarnos por pura misericordia.',
+    reflexion: '«Despierta, tú que duermes, porque por ti Dios se hizo hombre; levántate de entre las sombras y Cristo con su luz te alumbrará». Esta llamada urgente resume todo el sentido de la Nochebuena: el Dios todopoderoso se hizo pequeño y nació en nuestra historia precisamente por amor a nosotros.\n\nSi Él no hubiera nacido en el tiempo, si no hubiera asumido nuestra carne humana sujeta a la fragilidad y si no se hubiera entregado voluntariamente para rescatarnos del pecado, estaríamos condenados a la soledad y sin remedio.\n\nPor su inmensa misericordia vino a auxiliarnos cuando nadie más podía hacerlo. Cada pañal y cada rincón humilde del pesebre nos gritan cuánto nos ama Dios y hasta dónde estuvo dispuesto a bajar para levantarnos hacia la vida.',
+    explicacion: '¿Qué nos enseña hoy? A veces nos dormimos por la rutina, las preocupaciones o el ruido de las fiestas sin pensar en Quién cumple años en Navidad. Hoy Dios nos dice: «Todo esto lo hice por ti». No dejemos que en nuestra casa y en nuestro corazón «no haya sitio en la posada» para Jesús.',
     oracion: 'Oremos:\n• Para que no seamos indiferentes al nacimiento de Cristo. — Señor, escucha nuestra oración.\n• Para que el nacimiento de Cristo transforme nuestras vidas. — Señor, escucha nuestra oración.\n• Para que por nuestro testimonio el mundo sepa que Cristo ha nacido entre nosotros. — Señor, escucha nuestra oración.'
   },
   {
@@ -10458,8 +11145,9 @@ const ADV_POSADAS_LITURGIA = [
     lectura: 'Lucas 2, 8-18',
     textoBiblico: 'Había en la misma comarca unos pastores, que dormían al raso y vigilaban por turno durante la noche su rebaño. Se les presentó el Ángel del Señor, y la gloria del Señor los envolvió en su luz; y se llenaron de gran temor. El ángel les dijo: «No temáis, pues os anuncio una gran alegría, que lo será para todo el pueblo: os ha nacido hoy, en la ciudad de David, un Salvador, que es el Cristo Señor; y esto os servirá de señal: encontraréis un niño envuelto en pañales y acostado en un pesebre». Y de pronto se juntó con el ángel una multitud del ejército celestial, que alababa a Dios, diciendo: «Gloria a Dios en las alturas y en la tierra paz a los hombres en quienes él se complace». Cuando los ángeles, dejándoles, se fueron al cielo, los pastores se decían unos a otros: «Vayamos, pues, hasta Belén y veamos lo que ha sucedido y el Señor nos ha manifestado». Y fueron a toda prisa, y encontraron a María y a José, y al niño acostado en el pesebre. Al verlo, dieron a conocer lo que les habían dicho acerca de aquel niño; y todos los que lo oyeron se maravillaban de lo que los pastores les decían. (Biblia Católica)',
     autor: 'San Pablo VI',
-    reflexion: 'Como los pastores que fueron a Belén tras el anuncio del ángel y anunciaron con alegría lo que habían visto, también nosotros somos llamados a meditar como María en el corazón la Buena Nueva de la Navidad y compartirla con sencillez.',
-    oracion: 'Oremos:\n• Para que seamos humildes como los pastores. — Te rogamos Señor.\n• Para que, al igual que los pastores, seamos testigos del nacimiento de Cristo. — Te rogamos Señor.\n• Para que, así como los pastores manifestaron el nacimiento de Cristo, llevemos la Buena Nueva a todos los rincones. — Te rogamos Señor.'
+    reflexion: 'La Navidad invita a detenernos y pensar una y otra vez en lo que ocurrió en Belén. Así hicieron los pastores, quienes tras escuchar el anuncio de los ángeles acudieron sin demora para comprobar con sus propios ojos lo que había sucedido, encontraron al Niño junto a María y José y contaron llenos de asombro la noticia a cuantos encontraban.\n\nDe ese gesto sencillo comienza el anuncio vivo del Evangelio: la Buena Nueva se va difundiendo de boca en boca, despertando en el pueblo la esperanza del Mesías que más tarde prepararía Juan el Bautista y anunciaría el mismo Jesús.\n\nPero la liturgia navideña también nos llama a mirar más hondo que las luces externas para descubrir el sentido secreto que solo encuentra quien busca con fe. Pensemos en María, guardando en silencio y meditando en su corazón limpio todo lo que Dios estaba realizando a su alrededor.',
+    explicacion: '¿Qué nos enseña hoy? Los primeros en enterarse del nacimiento de Jesús no fueron los poderosos ni los famosos, sino unos trabajadores sencillos que cuidaban ovejas de noche. Dios confía sus noticias más grandes a los corazones humildes y nos invita a ser como ellos: ir a buscar a Jesús y compartir esa alegría con nuestra comunidad.',
+    oracion: 'Oremos:\n• Para que seamos humildes como los pastores. — Te rogamos Señor.\n• Para que, al igual que los pastores, seamos testigos del nacimiento de Cristo. — Te rogamos Señor.\n• Para que, así como los pastores manifestaron el nacimiento de Cristo, llevemos la Buena Nueva a todos los rincones del mundo. — Te rogamos Señor.'
   },
   {
     num: 8,
@@ -10467,8 +11155,9 @@ const ADV_POSADAS_LITURGIA = [
     lectura: 'Mateo 2, 1-12',
     textoBiblico: 'Nacido Jesús en Belén de Judea, en tiempo del rey Herodes, unos magos que venían del Oriente se presentaron en Jerusalén, diciendo: «¿Dónde está el Rey de los judíos que ha nacido? Pues vimos su estrella en el Oriente y hemos venido a adorarle». Al oír esto, el rey Herodes se sobresaltó y con él toda Jerusalén. Convocó a todos los sumos sacerdotes y escribas del pueblo, y por ellos se estuvo informando del lugar donde había de nacer el Cristo. Ellos le dijeron: «En Belén de Judea, porque así está escrito por medio del profeta: Y tú, Belén, tierra de Judá, no eres, no, la menor entre los principales clanes de Judá; porque de ti saldrá un caudillo que apacentará a mi pueblo Israel». Entonces Herodes llamó aparte a los magos y por sus datos precisó el tiempo de la aparición de la estrella. Después, enviándolos a Belén, les dijo: «Id e indagad cuidadosamente sobre ese niño; y cuando le encontréis, comunicádmelo, para ir también yo a adorarle». Ellos, después de oír al rey, se pusieron en camino, y he aquí que la estrella que habían visto en el Oriente iba delante de ellos, hasta que llegó y se detuvo encima del lugar donde estaba el niño. Al ver la estrella se llenaron de inmensa alegría. Entraron en la casa; vieron al niño con María su madre y, postrándose, le adoraron; abrieron luego sus cofres y le ofrecieron dones de oro, incienso y mirra. Y, avisados en sueños que no volvieran donde Herodes, se retiraron a su país por otro camino. (Biblia Católica)',
     autor: 'A. Pronzato',
-    reflexion: 'Los Magos dejan la seguridad del palacio y confían en el signo de la estrella, que los conduce a una casa modesta y sencilla donde encuentran al Niño con María. Solo la fe nos permite ver la grandeza infinita de Dios escondida en lo pequeño y adorarlo.',
-    oracion: 'Oremos:\n• Para que nuestros corazones estén abiertos a recibir los signos que manifiestan la voluntad de Dios. — Ven Señor no tardes.\n• Para que, al igual que los Reyes Magos, sigamos la luz que nos lleva a Cristo. — Ven Señor no tardes.\n• Para que al final del camino de nuestras vidas lleguemos a adorar a Nuestro Señor Jesucristo. — Ven Señor no tardes.'
+    reflexion: 'Quienes buscan de verdad al Rey recién nacido deben salir del palacio de Herodes, dejar atrás los cálculos cómodos y las discusiones sin fin, y atreverse a seguir la estrella: es decir, confiar en las señales que Dios ofrece para guiar hacia el lugar humilde donde Él ha querido encontrarse con el ser humano.\n\nCuando la estrella se detiene sobre la casa, ya no hay distancia entre el signo extraordinario del cielo y la realidad cotidiana de la tierra. Frente a una estrella brillante que fascina, lo que encuentran al entrar parece modesto, sencillo, casi ordinario: una casa cualquiera, una madre joven y un niño pequeño.\n\nResulta mucho más fácil quedarse deslumbrado mirando estrellas lejanas que saber reconocer a Dios en un cuadro tan familiar y pequeño. Es entonces cuando entra en juego la fe verdadera: solo la fe permite mirar más allá de las apariencias externas, postrarse con humildad y adorar la grandeza infinita de Dios escondida en la pequeñez.',
+    explicacion: '¿Qué nos enseña hoy? Muchas veces esperamos milagros espectaculares para creer, y no notamos que Dios se nos revela en cosas sencillas: una persona que necesita ayuda, un consejo oportuno, nuestra propia familia. La verdadera fe sabe descubrir lo sagrado dentro de lo cotidiano.',
+    oracion: 'Oremos:\n• Para que nuestros corazones estén abiertos a recibir todos aquellos signos que nos manifiestan la voluntad de Dios. — Ven Señor no tardes.\n• Para que, al igual que los Reyes Magos, sigamos la luz y los signos que nos llevan a Cristo. — Ven Señor no tardes.\n• Para que al final del camino de nuestras vidas, habiendo seguido los signos de Dios, lleguemos a adorar a Nuestro Señor Jesucristo en la vida eterna. — Ven Señor no tardes.'
   },
   {
     num: 9,
@@ -10476,8 +11165,9 @@ const ADV_POSADAS_LITURGIA = [
     lectura: 'Juan 1, 1-12',
     textoBiblico: 'En el principio existía la Palabra y la Palabra estaba con Dios, y la Palabra era Dios. Ella estaba en el principio con Dios. Todo se hizo por ella y sin ella no se hizo nada de cuanto existe. En ella estaba la vida y la vida era la luz de los hombres. Y la luz brilla en las tinieblas, y las tinieblas no la vencieron. Hubo un hombre, enviado por Dios: se llamaba Juan. Este vino para un testimonio, para dar testimonio de la luz, para que todos creyeran por él. No era él la luz, sino quien debía dar testimonio de la luz. La Palabra era la luz verdadera que ilumina a todo hombre que viene a este mundo. En el mundo estaba, y el mundo fue hecho por ella, y el mundo no la conoció. Vino a su casa, y los suyos no la recibieron. Pero a todos los que la recibieron les dio poder de hacerse hijos de Dios, a los que creen en su nombre. (Biblia Católica)',
     autor: 'San Pablo VI',
-    reflexion: 'Cristo ya ha venido: la espera antigua se vuelve celebración viva y liturgia en la Navidad. La Luz verdadera vino al mundo y, frente al misterio de quienes aún no la acogen, estamos llamados a recibirlo de corazón y ser hijos de Dios.',
-    oracion: 'Oremos:\n• Para que en la pequeñez sepamos ver la grandeza del Señor. — Escúchanos Padre.\n• Para que recibamos a Cristo en nuestros corazones en esta Navidad. — Escúchanos Señor.\n• Para que la luz de Cristo ilumine siempre nuestras vidas y seamos testigos de su presencia. — Escúchanos Padre.'
+    reflexion: 'Para los cristianos, la esperanza navideña no es esperar en vano algo incierto sino revivir con pedagogía de fe la antigua preparación de los siglos: ¡Cristo ya ha venido y la promesa del Mesías ya se ha cumplido para nosotros!\n\nEse es el corazón espiritual de la Navidad, donde la historia humana, la fe de la Iglesia, el misterio de la Encarnación y nuestro destino eterno se encuentran y se vuelven celebración viva y liturgia que sube desde toda la tierra hasta la gloria de Dios.\n\nSin embargo, aunque la Luz verdadera vino al mundo para iluminar a todos, el Evangelio nos recuerda una realidad dolorosa: muchos no la conocieron ni la recibieron al llegar a los suyos. Frente al misterio inexplicable del bien y del rechazo humano, nuestra respuesta hoy es acogerlo con el corazón abierto para recibir el regalo de ser llamados hijos de Dios.',
+    explicacion: '¿Qué nos enseña hoy? Hoy terminamos la novena de las Posadas y estamos a las puertas de la Nochebuena. El mundo entero puede celebrar con luces o pasar de largo sin recibirlo; nosotros en JUMA decidimos abrirle la puerta de par en par, acoger su luz en casa y vivir como verdaderos hijos de Dios.',
+    oracion: 'Oremos:\n• Para que en la pequeñez sepamos ver la grandeza del Señor. — Escúchanos Padre.\n• Para que recibamos a Cristo en nuestros corazones en esta Navidad. — Escúchanos Señor.\n• Para que la luz de Cristo ilumine siempre nuestras vidas y seamos testigos vivos de su presencia entre nosotros. — Escúchanos Padre.'
   }
 ];
 
@@ -10610,8 +11300,13 @@ function advRenderPosadaGuia(active) {
           <strong style="display:block;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--royal);margin-bottom:4px">Del Evangelio según ${esc(lit.lectura)}</strong>
           <p style="margin:0;white-space:pre-line">${esc(lit.textoBiblico)}</p>
         </div>` : ''}
-      <h4 style="margin:6px 0 4px;color:var(--navy);font-size:14.5px">Reflexión (${esc(lit.autor)})</h4>
-      <p style="margin:0 0 12px;color:var(--ink)">${esc(lit.reflexion)}</p>
+      <h4 style="margin:6px 0 6px;color:var(--navy);font-size:14.5px">Reflexión (${esc(lit.autor)})</h4>
+      <p style="margin:0 0 12px;color:var(--ink);white-space:pre-line;line-height:1.65">${esc(lit.reflexion)}</p>
+      ${lit.explicacion ? `
+        <div style="margin:0 0 12px;padding:10px 12px;border-radius:12px;background:#FEF9C3;border:1px solid #FDE047;font-size:13.8px;line-height:1.58;color:#713F12">
+          <strong style="display:block;margin-bottom:3px">💡 Para entenderlo mejor:</strong>
+          <span>${esc(lit.explicacion)}</span>
+        </div>` : ''}
       <h4 style="margin:8px 0 4px;color:var(--navy);font-size:14.5px">Oración Universal</h4>
       <p style="margin:0;white-space:pre-line;color:var(--ink)">${esc(lit.oracion)}</p>
     </div>` : `
@@ -10724,10 +11419,10 @@ function renderAdvientoView() {
   const items = advSortedItems();
   const hoyIso = advLocalIsoDate(0);
   const mananaIso = advLocalIsoDate(1);
-  if (!advSelectedId || !items.some((x) => x.id === advSelectedId)) {
-    advSelectedId = advPickInitialSelected(items);
+  if (advSelectedId && !items.some((x) => x.id === advSelectedId)) {
+    advSelectedId = '';
   }
-  const activeRaw = items.find((x) => x.id === advSelectedId) || items[0] || null;
+  const activeRaw = advSelectedId ? (items.find((x) => x.id === advSelectedId) || null) : null;
   const active = advEditing || activeRaw;
   const showMap = !!(active && (advMapOpen || (advEditing && advPickMode)));
 
@@ -10738,7 +11433,6 @@ function renderAdvientoView() {
     </div>` : '';
 
   const listHtml = items.length ? items.map((it) => {
-    const isSel = activeRaw && it.id === activeRaw.id && !advEditing;
     const f = String(it.fecha || '');
     const relTag = f === hoyIso
       ? '<span class="adv-time-tag" style="background:#DCFCE7;color:#166534">Hoy</span>'
@@ -10746,7 +11440,7 @@ function renderAdvientoView() {
         ? '<span class="adv-time-tag" style="background:#DBEAFE;color:#1E40AF">Mañana</span>'
         : (f && f < hoyIso ? '<span class="adv-time-tag" style="background:#F1F5F9;color:#64748B">Pasada</span>' : ''));
     const pNum = advResolvePosadaNum(it);
-    return `<button type="button" class="adv-item ${isSel ? 'active' : ''}" data-adv-sel="${esc(it.id)}">
+    return `<button type="button" class="adv-item" data-adv-sel="${esc(it.id)}">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap">
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
           <span class="adv-day">${esc(advFmtFecha(it.fecha) || it.dia || 'Posada')}</span>
@@ -10756,8 +11450,9 @@ function renderAdvientoView() {
       </div>
       <strong style="font-size:15.5px;color:var(--navy);line-height:1.3">${esc(it.titulo || 'Posada')}</strong>
       <div style="font-size:13.5px;font-weight:700;color:#15803D">🏠 ${esc(it.casaNombre || 'Por confirmar')}</div>
-      <div style="font-size:12.5px;color:var(--muted)">
-        ${pNum ? `${pNum}ª Posada · ` : ''}📍 ${esc(it.refNombre || 'Punto de encuentro')}
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:2px">
+        <span style="font-size:12.5px;color:var(--muted)">${pNum ? `${pNum}ª Posada · ` : ''}📍 ${esc(it.refNombre || 'Punto de encuentro')}</span>
+        <span style="font-size:12.5px;font-weight:800;color:var(--royal)">Abrir posada →</span>
       </div>
     </button>`;
   }).join('') : `<div class="enc-q-card"><p style="margin:0;color:var(--muted)">No hay posadas publicadas todavía.${coordUI() ? ' Pulsa «+ Añadir posada» para crear la primera.' : ''}</p></div>`;
@@ -10825,21 +11520,31 @@ function renderAdvientoView() {
       </div>`;
   }
 
+  const backBarTop = `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+    <button type="button" class="btn btn-soft btn-sm" data-adv-back>← Volver a todas las posadas</button>
+  </div>`;
+
   root.innerHTML = `
     <div class="adv-wrap">
       <div class="page-head" style="margin-bottom:20px">
         <div class="crumb"><button type="button" data-view-target="inicio">Inicio</button> / <span>Adviento y Posadas</span></div>
         <h1>Adviento y Posadas en Duaca</h1>
-        <p class="lead">Actividades ordenadas por fecha y hora más cercana al día de hoy.</p>
+        <p class="lead">${active && !advEditing ? 'Detalle y guía completa de esta posada.' : 'Toca una posada programada para abrir su información, ruta y guía completa.'}</p>
         ${coordBar}
       </div>
-      <div class="adv-grid">
-        <div class="adv-list">${listHtml}</div>
-        <div>
-          ${advEditing && coordUI() ? (detailHtml + advRenderEditorPanel()) : detailHtml}
-          ${active && !advEditing ? advRenderPosadaGuia(active) : ''}
-        </div>
-      </div>
+      ${advEditing && coordUI() ? `
+        <div style="display:flex;flex-direction:column;gap:16px">
+          ${detailHtml + advRenderEditorPanel()}
+        </div>` : (active ? `
+        <div style="display:flex;flex-direction:column;gap:16px">
+          ${backBarTop}
+          ${detailHtml}
+          ${advRenderPosadaGuia(active)}
+          <div style="display:flex;justify-content:center;padding-top:4px">
+            <button type="button" class="btn btn-soft btn-sm" data-adv-back>← Volver a ver las otras posadas</button>
+          </div>
+        </div>` : `
+        <div class="adv-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:12px">${listHtml}</div>`)}
     </div>`;
 
   if (showMap && active) advDrawRoute(active, true);
@@ -10902,6 +11607,17 @@ document.addEventListener('click', async (e) => {
     }
     return;
   }
+  if (e.target.closest('[data-adv-back]')) {
+    e.preventDefault();
+    advEditing = null;
+    advPickMode = null;
+    advMapOpen = false;
+    advSelectedId = '';
+    renderAdvientoView();
+    const rootEl = $('#view-adviento');
+    if (rootEl) rootEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return;
+  }
   const sel = e.target.closest('[data-adv-sel]');
   if (sel) {
     e.preventDefault();
@@ -10910,6 +11626,8 @@ document.addEventListener('click', async (e) => {
     advMapOpen = false;
     advSelectedId = sel.dataset.advSel;
     renderAdvientoView();
+    const rootEl = $('#view-adviento');
+    if (rootEl) rootEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
     return;
   }
 
@@ -11112,7 +11830,7 @@ document.addEventListener('click', async (e) => {
     const next = advItems.filter((x) => x.id !== delBtn.dataset.advDel);
     advEditing = null;
     advPickMode = null;
-    advSelectedId = next[0] ? next[0].id : '';
+    advSelectedId = '';
     await advSaveAllToFirestore(next, 'Posada eliminada.');
     return;
   }
