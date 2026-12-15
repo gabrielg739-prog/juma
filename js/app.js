@@ -5379,6 +5379,7 @@ async function initFirebase() {
           const d = snap.data() || {};
           rifaData = {
             motivo: String(d.motivo || ''),
+            visible: d.visible === true,
             excluidos: Array.isArray(d.excluidos) ? d.excluidos : [],
             ultimoGanador: d.ultimoGanador || null,
             historial: Array.isArray(d.historial) ? d.historial : []
@@ -5387,7 +5388,7 @@ async function initFirebase() {
           if (!rifaExcluidosTouched && Array.isArray(d.excluidos)) {
             rifaExcluidos = new Set(d.excluidos);
           }
-          if (currentSection === 'encuestas' && encVistaTab === 'sorteo' && !rifaSpinning && typeof renderEncuestasView === 'function') {
+          if (currentSection === 'encuestas' && !rifaSpinning && typeof renderEncuestasView === 'function') {
             renderEncuestasView();
           }
         }
@@ -8347,7 +8348,7 @@ let encVistaTab = 'votar'; // 'votar' | 'resultados' | 'crear' | 'sorteo'
 const encBorradores = new Map();
 const encErrores = new Set();
 let encEnviando = false;
-let rifaData = { motivo: '', excluidos: [], ultimoGanador: null, historial: [] };
+let rifaData = { motivo: '', visible: false, excluidos: [], ultimoGanador: null, historial: [] };
 let rifaMotivo = '';
 let rifaSearch = '';
 let rifaExcluidos = new Set();
@@ -9102,11 +9103,19 @@ function rifaBuildDisplaySlots(pool) {
 
 function encRenderSorteoHtml() {
   const isCoord = coordUI();
+  const sorteoVisible = !!rifaData.visible;
   const allMembers = encInscritosUnicos();
   const eligibles = allMembers.filter((m) => !rifaExcluidos.has(m.uid));
   const motivoActual = rifaMotivo || rifaData.motivo || '';
   const shownWinner = rifaWinner || rifaData.ultimoGanador || null;
   const slots = rifaSlotsCache.length ? rifaSlotsCache : rifaBuildDisplaySlots(eligibles);
+
+  if (!isCoord && !sorteoVisible) {
+    return `<div class="com-card" style="text-align:center;padding:36px 20px">
+      <h2 style="margin:0 0 6px;font-size:20px;color:var(--navy)">No hay sorteos publicados en este momento</h2>
+      <p style="margin:0 auto;max-width:46ch;color:var(--muted);font-size:14.5px">Cuando los coordinadores habiliten un sorteo o rifa, aparecerá aquí.</p>
+    </div>`;
+  }
 
   const slotsHtml = slots.length ? slots.map((m, idx) => {
     const ini = (m.nombre || 'J').trim().charAt(0).toUpperCase();
@@ -9161,6 +9170,7 @@ function encRenderSorteoHtml() {
         <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px">
           <div>
             <span class="enc-pill open">🎲 100% al azar</span>
+            ${isCoord ? `<span class="enc-pill ${sorteoVisible ? 'open' : 'closed'}" style="margin-left:6px">${sorteoVisible ? '👁️ Visible para todos' : '🔒 Oculto (solo coordinadores)'}</span>` : ''}
             <h2 style="margin:6px 0 2px;font-size:21px;color:var(--navy)">Sorteo y Ruleta de Participantes</h2>
             <small style="color:var(--muted)">La ruleta gira mostrando las caras de los registrados activos y se detiene progresivamente hasta revelar al ganador.</small>
           </div>
@@ -9168,10 +9178,23 @@ function encRenderSorteoHtml() {
         </div>
 
         ${isCoord ? `
+          <div style="padding:12px 14px;border-radius:14px;background:${sorteoVisible ? '#ECFDF5' : '#FEF3C7'};border:1px solid ${sorteoVisible ? '#A7F3D0' : '#FDE68A'};margin-bottom:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
+            <div style="min-width:0;flex:1 1 220px">
+              <b style="display:block;font-size:13.5px;color:${sorteoVisible ? '#065F46' : '#92400E'}">${sorteoVisible ? 'El sorteo está habilitado y visible para todos los inscritos.' : 'El sorteo está oculto: nadie más puede verlo todavía.'}</b>
+              <small style="color:${sorteoVisible ? '#047857' : '#B45309'}">${sorteoVisible ? 'Puedes ocultarlo en cualquier momento cuando termine la rifa.' : 'Configura el premio y participantes; cuando estés listo, pulsa «Habilitar para todos».'}</small>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="btn btn-sm ${sorteoVisible ? 'btn-ghost' : 'btn-primary'}" style="${sorteoVisible ? 'color:#B91C1C;border-color:#FCA5A5' : ''}" data-rifa-toggle-vis ${rifaSpinning ? 'disabled' : ''}>${sorteoVisible ? '🔒 Ocultar a todos' : '👁️ Habilitar para todos'}</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-rifa-new ${rifaSpinning ? 'disabled' : ''}>➕ Crear nuevo</button>
+            </div>
+          </div>
           <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px">
             <div>
               <label for="rifa-motivo" style="display:block;font-size:13px;font-weight:800;color:var(--navy);margin-bottom:4px">Motivo de la rifa o premio *</label>
-              <input id="rifa-motivo" type="text" maxlength="140" value="${esc(motivoActual)}" placeholder="Ej. Rifa navideña de Adviento · Premio sorpresa" class="chat-input" style="width:100%;min-height:44px;background:var(--paper)" ${rifaSpinning ? 'disabled' : ''}>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <input id="rifa-motivo" type="text" maxlength="140" value="${esc(motivoActual)}" placeholder="Ej. Rifa navideña de Adviento · Premio sorpresa" class="chat-input" style="flex:1 1 220px;min-height:44px;background:var(--paper)" ${rifaSpinning ? 'disabled' : ''}>
+                <button type="button" class="btn btn-soft btn-sm" data-rifa-save ${rifaSpinning ? 'disabled' : ''}>💾 Guardar sorteo</button>
+              </div>
             </div>
           </div>` : (motivoActual ? `<div style="margin-bottom:12px;padding:10px 14px;border-radius:12px;background:#EEF4FF;border:1px solid #BFDBFE;font-weight:700;color:var(--navy)">🎁 Motivo: ${esc(motivoActual)}</div>` : '')}
 
@@ -9305,6 +9328,7 @@ function rifaIniciarRuleta() {
     const nextHist = [winRecord].concat(rifaData.historial || []).slice(0, 20);
     rifaGuardarEstado({
       motivo,
+      visible: !!rifaData.visible,
       excluidos: Array.from(rifaExcluidos),
       ultimoGanador: winRecord,
       historial: nextHist
@@ -9356,7 +9380,8 @@ function renderEncuestasView() {
   }
 
   const isCoord = coordUI();
-  if (!isCoord && encVistaTab !== 'votar' && encVistaTab !== 'sorteo') encVistaTab = 'votar';
+  const sorteoVisible = !!rifaData.visible;
+  if (!isCoord && (!sorteoVisible ? encVistaTab !== 'votar' : (encVistaTab !== 'votar' && encVistaTab !== 'sorteo'))) encVistaTab = 'votar';
   const cur = encValidarEncuestaActual();
   if (isCoord && encVistaTab === 'resultados' && cur) syncEncuestaCoordVotos();
   else pararEncuestaCoordVotos();
@@ -9374,12 +9399,12 @@ function renderEncuestasView() {
         <button type="button" class="enc-tab${encVistaTab === 'votar' ? ' active' : ''}" data-enc-tab="votar">${ic('vote')}Formulario (Votar)</button>
         <button type="button" class="enc-tab${encVistaTab === 'resultados' ? ' active' : ''}" data-enc-tab="resultados">${ic('chart')}Resultados en vivo</button>
         <button type="button" class="enc-tab${encVistaTab === 'crear' ? ' active' : ''}" data-enc-tab="crear">${ic('plus')}${encBuilder && encBuilder.editId ? 'Editar encuesta' : 'Cargar preguntas'}</button>
-        <button type="button" class="enc-tab${encVistaTab === 'sorteo' ? ' active' : ''}" data-enc-tab="sorteo">${ic('star')}Sorteo / Rifa</button>
-      </div>` : `
+        <button type="button" class="enc-tab${encVistaTab === 'sorteo' ? ' active' : ''}" data-enc-tab="sorteo">${ic('star')}Sorteo / Rifa ${sorteoVisible ? '' : '🔒'}</button>
+      </div>` : (sorteoVisible ? `
       <div class="enc-subtabs">
         <button type="button" class="enc-tab${encVistaTab !== 'sorteo' ? ' active' : ''}" data-enc-tab="votar">${ic('vote')}Votaciones</button>
         <button type="button" class="enc-tab${encVistaTab === 'sorteo' ? ' active' : ''}" data-enc-tab="sorteo">${ic('star')}Sorteo / Rifa</button>
-      </div>`}`;
+      </div>` : '')}`;
 
   if (isCoord && encVistaTab === 'crear') {
     el.innerHTML = `<div class="enc-wrap">${headerHtml}${renderEncuestasBuilderHtml()}</div>`;
@@ -9567,10 +9592,50 @@ document.addEventListener('click', async (e) => {
   const tabBtn = e.target.closest('[data-enc-tab]');
   if (tabBtn) {
     const t = tabBtn.dataset.encTab;
-    if (!coordUI() && t !== 'votar' && t !== 'sorteo') return;
+    if (!coordUI() && t !== 'votar' && !(t === 'sorteo' && rifaData.visible)) return;
     if (rifaSpinning) return;
     encVistaTab = t;
     if (t === 'crear' && coordUI() && !encBuilder) encBuilder = encNuevoBorradorBuilder();
+    renderEncuestasView();
+    return;
+  }
+  if (e.target.closest('[data-rifa-toggle-vis]') && coordUI() && !rifaSpinning) {
+    const nextVis = !rifaData.visible;
+    await rifaGuardarEstado({
+      motivo: (rifaMotivo || rifaData.motivo || '').trim(),
+      visible: nextVis,
+      excluidos: Array.from(rifaExcluidos),
+      ultimoGanador: rifaWinner || rifaData.ultimoGanador || null,
+      historial: Array.isArray(rifaData.historial) ? rifaData.historial : []
+    });
+    showToast(nextVis ? 'Sorteo habilitado: ahora todos pueden verlo.' : 'Sorteo oculto: nadie más puede verlo.');
+    renderEncuestasView();
+    return;
+  }
+  if (e.target.closest('[data-rifa-save]') && coordUI() && !rifaSpinning) {
+    await rifaGuardarEstado({
+      motivo: (rifaMotivo || '').trim(),
+      visible: !!rifaData.visible,
+      excluidos: Array.from(rifaExcluidos),
+      ultimoGanador: rifaWinner || rifaData.ultimoGanador || null,
+      historial: Array.isArray(rifaData.historial) ? rifaData.historial : []
+    });
+    showToast('Configuración del sorteo guardada.');
+    renderEncuestasView();
+    return;
+  }
+  if (e.target.closest('[data-rifa-new]') && coordUI() && !rifaSpinning) {
+    rifaWinner = null;
+    rifaMotivo = '';
+    rifaSlotsCache = [];
+    await rifaGuardarEstado({
+      motivo: '',
+      visible: !!rifaData.visible,
+      excluidos: Array.from(rifaExcluidos),
+      ultimoGanador: null,
+      historial: Array.isArray(rifaData.historial) ? rifaData.historial : []
+    });
+    showToast('Nuevo sorteo preparado. Escribe el motivo y habilítalo cuando quieras.');
     renderEncuestasView();
     return;
   }
@@ -9615,7 +9680,7 @@ document.addEventListener('click', async (e) => {
   }
   if (e.target.closest('[data-rifa-clear-hist]') && coordUI() && !rifaSpinning) {
     rifaWinner = null;
-    await rifaGuardarEstado({ motivo: rifaMotivo || '', excluidos: Array.from(rifaExcluidos), ultimoGanador: null, historial: [] });
+    await rifaGuardarEstado({ motivo: rifaMotivo || '', visible: !!rifaData.visible, excluidos: Array.from(rifaExcluidos), ultimoGanador: null, historial: [] });
     showToast('Historial del sorteo limpiado.');
     renderEncuestasView();
     return;
@@ -10324,9 +10389,12 @@ const ADV_POSADAS_GUION = [
 ];
 
 const ADV_POSADAS_HISTORIA = {
-  historia: 'En el siglo XVI los primeros misioneros en México enseñaron los misterios de la fe con representaciones teatrales llamadas "jornadas" —atribuidas a Fray Diego de Soria en el convento de Acolman— para recordar el peregrinar de José y María desde Nazaret hasta Belén. Con la costumbre franciscana de llevar las imágenes, la celebración pasó de los templos a los hogares y se unió al canto popular, arraigándose en el pueblo con el nombre de Posadas.',
-  queSon: 'Las Posadas conforman una novena de preparación para la Navidad. Se rezan el Santo Rosario, las lecturas y la petición de posada antes de abrir las puertas del hogar para compartir en comunidad (en nuestra comunidad JUMA Duaca nos reunimos directamente en el punto de encuentro y la casa anfitriona, sin realizar procesión).'
+  historia: 'Los primeros misioneros españoles en México, en el siglo XVI, trataron de enseñar a los indios los misterios de nuestra religión por medio de representaciones teatrales parecidas a los «actos de fe» de nuestro país.\n\nSe atribuye a Fray Diego de Soria, a finales del siglo XVI, la celebración de las primeras «jornadas» (como se llamaban entonces), en el convento de Acolman, para recordar el camino que hicieron José y María de Nazaret a Belén.\n\nLa celebración se fue enriqueciendo de la costumbre franciscana de representar con imágenes a José y María.\n\nDe estas celebraciones y de los Actos de Fe europeos surgieron las pastorelas y los cantos para pedir posada. Poco a poco la celebración salió de las Iglesias a las casas y el canto religioso fue sustituido por la música popular. La liturgia se mezcló con el folklore popular, haciendo que estas fiestas se arraigaran en el corazón del pueblo mexicano con el nombre de las Posadas.',
+  queSon: 'Las Posadas no son otra cosa que la novena de Navidad. Comienzan el 16 de diciembre y terminan el 24.\n\nLa ceremonia consiste en una procesión desde la Iglesia a las casas particulares. En esta procesión se lleva en andas las imágenes de María y José acompañados de un burro y guiados por un ángel, que en México son conocidos como los Santos Peregrinos.\n\nDurante la procesión, los participantes iluminados por velas caminan detrás de los Santos peregrinos rezando el Santo Rosario. Llegados a la «posada» se solicita posada una y otra vez hasta que finalmente se abre una puerta dando entrada a los Santos Peregrinos.\n\nDurante la novena las familias se reparten las posadas, es decir cada noche una familia distinta organiza la posada. En los patios de las casas se cuelgan piñatas con la forma de una estrella de siete picos que representan los siete pecados capitales. Golpear y romper cada pico representa vencer al pecado y recibir los dones de Dios representados por la fruta y los dulces que caen de la piñata.',
+  notaJuma: 'Adaptación en JUMA Duaca: nosotros nos reunimos directamente en el punto de encuentro y en la casa anfitriona (sin realizar procesión en calle), manteniendo el rezo del Santo Rosario, el canto tradicional de petición de posada (Afuera y Adentro + coro Tun, Tun), la lectura bíblica del día, la reflexión, la oración universal y el compartir fraterno.'
 };
+
+const ADV_POSADAS_GUION_INTRO = 'Presentamos aquí una forma de celebrarlas ya que no hay un modelo establecido. Se le puede modificar, quitar o añadir elementos, pero hay que conservar su carácter comunitario y festivo, así como su espíritu de oración, en directa referencia al misterio de la Navidad.';
 
 const ADV_POSADAS_LITURGIA = [
   null,
@@ -10334,6 +10402,7 @@ const ADV_POSADAS_LITURGIA = [
     num: 1,
     nombre: 'Primera Posada',
     lectura: 'Lucas 1, 26-33',
+    textoBiblico: 'Al sexto mes, el ángel Gabriel fue enviado por Dios a una ciudad de Galilea llamada Nazaret, a una virgen desposada con un hombre llamado José, de la casa de David; el nombre de la virgen era María. Y entrando el ángel a donde ella estaba, le dijo: «Alégrate, llena de gracia, el Señor está contigo». Al oír estas palabras, ella se turbó y se preguntaba qué significaría este saludo. El ángel le dijo: «No temas, María, porque has hallado gracia delante de Dios; vas a concebir en el seno y darás a luz un hijo, a quien pondrás por nombre Jesús. Él será grande y será llamado Hijo del Altísimo. El Señor Dios le dará el trono de David, su padre; reinará sobre la casa de Jacob para siempre y su reino no tendrá fin». (Biblia Católica)',
     autor: 'San Cirilo de Jerusalén',
     reflexion: 'Se nos anuncian dos venidas de Cristo: la primera en humildad y pobreza, envuelto en pañales en un pesebre y entregándose en la cruz; la segunda, llena de poder y gloria. No nos quedemos solo mirando al pasado, sino esperemos despiertos al Señor que viene a nuestro encuentro aclamándolo con fe.',
     oracion: 'Oremos:\n• Para que recorriendo junto a María y José el camino a Belén abramos sin miedo nuestro corazón a Cristo. — Ven Señor, no tardes.\n• Para que sepamos recibir a Cristo en esta Navidad. — Ven Señor, no tardes.\n• Para que por medio de los Sacramentos y la vida de gracia preparemos nuestro corazón para recibir a Cristo. — Ven Señor, no tardes.'
@@ -10342,6 +10411,7 @@ const ADV_POSADAS_LITURGIA = [
     num: 2,
     nombre: 'Segunda Posada',
     lectura: 'Lucas 1, 34-38',
+    textoBiblico: 'María respondió al ángel: «¿Cómo será esto, si no conozco varón?» El ángel le respondió: «El Espíritu Santo vendrá sobre ti y el poder del Altísimo te cubrirá con su sombra; por eso el que ha de nacer será santo y será llamado Hijo de Dios. Mira que también Isabel, tu parienta, ha concebido un hijo en su vejez, y este es el sexto mes de la que era tenida por estéril, porque ninguna cosa es imposible para Dios». Entonces María dijo: «He aquí la sierva del Señor; hágase en mí según tu palabra». Y el ángel se fue de su presencia. (Biblia Católica)',
     autor: 'San Juan Pablo II',
     reflexion: 'María vivió una fidelidad amorosa buscando comprender el designio de Dios en su vida y en la historia. Su pregunta al ángel refleja esa búsqueda humilde, paciente y generosa del corazón humano que solo encuentra plena respuesta en el Señor.',
     oracion: 'Oremos:\n• Para que, al igual que María, tengamos un alma llena de gracia para escuchar el llamado de Dios. — Te rogamos Señor.\n• Para que por medio de la oración, como lo hacía María, descubramos nuestra vocación. — Te rogamos Señor.\n• Para que sepamos imitar la fidelidad de María a la voluntad de Dios. — Te rogamos Señor.'
@@ -10350,6 +10420,7 @@ const ADV_POSADAS_LITURGIA = [
     num: 3,
     nombre: 'Tercera Posada',
     lectura: 'Mateo 1, 18-21',
+    textoBiblico: 'El nacimiento de Jesucristo fue de esta manera: María, su madre, estaba desposada con José y, antes de empezar a vivir juntos, se encontró encinta por obra del Espíritu Santo. Su marido, José, que era justo y no quería ponerla en evidencia, resolvió repudiarla en secreto. Así lo tenía planeado, cuando el Ángel del Señor se le apareció en sueños y le dijo: «José, hijo de David, no temas tomar contigo a María tu mujer, porque lo engendrado en ella es del Espíritu Santo. Dará a luz un hijo, y tú le pondrás por nombre Jesús, porque él salvará a su pueblo de sus pecados». (Biblia Católica)',
     autor: 'San Atanasio',
     reflexion: 'El Verbo eterno de Dios, incorpóreo e invisible, se compadeció de nuestra debilidad y tomó en el seno de la Virgen un cuerpo humano como el nuestro. Así convirtió nuestra propia naturaleza en templo suyo para vencer la muerte y ofrecernos salvación por amor.',
     oracion: 'Oremos:\n• Para que el nacimiento de Cristo sirva para renovar nuestra alma. — Te rogamos Señor.\n• Para que por medio de nuestros actos diarios demos testimonio de la presencia de Dios entre nosotros. — Te rogamos Señor.\n• Para que, al igual que José y María, sepamos llevar a Cristo a todas las almas. — Te rogamos Señor.'
@@ -10358,6 +10429,7 @@ const ADV_POSADAS_LITURGIA = [
     num: 4,
     nombre: 'Cuarta Posada',
     lectura: 'Lucas 1, 39-45',
+    textoBiblico: 'En aquellos mismos días, María se levantó y se puso en camino de prisa hacia la montaña, a una ciudad de Judá; entró en casa de Zacarías y saludó a Isabel. Aconteció que, en cuanto Isabel oyó el saludo de María, saltó la criatura en su vientre. Se llenó Isabel de Espíritu Santo y, levantando la voz, exclamó: «¡Bendita tú entre las mujeres, y bendito el fruto de tu vientre! ¿Quién soy yo para que me visite la madre de mi Señor? Pues, en cuanto tu saludo llegó a mis oídos, la criatura saltó de alegría en mi vientre. ¡Bienaventurada la que ha creído, porque lo que le ha dicho el Señor se cumplirá!». (Biblia Católica)',
     autor: 'San Pablo VI',
     reflexion: 'La belleza interior de María brota de su pureza e integridad y de su unión íntima con Dios: como un espejo limpio que refleja el cielo, ella nos muestra la dignidad para la cual fue creado el ser humano y su vínculo único con el misterio de la salvación.',
     oracion: 'Oremos:\n• Para que hagamos nuestras las virtudes de la Santísima Virgen. — Escúchanos Señor.\n• Para que, al igual que María, seamos caritativos con quienes nos rodean. — Escúchanos Señor.\n• Para que, como Juan el Bautista, saltemos de gozo por la presencia del Señor entre nosotros. — Escúchanos Señor.'
@@ -10366,6 +10438,7 @@ const ADV_POSADAS_LITURGIA = [
     num: 5,
     nombre: 'Quinta Posada',
     lectura: 'Mateo 1, 22-25',
+    textoBiblico: 'Todo esto sucedió para que se cumpliese el oráculo del Señor por medio del profeta: «Mirad: la virgen concebirá y dará a luz un hijo, y le pondrán por nombre Emmanuel», que traducido significa: «Dios con nosotros». Despertando José del sueño, hizo como el ángel del Señor le había mandado, y tomó consigo a su mujer. Y no la conoció hasta que dio a luz un hijo, a quien puso por nombre Jesús. (Biblia Católica)',
     autor: 'San Bernardino de Siena',
     reflexion: 'San José ocupa un lugar providencial en la entrada de Cristo en el mundo: él culmina las promesas del Antiguo Testamento al acoger, cuidar y custodiar personalmente al Hijo de Dios con respeto, obediencia y amor de padre.',
     oracion: 'Oremos:\n• Para que imitemos a San José como siervos dóciles de Dios. — Padre escúchanos.\n• Para que, como San José, nuestros actos cotidianos sirvan al plan de salvación de Dios. — Padre escúchanos.\n• Para que aprendamos de San José a cuidar con responsabilidad a nuestras familias. — Padre escúchanos.'
@@ -10374,6 +10447,7 @@ const ADV_POSADAS_LITURGIA = [
     num: 6,
     nombre: 'Sexta Posada',
     lectura: 'Lucas 2, 1-7',
+    textoBiblico: 'Sucedió en aquellos días que salió un decreto del emperador Augusto, ordenando que se empadronase todo el mundo. Este primer empadronamiento se hizo siendo Quirino gobernador de Siria. Y todos iban a empadronarse, cada cual a su ciudad. Subió también José desde Galilea, de la ciudad de Nazaret, a Judea, a la ciudad de David, que se llama Belén, por ser él de la casa y familia de David, para empadronarse con María, su esposa, que estaba encinta. Y sucedió que, mientras estaban allí, se le cumplieron los días del alumbramiento, y dio a luz a su hijo primogénito, lo envolvió en pañales y lo recostó en un pesebre, porque no había sitio para ellos en la posada. (Biblia Católica)',
     autor: 'San Agustín',
     reflexion: 'Despierta, tú que duermes, porque por ti Dios se hizo hombre y viene a iluminarte con su luz. Sin su nacimiento en nuestra historia y su entrega salvadora estaríamos perdidos; Él asumió nuestra condición humana para rescatarnos por pura misericordia.',
     oracion: 'Oremos:\n• Para que no seamos indiferentes al nacimiento de Cristo. — Señor, escucha nuestra oración.\n• Para que el nacimiento de Cristo transforme nuestras vidas. — Señor, escucha nuestra oración.\n• Para que por nuestro testimonio el mundo sepa que Cristo ha nacido entre nosotros. — Señor, escucha nuestra oración.'
@@ -10382,6 +10456,7 @@ const ADV_POSADAS_LITURGIA = [
     num: 7,
     nombre: 'Séptima Posada',
     lectura: 'Lucas 2, 8-18',
+    textoBiblico: 'Había en la misma comarca unos pastores, que dormían al raso y vigilaban por turno durante la noche su rebaño. Se les presentó el Ángel del Señor, y la gloria del Señor los envolvió en su luz; y se llenaron de gran temor. El ángel les dijo: «No temáis, pues os anuncio una gran alegría, que lo será para todo el pueblo: os ha nacido hoy, en la ciudad de David, un Salvador, que es el Cristo Señor; y esto os servirá de señal: encontraréis un niño envuelto en pañales y acostado en un pesebre». Y de pronto se juntó con el ángel una multitud del ejército celestial, que alababa a Dios, diciendo: «Gloria a Dios en las alturas y en la tierra paz a los hombres en quienes él se complace». Cuando los ángeles, dejándoles, se fueron al cielo, los pastores se decían unos a otros: «Vayamos, pues, hasta Belén y veamos lo que ha sucedido y el Señor nos ha manifestado». Y fueron a toda prisa, y encontraron a María y a José, y al niño acostado en el pesebre. Al verlo, dieron a conocer lo que les habían dicho acerca de aquel niño; y todos los que lo oyeron se maravillaban de lo que los pastores les decían. (Biblia Católica)',
     autor: 'San Pablo VI',
     reflexion: 'Como los pastores que fueron a Belén tras el anuncio del ángel y anunciaron con alegría lo que habían visto, también nosotros somos llamados a meditar como María en el corazón la Buena Nueva de la Navidad y compartirla con sencillez.',
     oracion: 'Oremos:\n• Para que seamos humildes como los pastores. — Te rogamos Señor.\n• Para que, al igual que los pastores, seamos testigos del nacimiento de Cristo. — Te rogamos Señor.\n• Para que, así como los pastores manifestaron el nacimiento de Cristo, llevemos la Buena Nueva a todos los rincones. — Te rogamos Señor.'
@@ -10390,6 +10465,7 @@ const ADV_POSADAS_LITURGIA = [
     num: 8,
     nombre: 'Octava Posada',
     lectura: 'Mateo 2, 1-12',
+    textoBiblico: 'Nacido Jesús en Belén de Judea, en tiempo del rey Herodes, unos magos que venían del Oriente se presentaron en Jerusalén, diciendo: «¿Dónde está el Rey de los judíos que ha nacido? Pues vimos su estrella en el Oriente y hemos venido a adorarle». Al oír esto, el rey Herodes se sobresaltó y con él toda Jerusalén. Convocó a todos los sumos sacerdotes y escribas del pueblo, y por ellos se estuvo informando del lugar donde había de nacer el Cristo. Ellos le dijeron: «En Belén de Judea, porque así está escrito por medio del profeta: Y tú, Belén, tierra de Judá, no eres, no, la menor entre los principales clanes de Judá; porque de ti saldrá un caudillo que apacentará a mi pueblo Israel». Entonces Herodes llamó aparte a los magos y por sus datos precisó el tiempo de la aparición de la estrella. Después, enviándolos a Belén, les dijo: «Id e indagad cuidadosamente sobre ese niño; y cuando le encontréis, comunicádmelo, para ir también yo a adorarle». Ellos, después de oír al rey, se pusieron en camino, y he aquí que la estrella que habían visto en el Oriente iba delante de ellos, hasta que llegó y se detuvo encima del lugar donde estaba el niño. Al ver la estrella se llenaron de inmensa alegría. Entraron en la casa; vieron al niño con María su madre y, postrándose, le adoraron; abrieron luego sus cofres y le ofrecieron dones de oro, incienso y mirra. Y, avisados en sueños que no volvieran donde Herodes, se retiraron a su país por otro camino. (Biblia Católica)',
     autor: 'A. Pronzato',
     reflexion: 'Los Magos dejan la seguridad del palacio y confían en el signo de la estrella, que los conduce a una casa modesta y sencilla donde encuentran al Niño con María. Solo la fe nos permite ver la grandeza infinita de Dios escondida en lo pequeño y adorarlo.',
     oracion: 'Oremos:\n• Para que nuestros corazones estén abiertos a recibir los signos que manifiestan la voluntad de Dios. — Ven Señor no tardes.\n• Para que, al igual que los Reyes Magos, sigamos la luz que nos lleva a Cristo. — Ven Señor no tardes.\n• Para que al final del camino de nuestras vidas lleguemos a adorar a Nuestro Señor Jesucristo. — Ven Señor no tardes.'
@@ -10398,6 +10474,7 @@ const ADV_POSADAS_LITURGIA = [
     num: 9,
     nombre: 'Novena Posada',
     lectura: 'Juan 1, 1-12',
+    textoBiblico: 'En el principio existía la Palabra y la Palabra estaba con Dios, y la Palabra era Dios. Ella estaba en el principio con Dios. Todo se hizo por ella y sin ella no se hizo nada de cuanto existe. En ella estaba la vida y la vida era la luz de los hombres. Y la luz brilla en las tinieblas, y las tinieblas no la vencieron. Hubo un hombre, enviado por Dios: se llamaba Juan. Este vino para un testimonio, para dar testimonio de la luz, para que todos creyeran por él. No era él la luz, sino quien debía dar testimonio de la luz. La Palabra era la luz verdadera que ilumina a todo hombre que viene a este mundo. En el mundo estaba, y el mundo fue hecho por ella, y el mundo no la conoció. Vino a su casa, y los suyos no la recibieron. Pero a todos los que la recibieron les dio poder de hacerse hijos de Dios, a los que creen en su nombre. (Biblia Católica)',
     autor: 'San Pablo VI',
     reflexion: 'Cristo ya ha venido: la espera antigua se vuelve celebración viva y liturgia en la Navidad. La Luz verdadera vino al mundo y, frente al misterio de quienes aún no la acogen, estamos llamados a recibirlo de corazón y ser hijos de Dios.',
     oracion: 'Oremos:\n• Para que en la pequeñez sepamos ver la grandeza del Señor. — Escúchanos Padre.\n• Para que recibamos a Cristo en nuestros corazones en esta Navidad. — Escúchanos Señor.\n• Para que la luz de Cristo ilumine siempre nuestras vidas y seamos testigos de su presencia. — Escúchanos Padre.'
@@ -10528,6 +10605,11 @@ function advRenderPosadaGuia(active) {
         <span class="adv-day">${esc(lit.nombre)}</span>
         <strong style="color:var(--royal);font-size:14px">📖 Lectura: ${esc(lit.lectura)}</strong>
       </div>
+      ${lit.textoBiblico ? `
+        <div style="margin:6px 0 12px;padding:11px 13px;border-radius:12px;background:var(--paper);border-left:4px solid var(--royal);font-size:14px;line-height:1.6;color:var(--ink)">
+          <strong style="display:block;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--royal);margin-bottom:4px">Del Evangelio según ${esc(lit.lectura)}</strong>
+          <p style="margin:0;white-space:pre-line">${esc(lit.textoBiblico)}</p>
+        </div>` : ''}
       <h4 style="margin:6px 0 4px;color:var(--navy);font-size:14.5px">Reflexión (${esc(lit.autor)})</h4>
       <p style="margin:0 0 12px;color:var(--ink)">${esc(lit.reflexion)}</p>
       <h4 style="margin:8px 0 4px;color:var(--navy);font-size:14.5px">Oración Universal</h4>
@@ -10546,9 +10628,10 @@ function advRenderPosadaGuia(active) {
     ${coordSelect}
     <details class="adv-det" open>
       <summary>📜 1. Historia de las Posadas · ¿Qué son y cómo se celebran?</summary>
-      <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.6;color:var(--ink)">
-        <div><strong>Historia de las Posadas:</strong><p style="margin:4px 0 0">${esc(ADV_POSADAS_HISTORIA.historia)}</p></div>
-        <div><strong>¿Qué son las posadas y cómo se celebran?:</strong><p style="margin:4px 0 0">${esc(ADV_POSADAS_HISTORIA.queSon)}</p></div>
+      <div style="display:flex;flex-direction:column;gap:12px;font-size:14px;line-height:1.62;color:var(--ink)">
+        <div><strong>Historia de las Posadas:</strong><p style="margin:4px 0 0;white-space:pre-line">${esc(ADV_POSADAS_HISTORIA.historia)}</p></div>
+        <div><strong>¿Qué son las posadas y cómo se celebran?:</strong><p style="margin:4px 0 0;white-space:pre-line">${esc(ADV_POSADAS_HISTORIA.queSon)}</p></div>
+        ${ADV_POSADAS_HISTORIA.notaJuma ? `<div style="padding:10px 12px;border-radius:12px;background:#EEF4FF;border:1px solid #BFDBFE;font-size:13.5px"><strong>📌 ${esc(ADV_POSADAS_HISTORIA.notaJuma)}</strong></div>` : ''}
       </div>
     </details>
     <details class="adv-det">
@@ -10564,7 +10647,10 @@ function advRenderPosadaGuia(active) {
     </details>
     <details class="adv-det">
       <summary>🙏 3. Guión para pedir posadas todos los días</summary>
-      <div style="display:flex;flex-direction:column;gap:8px">${guionHtml}</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <p style="margin:0 0 4px;font-size:13.5px;line-height:1.55;color:var(--muted)">${esc(ADV_POSADAS_GUION_INTRO)}</p>
+        ${guionHtml}
+      </div>
     </details>
     <details class="adv-det" open>
       <summary>📖 4. ${lit ? `${esc(lit.nombre)} · Lectura, reflexión y oración` : 'Lectura del día'}</summary>

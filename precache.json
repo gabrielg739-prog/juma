@@ -1,7 +1,7 @@
 {
- "version": "76d576a551be",
+ "version": "9c13e88297bd",
  "recursos": "juma-recursos-v1",
- "tamano": 61749043,
+ "tamano": 61768840,
  "archivos": [
   {
    "ruta": "audio/cumpleanos.mp3",
@@ -15,8 +15,8 @@
   },
   {
    "ruta": "biblioteca/cancionero-aguinaldos.html",
-   "tamano": 164985,
-   "hash": "a0f0e1217fe7"
+   "tamano": 169680,
+   "hash": "eaa293b16323"
   },
   {
    "ruta": "biblioteca/cancionero-aguinaldos.pdf",
@@ -770,8 +770,8 @@
   },
   {
    "ruta": "js/app.js",
-   "tamano": 644775,
-   "hash": "02ad6bb47d9e"
+   "tamano": 659205,
+   "hash": "c0b3b86b030b"
   },
   {
    "ruta": "js/fe.js",
@@ -995,8 +995,8 @@
   },
   {
    "ruta": "juegos/gran-premio/index-QFbiW23N.js",
-   "tamano": 1339105,
-   "hash": "3c177f336b03"
+   "tamano": 1339777,
+   "hash": "ef00a1cada47"
   },
   {
    "ruta": "juegos/gran-premio/kart_cruise_mid_loop-E9gzRWlQ.wav",
