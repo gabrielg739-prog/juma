@@ -22,9 +22,14 @@
   .pill-btn { min-height: 36px; padding: 0 13px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.28); background: rgba(255,255,255,.1); color: #fff; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
   .pill-btn:active { transform: scale(.96); }
 
-  .m-stats { display: flex; gap: 8px; padding: 0 16px 10px; flex-shrink: 0; }
-  .stat-pill { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.16); border-radius: 12px; padding: 7px 11px; font-size: 12px; font-weight: 700; color: rgba(255,255,255,.9); display: flex; align-items: center; gap: 6px; }
-  .stat-pill b { color: var(--gold); font-size: 14px; }
+  .m-stats { display: flex; gap: 8px; padding: 0 16px 8px; flex-shrink: 0; flex-wrap: wrap; }
+  .stat-pill { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.16); border-radius: 12px; padding: 7px 11px; font-size: 12.5px; font-weight: 700; color: rgba(255,255,255,.92); display: flex; align-items: center; gap: 6px; }
+  .stat-pill b { color: var(--gold); font-size: 14.5px; }
+
+  .m-difs { display: flex; gap: 6px; padding: 0 16px 8px; flex-shrink: 0; align-items: center; }
+  .m-difs small { font-size: 12px; font-weight: 800; color: rgba(255,255,255,.78); margin-right: 2px; }
+  .dif-pill { flex: 1; min-height: 34px; padding: 0 10px; border-radius: 11px; border: 1.5px solid rgba(255,255,255,.22); background: rgba(255,255,255,.08); color: #fff; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+  .dif-pill.on { background: linear-gradient(135deg, #FFD25A, #F59E0B); color: #0A235C; border-color: #FFD25A; box-shadow: 0 4px 12px rgba(245,158,11,.28); }
 
   .m-cats { display: flex; gap: 6px; overflow-x: auto; padding: 0 16px 10px; flex-shrink: 0; scrollbar-width: none; }
   .m-cats::-webkit-scrollbar { display: none; }
@@ -39,8 +44,8 @@
   .song-card:active { transform: scale(.985); }
   .s-disc { width: 48px; height: 48px; border-radius: 14px; flex-shrink: 0; display: grid; place-items: center; font-size: 21px; font-weight: 900; color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 6px 14px rgba(0,0,0,.25); }
   .s-info { flex: 1; min-width: 0; }
-  .s-title { font-size: 15px; font-weight: 900; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .s-meta { font-size: 12px; color: rgba(255,255,255,.74); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .s-title { font-size: 16.5px; font-weight: 900; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .s-meta { font-size: 13px; color: rgba(255,255,255,.8); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .s-badges { display: flex; align-items: center; gap: 6px; margin-top: 5px; flex-wrap: wrap; }
   .s-tag { font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: rgba(255,255,255,.14); color: #E2E8F0; }
   .s-tag.facil { background: rgba(34,197,94,.22); color: #86EFAC; }
@@ -136,7 +141,7 @@
       <div class="m-ico" aria-hidden="true">🎹</div>
       <div>
         <h1>Piano Tiles JUMA</h1>
-        <small>Toca al ritmo real · 10 canciones</small>
+        <small>10 canciones · dobles simultáneas · ritmo real</small>
       </div>
     </div>
     <div class="m-actions">
@@ -147,6 +152,12 @@
   <div class="m-stats">
     <div class="stat-pill">Estrellas totales: <b id="tot-stars">0 / 30 ★</b></div>
     <div class="stat-pill">Mejor puntaje: <b id="tot-best">0</b></div>
+  </div>
+  <div class="m-difs" id="dif-row" role="group" aria-label="Nivel de velocidad y reto">
+    <small>Nivel:</small>
+    <button type="button" class="dif-pill" data-dif="normal">Normal</button>
+    <button type="button" class="dif-pill on" data-dif="dificil">Difícil 🔥</button>
+    <button type="button" class="dif-pill" data-dif="leyenda">Leyenda ⚡</button>
   </div>
   <div class="m-cats" id="cat-row" role="tablist" aria-label="Categorías">
     <button type="button" class="cat-chip on" data-cat="Todas">Todas</button>
@@ -165,13 +176,16 @@
 (() => {
   const CLAVE = 'juma-piano-v1';
   const JS = window.JumaSonido || null;
-  let saved = { sonido: true, canciones: {} };
+  let saved = { sonido: true, modo: 'dificil', canciones: {} };
   try { saved = Object.assign(saved, JSON.parse(localStorage.getItem(CLAVE) || '{}')); } catch (e) {}
   let soundOn = saved.sonido !== false;
+  let speedMode = ['normal', 'dificil', 'leyenda'].includes(saved.modo) ? saved.modo : 'dificil';
+  const MODE_MULT = { normal: 1.0, dificil: 1.24, leyenda: 1.48 };
+  const MODE_AUDIO_RATE = { normal: 1.0, dificil: 1.0, leyenda: 1.08 };
   if (JS) JS.permitido = () => soundOn;
 
   function persist() {
-    try { localStorage.setItem(CLAVE, JSON.stringify({ sonido: soundOn, canciones: saved.canciones })); } catch (e) {}
+    try { localStorage.setItem(CLAVE, JSON.stringify({ sonido: soundOn, modo: speedMode, canciones: saved.canciones })); } catch (e) {}
   }
   function sendPoints(pts) {
     if (pts <= 0) return;
@@ -186,6 +200,7 @@
   const menuEl = document.getElementById('menu');
   const songListEl = document.getElementById('song-list');
   const catRowEl = document.getElementById('cat-row');
+  const difRowEl = document.getElementById('dif-row');
   const btnSound = document.getElementById('btn-sound');
   const btnSalir = document.getElementById('btn-salir');
   const btnBack = document.getElementById('btn-back');
@@ -215,7 +230,7 @@
   const wrap = document.getElementById('cv-wrap');
   const cv = document.getElementById('cv');
   const g = cv.getContext('2d', { alpha: false });
-  let W = 360, H = 640, dpr = 1, laneW = 90, hitY = 500, speedPx = 420;
+  let W = 360, H = 640, dpr = 1, laneW = 90, hitY = 500, baseSpeedPx = 560, speedPx = 560, tileBaseH = 156;
 
   function resize() {
     dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -225,9 +240,11 @@
     cv.width = Math.round(W * dpr);
     cv.height = Math.round(H * dpr);
     laneW = W / 4;
-    hitY = Math.round(H * 0.78);
-    // Velocidad base proporcional a la altura de pantalla (unos ~1.12s de caída visible)
-    speedPx = Math.round(H * 0.74);
+    hitY = Math.round(H * 0.79);
+    // Velocidad base más ágil y teclas más largas al estilo Piano Tiles 2
+    baseSpeedPx = Math.round(H * 0.88);
+    speedPx = Math.round(baseSpeedPx * (MODE_MULT[speedMode] || 1.24));
+    tileBaseH = Math.max(152, Math.round(H * 0.24));
   }
   addEventListener('resize', resize);
   resize();
@@ -259,14 +276,16 @@
       return s.cat === activeCat;
     });
 
+    difRowEl.querySelectorAll('.dif-pill').forEach((p) => p.classList.toggle('on', p.dataset.dif === speedMode));
     songListEl.innerHTML = list.map((s) => {
       const rec = saved.canciones[s.id] || { best: 0, stars: 0 };
       const dc = s.dif === 'Fácil' ? 'facil' : (s.dif === 'Medio' ? 'medio' : 'dificil');
+      const dob = (s.notes || []).filter((n) => n[3] === 1).length / 2;
       return `<article class="song-card" data-sid="${s.id}">
         <div class="s-disc" style="background:linear-gradient(135deg,${s.col1},${s.col2})">🎵</div>
         <div class="s-info">
           <div class="s-title">${s.titulo}</div>
-          <div class="s-meta">${s.artista} · ${fmtDur(s.dur)}</div>
+          <div class="s-meta">${s.artista} · ${fmtDur(s.dur)} · ${dob} dobles</div>
           <div class="s-badges">
             <span class="s-tag ${dc}">${s.dif}</span>
             <span class="s-stars">${starsHtml(rec.stars || 0)}</span>
@@ -278,6 +297,14 @@
     }).join('') || '<p style="opacity:.8;text-align:center;padding:24px">No hay canciones en esta categoría.</p>';
   }
 
+  difRowEl.addEventListener('click', (e) => {
+    const p = e.target.closest('[data-dif]');
+    if (!p) return;
+    speedMode = p.dataset.dif;
+    speedPx = Math.round(baseSpeedPx * (MODE_MULT[speedMode] || 1.24));
+    persist();
+    renderMenu();
+  });
   catRowEl.addEventListener('click', (e) => {
     const b = e.target.closest('[data-cat]');
     if (!b) return;
@@ -292,7 +319,7 @@
     if (s) startSong(s);
   });
 
-  fetch('piano/canciones.json?v=1').then((r) => r.json()).then((d) => {
+  fetch('piano/canciones.json?v=2').then((r) => r.json()).then((d) => {
     songs = d.songs || [];
     renderMenu();
   }).catch(() => {
@@ -315,22 +342,27 @@
 
   function buildTilesForSong(s, lapMult, offsetT) {
     const out = [];
-    // Ficha inicial "EMPEZAR" antes del primer compás
+    const curSpd = baseSpeedPx * (MODE_MULT[speedMode] || 1.24);
+    // Ficha inicial "TOCA AQUÍ / EMPEZAR" más larga y clara
     if (lapMult === 1) {
-      out.push({ t: 0, l: 1, d: 0, h: 128, starter: true, hit: false, missed: false, holdDone: false, holdPct: 0, gold: false });
+      out.push({ t: 0, l: 1, d: 0, h: Math.max(162, tileBaseH), starter: true, chord: false, hit: false, missed: false, holdDone: false, holdPct: 0, gold: false });
     }
     const notes = s.notes || [];
     for (let i = 0; i < notes.length; i++) {
-      const [nt, nl, nd] = notes[i];
+      const [nt, nl, nd, isChord] = notes[i];
       const tScaled = offsetT + (nt / lapMult);
       const dScaled = nd ? +(nd / lapMult).toFixed(3) : 0;
-      const isGold = i > 0 && i % 22 === 0 && !dScaled;
+      const isGold = !isChord && !dScaled && i > 0 && i % 20 === 0;
+      const tileH = dScaled > 0
+        ? Math.max(tileBaseH + 46, Math.round(dScaled * curSpd * lapMult * 1.06))
+        : tileBaseH;
       out.push({
         t: tScaled,
         l: nl,
         d: dScaled,
-        h: dScaled > 0 ? Math.max(128, Math.round(dScaled * speedPx * lapMult)) : 122,
+        h: tileH,
         starter: false,
+        chord: !!isChord,
         hit: false,
         missed: false,
         holdDone: false,
@@ -360,16 +392,18 @@
     state = 'loading';
     score = 0; combo = 0; maxCombo = 0; starsNow = 0; lap = 1;
     headIdx = 0;
+    speedPx = Math.round(baseSpeedPx * (MODE_MULT[speedMode] || 1.24));
     songClock = 0; lastAudioTime = 0; lastPerf = performance.now();
     hudScore.textContent = '0';
     hudScore.classList.remove('noche');
-    hudSub.textContent = s.titulo;
+    hudSub.textContent = `${s.titulo} · ${speedMode === 'leyenda' ? 'Leyenda ⚡' : (speedMode === 'dificil' ? 'Difícil 🔥' : 'Normal')}`;
     hudFill.style.width = '0%';
     hudStarsEl.innerHTML = starsHtml(0);
     loadPill.textContent = `Cargando "${s.titulo}"…`;
     loadPill.classList.add('on');
 
-    tiles = buildTilesForSong(s, 1, 0);
+    const baseRate = MODE_AUDIO_RATE[speedMode] || 1;
+    tiles = buildTilesForSong(s, baseRate, 0);
 
     const au = new Audio();
     au.preload = 'auto';
@@ -444,50 +478,57 @@
     hudScore.classList.add('noche');
     banner = { text: `¡Ronda ${lap}!`, sub: '¡Ahora más rápido! 👑', timer: 1.8 };
     starSound();
-    sendPoints(40);
+    sendPoints(45);
+    const baseRate = MODE_AUDIO_RATE[speedMode] || 1;
+    const rate = Math.min(1.55, baseRate + (lap - 1) * 0.15);
     if (audio) {
       try {
         audio.currentTime = 0;
-        audio.playbackRate = Math.min(1.45, 1 + (lap - 1) * 0.14);
+        audio.playbackRate = rate;
         audio.play().catch(() => {});
       } catch (e) {}
     }
     songClock = 0;
     lastAudioTime = 0;
     headIdx = 0;
-    const rate = Math.min(1.45, 1 + (lap - 1) * 0.14);
     tiles = buildTilesForSong(curSong, rate, 0.25);
   }
 
-  /* ---------- Interacción instantánea multi-touch + teclado ---------- */
+  /* ---------- Interacción instantánea multi-touch (soporta 2 notas a la vez!) ---------- */
   function hitTile(t, pointerId) {
     if (state === 'ready') {
       state = 'playing';
       lastPerf = performance.now();
+      const baseRate = MODE_AUDIO_RATE[speedMode] || 1;
       if (audio) {
-        try { audio.currentTime = 0; audio.playbackRate = 1; audio.play().catch(() => {}); } catch (e) {}
+        try { audio.currentTime = 0; audio.playbackRate = baseRate; audio.play().catch(() => {}); } catch (e) {}
       }
       t.hit = true;
       score += 1;
       combo = 1;
       maxCombo = 1;
       laneFlash[t.l] = 1;
-      addPop((t.l + 0.5) * laneW, hitY - 40, '¡VAMOS!', '#1D4ED8');
+      addPop((t.l + 0.5) * laneW, hitY - 46, '¡VAMOS!', '#1D4ED8');
       return;
+    }
+
+    if (audio && audio.paused && !audio.ended && state === 'playing') {
+      try { audio.play().catch(() => {}); } catch (e) {}
     }
 
     t.hit = true;
     const tileBottomY = hitY - (t.t - songClock) * speedPx;
     const dist = Math.abs(tileBottomY - hitY);
-    const perfect = dist < 44;
+    const perfect = dist < 56;
     combo++;
     if (combo > maxCombo) maxCombo = combo;
-    const add = (t.gold ? 5 : 1) + (perfect && combo >= 10 ? 1 : 0);
+    const baseAdd = t.gold ? 5 : (t.chord ? 2 : 1);
+    const add = baseAdd + (perfect && combo >= 8 ? 1 : 0);
     score += add;
     laneFlash[t.l] = 1;
 
-    const label = t.gold ? `+${add} ★` : (perfect ? 'PERFECTO' : 'BIEN');
-    const col = t.gold ? '#F59E0B' : (perfect ? '#2563EB' : '#0EA5E9');
+    const label = t.gold ? `+${add} ★` : (t.chord ? `DOBLE +${add}` : (perfect ? 'PERFECTO' : 'BIEN'));
+    const col = t.gold ? '#F59E0B' : (t.chord ? '#38BDF8' : (perfect ? '#2563EB' : '#0EA5E9'));
     addPop((t.l + 0.5) * laneW, Math.min(hitY - 24, tileBottomY - 10), label, col);
 
     if (t.d > 0 && pointerId != null) {
@@ -502,34 +543,34 @@
       if (first && first.l === lane) {
         hitTile(first, pointerId);
       } else if (first) {
-        // En el toque inicial antes de arrancar, también dejamos iniciar si tocan la ficha inicial; si tocan al lado, parpadea suave la guía
         laneFlash[first.l] = 0.8;
       }
       return;
     }
 
-    // Buscar la ficha activa más baja en este carril dentro de la ventana jugable
+    // Encontrar el timestamp más temprano sin tocar visible en pantalla (o acorde doble en esa misma fila)
+    let minUnhitT = Infinity;
     let candidate = null;
     for (let i = headIdx; i < tiles.length; i++) {
       const t = tiles[i];
       if (t.hit || t.missed) continue;
       const bottomY = hitY - (t.t - songClock) * speedPx;
       const topY = bottomY - t.h;
-      if (topY > H) continue;
-      if (bottomY < -20) break; // ordenadas cronológicamente
-      if (t.l === lane && bottomY >= -10 && topY <= H) {
-        // Priorizar la ficha más cercana al fondo en este carril (con margen generoso de 40px arriba/abajo)
-        if (yPx >= topY - 46 && yPx <= bottomY + 46) {
+      if (bottomY < 12) break;
+      if (t.t < minUnhitT) minUnhitT = t.t;
+      const inCurrentRow = (t.t - minUnhitT) <= 0.045;
+      if (t.l === lane && bottomY >= 12 && topY <= H + 36) {
+        if (inCurrentRow || (yPx >= topY - 64 && yPx <= bottomY + 64)) {
           candidate = t;
           break;
         }
       }
+      if (!inCurrentRow && (t.t - minUnhitT) > 0.25) break;
     }
 
     if (candidate) {
       hitTile(candidate, pointerId);
-    } else {
-      // ¿Tocó un carril vacío mientras hay ficha en pantalla? -> Error estilo Piano Tiles!
+    } else if (minUnhitT !== Infinity) {
       triggerGameOver('¡Tocaste un carril vacío!', lane, yPx);
     }
   }
@@ -622,9 +663,9 @@
 
     if (state !== 'playing') return;
 
-    // Sincronización ultrafina con el audio real (sin saltos ni desfasajes)
+    // Sincronización ultrafina con el audio real (nunca se congela aunque el audio tarde en arrancar)
     const rate = audio ? (audio.playbackRate || 1) : 1;
-    if (audio && !audio.paused && !audio.ended) {
+    if (audio && !audio.paused && !audio.ended && audio.currentTime > 0.01) {
       const aTime = audio.currentTime;
       if (Math.abs(aTime - lastAudioTime) > 0.001) {
         lastAudioTime = aTime;
@@ -632,9 +673,8 @@
       } else {
         songClock += dt * rate;
       }
-      // Si se alejó >90ms por buffering, alinear exacto
       if (Math.abs(aTime - songClock) > 0.09) songClock = aTime;
-    } else if (!audio || audio.ended) {
+    } else {
       songClock += dt * rate;
     }
 
@@ -673,10 +713,12 @@
       }
     }
 
-    // Progreso, estrellas y cambio a Modo Infinito al completar la canción
+    // Progreso, estrellas, aceleración progresiva y cambio a Modo Infinito al completar
     if (curSong) {
       const pct = Math.min(1, songClock / Math.max(10, curSong.dur));
       hudFill.style.width = (pct * 100).toFixed(1) + '%';
+      // Acelera suavemente hasta +20% conforme avanza la canción sin desincronizar el MP3
+      speedPx = Math.round(baseSpeedPx * (MODE_MULT[speedMode] || 1.24) * (1 + pct * 0.20));
       const newStars = lap > 1 ? 3 : (pct >= 0.94 ? 3 : (pct >= 0.62 ? 2 : (pct >= 0.28 ? 1 : 0)));
       if (newStars > starsNow) {
         starsNow = newStars;
@@ -769,20 +811,20 @@
       }
 
       if (t.starter) {
-        // Ficha inicial azul brillante "EMPEZAR"
+        // Ficha inicial azul brillante "EMPEZAR" con letras más grandes y claras
         const sg = g.createLinearGradient(0, topY, 0, bottomY);
         sg.addColorStop(0, '#2563EB');
         sg.addColorStop(1, '#0A235C');
         g.fillStyle = sg;
-        roundRectPath(x, topY, w, t.h, 10);
+        roundRectPath(x, topY, w, t.h, 12);
         g.fill();
         g.fillStyle = '#FFD25A';
         g.textAlign = 'center';
-        g.font = '900 13px "Trebuchet MS", sans-serif';
-        g.fillText('TOCA AQUÍ', x + w / 2, topY + t.h / 2 - 4);
+        g.font = '900 15px "Trebuchet MS", sans-serif';
+        g.fillText('TOCA AQUÍ', x + w / 2, topY + t.h / 2 - 6);
         g.fillStyle = '#FFFFFF';
-        g.font = '800 11px "Trebuchet MS", sans-serif';
-        g.fillText('EMPEZAR', x + w / 2, topY + t.h / 2 + 14);
+        g.font = '800 13px "Trebuchet MS", sans-serif';
+        g.fillText('EMPEZAR', x + w / 2, topY + t.h / 2 + 16);
         continue;
       }
 
@@ -794,12 +836,10 @@
         g.fillStyle = hg;
         roundRectPath(x, topY, w, t.h, 10);
         g.fill();
-        // Centro luminoso
-        g.fillStyle = t.hit ? 'rgba(255,210,90,0.45)' : 'rgba(96,165,250,0.35)';
-        g.fillRect(x + w * 0.42, topY + 12, w * 0.16, Math.max(8, t.h - 32));
-        // Base redonda brillante
+        g.fillStyle = t.hit ? 'rgba(255,210,90,0.48)' : 'rgba(96,165,250,0.38)';
+        g.fillRect(x + w * 0.42, topY + 14, w * 0.16, Math.max(10, t.h - 36));
         g.fillStyle = t.hit ? '#FFD25A' : '#60A5FA';
-        g.beginPath(); g.arc(x + w / 2, bottomY - 18, 12, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(x + w / 2, bottomY - 20, 13, 0, Math.PI * 2); g.fill();
         if (t.holdPct > 0) {
           g.fillStyle = 'rgba(255,210,90,0.85)';
           const fillH = (t.h - 10) * t.holdPct;
@@ -807,26 +847,28 @@
           g.fill();
         }
       } else {
-        // Ficha clásica Piano Tiles (negra con brillo superior, o dorada especial)
+        // Ficha clásica Piano Tiles (negra, acorde doble con borde azul/oro, o dorada especial)
         const tg = g.createLinearGradient(0, topY, 0, bottomY);
         if (t.gold) {
           tg.addColorStop(0, '#FDE047');
           tg.addColorStop(1, '#D97706');
+        } else if (t.chord) {
+          tg.addColorStop(0, '#1E3A8A');
+          tg.addColorStop(1, '#070F2B');
         } else {
           tg.addColorStop(0, night ? '#1E293B' : '#0F172A');
           tg.addColorStop(1, '#020617');
         }
         g.fillStyle = tg;
-        roundRectPath(x, topY, w, t.h, 8);
+        roundRectPath(x, topY, w, t.h, 9);
         g.fill();
-        // Borde brillo tipo tecla de piano real
-        g.fillStyle = t.gold ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.16)';
+        g.fillStyle = t.gold ? 'rgba(255,255,255,0.48)' : (t.chord ? 'rgba(96,165,250,0.45)' : 'rgba(255,255,255,0.16)');
         g.fillRect(x + 4, topY + 3, w - 8, 5);
-        if (t.gold) {
-          g.fillStyle = '#0A235C';
+        if (t.gold || t.chord) {
+          g.fillStyle = t.gold ? '#0A235C' : '#93C5FD';
           g.textAlign = 'center';
-          g.font = '900 20px sans-serif';
-          g.fillText('★', x + w / 2, topY + t.h / 2 + 7);
+          g.font = '900 18px sans-serif';
+          g.fillText(t.gold ? '★' : '⚡×2', x + w / 2, topY + t.h / 2 + 6);
         }
       }
     }
@@ -855,6 +897,18 @@
       g.fillStyle = night ? '#FFD25A' : '#1D4ED8';
       g.font = '900 16px "Trebuchet MS", sans-serif';
       g.fillText(`${combo}x COMBO`, W / 2, 118);
+    }
+
+    // Aviso limpio si hay intro musical antes de la siguiente tecla
+    if (state === 'playing' && headIdx < tiles.length) {
+      const nxt = tiles[headIdx];
+      const waitSec = nxt.t - songClock;
+      if (waitSec > 1.8) {
+        g.textAlign = 'center';
+        g.fillStyle = night ? 'rgba(255,210,90,0.85)' : 'rgba(10,35,92,0.72)';
+        g.font = '800 15px "Trebuchet MS", sans-serif';
+        g.fillText(`🎵 Intro musical… (${Math.ceil(waitSec - 1)}s)`, W / 2, H * 0.48);
+      }
     }
 
     // Banner central de estrellas / nueva ronda
@@ -894,10 +948,15 @@
 
   window.__piano = {
     get state() { return state; },
+    get mode() { return speedMode; },
+    get clock() { return songClock; },
+    get speed() { return speedPx; },
+    get hitY() { return hitY; },
     get score() { return score; },
     get combo() { return combo; },
     get songs() { return songs; },
     get tilesCount() { return tiles.length; },
+    get tiles() { return tiles; },
     startSong: (id) => { const s = songs.find((x) => x.id === id); if (s) startSong(s); }
   };
 })();
