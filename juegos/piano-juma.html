@@ -29,10 +29,7 @@
   .stat-pill { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.16); border-radius: 12px; padding: 6px 10px; font-size: 12px; font-weight: 700; color: rgba(255,255,255,.92); display: flex; align-items: center; gap: 5px; white-space: nowrap; }
   .stat-pill b { color: var(--gold); font-size: 13.5px; }
 
-  .m-difs { display: flex; gap: 6px; padding: 0 12px 8px; flex-shrink: 0; align-items: center; }
-  .m-difs small { font-size: 11.5px; font-weight: 800; color: rgba(255,255,255,.78); flex-shrink: 0; }
-  .dif-pill { flex: 1; min-width: 0; min-height: 34px; padding: 0 6px; border-radius: 11px; border: 1.5px solid rgba(255,255,255,.22); background: rgba(255,255,255,.08); color: #fff; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; }
-  .dif-pill.on { background: linear-gradient(135deg, #FFD25A, #F59E0B); color: #0A235C; border-color: #FFD25A; box-shadow: 0 4px 12px rgba(245,158,11,.28); }
+  .m-difs { display: none; }
 
   .m-cats { display: flex; gap: 6px; overflow-x: auto; padding: 0 12px 8px; flex-shrink: 0; scrollbar-width: none; }
   .m-cats::-webkit-scrollbar { display: none; }
@@ -146,7 +143,7 @@
       <div class="m-ico" aria-hidden="true">🎹</div>
       <div>
         <h1>Piano Tiles JUMA</h1>
-        <small>10 canciones · dobles simultáneas · ritmo real</small>
+        <small>20 canciones · ritmo real · dificultad por canción</small>
       </div>
     </div>
     <div class="m-actions">
@@ -155,19 +152,14 @@
     </div>
   </header>
   <div class="m-stats">
-    <div class="stat-pill">Estrellas totales: <b id="tot-stars">0 / 30 ★</b></div>
+    <div class="stat-pill">Estrellas totales: <b id="tot-stars">0 / 60 ★</b></div>
     <div class="stat-pill">Mejor puntaje: <b id="tot-best">0</b></div>
-  </div>
-  <div class="m-difs" id="dif-row" role="group" aria-label="Nivel de velocidad y reto">
-    <small>Nivel:</small>
-    <button type="button" class="dif-pill on" data-dif="normal">Normal</button>
-    <button type="button" class="dif-pill" data-dif="dificil">Difícil 🔥</button>
-    <button type="button" class="dif-pill" data-dif="leyenda">Leyenda ⚡</button>
   </div>
   <div class="m-cats" id="cat-row" role="tablist" aria-label="Categorías">
     <button type="button" class="cat-chip on" data-cat="Todas">Todas</button>
     <button type="button" class="cat-chip" data-cat="Navidad">Navidad</button>
     <button type="button" class="cat-chip" data-cat="Alabanza">Alabanza</button>
+    <button type="button" class="cat-chip" data-cat="Alegría">Alegría</button>
     <button type="button" class="cat-chip" data-cat="Adoración">Adoración</button>
     <button type="button" class="cat-chip" data-cat="Misión">Misión / Rock</button>
     <button type="button" class="cat-chip" data-cat="Electrónica">Electrónica</button>
@@ -185,14 +177,14 @@
   let saved = { sonido: true, modo: 'normal', canciones: {} };
   try { saved = Object.assign(saved, JSON.parse(localStorage.getItem(CLAVE) || localStorage.getItem('juma-piano-v1') || '{}')); } catch (e) {}
   let soundOn = saved.sonido !== false;
-  let speedMode = ['normal', 'dificil', 'leyenda'].includes(saved.modo) ? saved.modo : 'normal';
-  const MODE_MULT = { normal: 1.0, dificil: 1.24, leyenda: 1.48 };
-  const MODE_MIN_DT = { normal: 0.34, dificil: 0.25, leyenda: 0.20 };
-  const MODE_AUDIO_RATE = { normal: 1.0, dificil: 1.0, leyenda: 1.06 };
+  // Dificultad automática según cada canción (Fácil / Medio / Difícil)
+  const DIF_MULT = { 'Fácil': 0.94, 'Medio': 1.12, 'Difícil': 1.32 };
+  const DIF_MIN_DT = { 'Fácil': 0.34, 'Medio': 0.27, 'Difícil': 0.22 };
+  function songDif(s) { return (s && DIF_MULT[s.dif]) ? s.dif : 'Medio'; }
   if (JS) JS.permitido = () => soundOn;
 
   function persist() {
-    try { localStorage.setItem(CLAVE, JSON.stringify({ sonido: soundOn, modo: speedMode, canciones: saved.canciones })); } catch (e) {}
+    try { localStorage.setItem(CLAVE, JSON.stringify({ sonido: soundOn, canciones: saved.canciones })); } catch (e) {}
   }
   function sendPoints(pts) {
     if (pts <= 0) return;
@@ -207,7 +199,6 @@
   const menuEl = document.getElementById('menu');
   const songListEl = document.getElementById('song-list');
   const catRowEl = document.getElementById('cat-row');
-  const difRowEl = document.getElementById('dif-row');
   const btnSound = document.getElementById('btn-sound');
   const btnSalir = document.getElementById('btn-salir');
   const btnBack = document.getElementById('btn-back');
@@ -237,7 +228,7 @@
   const wrap = document.getElementById('cv-wrap');
   const cv = document.getElementById('cv');
   const g = cv.getContext('2d', { alpha: false });
-  let W = 360, H = 640, dpr = 1, laneW = 90, hitY = 500, baseSpeedPx = 560, speedPx = 560, tileBaseH = 156;
+  let W = 360, H = 640, dpr = 1, laneW = 90, hitY = 500, baseSpeedPx = 560, speedPx = 560, tileBaseH = 156, curSong = null;
 
   function resize() {
     dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -248,9 +239,9 @@
     cv.height = Math.round(H * dpr);
     laneW = W / 4;
     hitY = Math.round(H * 0.77);
-    // Velocidad estilo Piano Tiles 3: las piezas viajan con ritmo y van una después de la otra sin encimarse
+    // Velocidad base proporcional a la pantalla; el ritmo real lo fija cada canción
     baseSpeedPx = Math.round(H * 1.10);
-    speedPx = Math.round(baseSpeedPx * (MODE_MULT[speedMode] || 1.0));
+    speedPx = Math.round(baseSpeedPx * (curSong ? (DIF_MULT[songDif(curSong)] || 1.0) : 1.0));
     tileBaseH = Math.max(144, Math.round(H * 0.23));
   }
   addEventListener('resize', resize);
@@ -283,7 +274,6 @@
       return s.cat === activeCat;
     });
 
-    difRowEl.querySelectorAll('.dif-pill').forEach((p) => p.classList.toggle('on', p.dataset.dif === speedMode));
     songListEl.innerHTML = list.map((s) => {
       const rec = saved.canciones[s.id] || { best: 0, stars: 0 };
       const dc = s.dif === 'Fácil' ? 'facil' : (s.dif === 'Medio' ? 'medio' : 'dificil');
@@ -304,14 +294,6 @@
     }).join('') || '<p style="opacity:.8;text-align:center;padding:24px">No hay canciones en esta categoría.</p>';
   }
 
-  difRowEl.addEventListener('click', (e) => {
-    const p = e.target.closest('[data-dif]');
-    if (!p) return;
-    speedMode = p.dataset.dif;
-    speedPx = Math.round(baseSpeedPx * (MODE_MULT[speedMode] || 1.24));
-    persist();
-    renderMenu();
-  });
   catRowEl.addEventListener('click', (e) => {
     const b = e.target.closest('[data-cat]');
     if (!b) return;
@@ -326,7 +308,7 @@
     if (s) startSong(s);
   });
 
-  fetch('piano/canciones.json?v=3').then((r) => r.json()).then((d) => {
+  fetch('piano/canciones.json?v=4').then((r) => r.json()).then((d) => {
     songs = d.songs || [];
     renderMenu();
   }).catch(() => {
@@ -335,7 +317,6 @@
 
   /* ---------- Motor de Audio & Sincronización ---------- */
   let audio = null;
-  let curSong = null;
   let state = 'menu'; // menu | loading | ready | playing | paused | over
   let tiles = [];     // pool de fichas de la canción actual
   let headIdx = 0;    // primer índice de ficha no pasada aún (para O(1) dibujo y búsqueda)
@@ -349,10 +330,11 @@
 
   function buildTilesForSong(s, lapMult, offsetT) {
     const out = [];
-    const curSpd = baseSpeedPx * (MODE_MULT[speedMode] || 1.0);
+    const dif = songDif(s);
+    const curSpd = baseSpeedPx * (DIF_MULT[dif] || 1.0);
     // Garantía matemática de cero traslape: cada fila espera a que la tecla anterior libere toda su altura
     const geomMinDt = (tileBaseH + 3) / curSpd;
-    const minRowDt = Math.max(geomMinDt, (MODE_MIN_DT[speedMode] || 0.34) / Math.max(1, lapMult * 0.92));
+    const minRowDt = Math.max(geomMinDt, (DIF_MIN_DT[dif] || 0.30) / Math.max(1, lapMult * 0.92));
 
     if (lapMult === 1) {
       out.push({ t: 0, l: 1, d: 0, h: tileBaseH, starter: true, chord: false, hit: false, missed: false, holdDone: false, holdPct: 0, gold: false });
@@ -421,23 +403,23 @@
   function startSong(s) {
     stopSong();
     curSong = s;
+    const dif = songDif(s);
     resModal.classList.remove('on');
     menuEl.classList.add('oculto');
     state = 'loading';
     score = 0; combo = 0; maxCombo = 0; starsNow = 0; lap = 1;
     headIdx = 0;
-    speedPx = Math.round(baseSpeedPx * (MODE_MULT[speedMode] || 1.24));
+    speedPx = Math.round(baseSpeedPx * (DIF_MULT[dif] || 1.0));
     songClock = 0; lastAudioTime = 0; lastPerf = performance.now();
     hudScore.textContent = '0';
     hudScore.classList.remove('noche');
-    hudSub.textContent = `${s.titulo} · ${speedMode === 'leyenda' ? 'Leyenda ⚡' : (speedMode === 'dificil' ? 'Difícil 🔥' : 'Normal')}`;
+    hudSub.textContent = `${s.titulo} · ${dif}`;
     hudFill.style.width = '0%';
     hudStarsEl.innerHTML = starsHtml(0);
     loadPill.textContent = `Cargando "${s.titulo}"…`;
     loadPill.classList.add('on');
 
-    const baseRate = MODE_AUDIO_RATE[speedMode] || 1;
-    tiles = buildTilesForSong(s, baseRate, 0);
+    tiles = buildTilesForSong(s, 1, 0);
 
     const au = new Audio();
     au.preload = 'auto';
@@ -513,8 +495,7 @@
     banner = { text: `¡Ronda ${lap}!`, sub: '¡Ahora más rápido! 👑', timer: 1.8 };
     starSound();
     sendPoints(45);
-    const baseRate = MODE_AUDIO_RATE[speedMode] || 1;
-    const rate = Math.min(1.55, baseRate + (lap - 1) * 0.15);
+    const rate = Math.min(1.55, 1 + (lap - 1) * 0.16);
     if (audio) {
       try {
         audio.currentTime = 0;
@@ -533,9 +514,8 @@
     if (state === 'ready') {
       state = 'playing';
       lastPerf = performance.now();
-      const baseRate = MODE_AUDIO_RATE[speedMode] || 1;
       if (audio) {
-        try { audio.currentTime = 0; audio.playbackRate = baseRate; audio.play().catch(() => {}); } catch (e) {}
+        try { audio.currentTime = 0; audio.playbackRate = 1; audio.play().catch(() => {}); } catch (e) {}
       }
       t.hit = true;
       score += 1;
@@ -752,7 +732,7 @@
       const pct = Math.min(1, songClock / Math.max(10, curSong.dur));
       hudFill.style.width = (pct * 100).toFixed(1) + '%';
       // Acelera suavemente hasta +20% conforme avanza la canción sin desincronizar el MP3
-      speedPx = Math.round(baseSpeedPx * (MODE_MULT[speedMode] || 1.24) * (1 + pct * 0.20));
+      speedPx = Math.round(baseSpeedPx * (DIF_MULT[songDif(curSong)] || 1.0) * (1 + pct * 0.20));
       const newStars = lap > 1 ? 3 : (pct >= 0.94 ? 3 : (pct >= 0.62 ? 2 : (pct >= 0.28 ? 1 : 0)));
       if (newStars > starsNow) {
         starsNow = newStars;
@@ -965,7 +945,7 @@
 
   window.__piano = {
     get state() { return state; },
-    get mode() { return speedMode; },
+    get dif() { return curSong ? songDif(curSong) : 'auto'; },
     get clock() { return songClock; },
     get speed() { return speedPx; },
     get hitY() { return hitY; },

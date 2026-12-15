@@ -1,7 +1,7 @@
 {
- "version": "04bec639dea4",
+ "version": "b956c9adfd09",
  "recursos": "juma-recursos-v1",
- "tamano": 145173562,
+ "tamano": 211704036,
  "archivos": [
   {
    "ruta": "audio/cumpleanos.mp3",
@@ -766,12 +766,12 @@
   {
    "ruta": "index.html",
    "tamano": 167173,
-   "hash": "acd7c67d18ee"
+   "hash": "bb95d838fb35"
   },
   {
    "ruta": "js/app.js",
-   "tamano": 729195,
-   "hash": "492e08fb5eb0"
+   "tamano": 729265,
+   "hash": "1b30f5ce2f18"
   },
   {
    "ruta": "js/fe.js",
@@ -1225,8 +1225,8 @@
   },
   {
    "ruta": "juegos/piano/canciones.json",
-   "tamano": 80912,
-   "hash": "d451957f6143"
+   "tamano": 153415,
+   "hash": "e457508b915c"
   },
   {
    "ruta": "juegos/piano/mp3/alma-misionera-rock.mp3",
@@ -1234,9 +1234,29 @@
    "hash": "7dc7664ab54e"
   },
   {
+   "ruta": "juegos/piano/mp3/baila-y-dejate-hakuna.mp3",
+   "tamano": 6075192,
+   "hash": "b32c5da45e90"
+  },
+  {
+   "ruta": "juegos/piano/mp3/beepeame-senor-alfareros.mp3",
+   "tamano": 6193057,
+   "hash": "ab538c28acc8"
+  },
+  {
    "ruta": "juegos/piano/mp3/burrito-de-belen.mp3",
    "tamano": 4759875,
    "hash": "cd1ee9782d08"
+  },
+  {
+   "ruta": "juegos/piano/mp3/derrama-tu-gracia-veronica.mp3",
+   "tamano": 5371767,
+   "hash": "ec71bb7f1425"
+  },
+  {
+   "ruta": "juegos/piano/mp3/dime-padre-hakuna.mp3",
+   "tamano": 12978677,
+   "hash": "94c7ae63a88e"
   },
   {
    "ruta": "juegos/piano/mp3/forofos-hakuna.mp3",
@@ -1254,9 +1274,34 @@
    "hash": "53f4c6426c7f"
   },
   {
+   "ruta": "juegos/piano/mp3/la-fe-de-maria-son-by-four.mp3",
+   "tamano": 6169233,
+   "hash": "d78171496cb2"
+  },
+  {
+   "ruta": "juegos/piano/mp3/like-the-shepherds-siervas.mp3",
+   "tamano": 7042559,
+   "hash": "90246bd03835"
+  },
+  {
    "ruta": "juegos/piano/mp3/magnificat-trisagion.mp3",
    "tamano": 8556616,
    "hash": "eff0252abf8a"
+  },
+  {
+   "ruta": "juegos/piano/mp3/nadie-que-no-seas-tu-alfareros.mp3",
+   "tamano": 6168606,
+   "hash": "8633998af2d2"
+  },
+  {
+   "ruta": "juegos/piano/mp3/para-quien-soy-yo-hakuna.mp3",
+   "tamano": 5249514,
+   "hash": "4c50a6cd8e5b"
+  },
+  {
+   "ruta": "juegos/piano/mp3/por-la-fe-veronica.mp3",
+   "tamano": 5447000,
+   "hash": "9f95e1003753"
   },
   {
    "ruta": "juegos/piano/mp3/por-que-lloras.mp3",
@@ -1274,14 +1319,19 @@
    "hash": "af323a42ee4b"
   },
   {
+   "ruta": "juegos/piano/mp3/te-seguire-athenas.mp3",
+   "tamano": 5762977,
+   "hash": "b4f7835dd45a"
+  },
+  {
    "ruta": "juegos/piano/mp3/travolta-de-petare.mp3",
    "tamano": 5211898,
    "hash": "359a7cc72058"
   },
   {
    "ruta": "juegos/piano-juma.html",
-   "tamano": 44846,
-   "hash": "aa489fb1a22f"
+   "tamano": 43289,
+   "hash": "73656399838a"
   },
   {
    "ruta": "juegos/portadas/angel.jpg",
@@ -1330,8 +1380,8 @@
   },
   {
    "ruta": "juegos/portadas/piano.jpg",
-   "tamano": 25295,
-   "hash": "becc2f16a91b"
+   "tamano": 26171,
+   "hash": "e4fc4d98ad6d"
   },
   {
    "ruta": "juegos/portadas/rueda.jpg",
