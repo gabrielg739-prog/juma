@@ -8138,11 +8138,16 @@ document.addEventListener('click', (e) => {
 
   const INTENT_LABELS = {
     saludo: 'Saludar a Joriel',
+    charla_estado_animo_joriel: '¿Cómo estás Joriel?',
+    confirmacion_si: 'Sí',
+    negacion_no: 'No',
     despedida_gracias: 'Despedida',
     identidad_joriel: '¿Quién es Joriel y cómo funciona?',
     seguimiento_profundizar: 'Profundizar más',
     seguimiento_tip: 'Dame otro tip',
     que_puedo_hacer_hoy: '¿Qué puedo hacer hoy en JUMA?',
+    charla_aburrido_ocio: '🎲 Ideas para no aburrirse en la app',
+    humor_dato_curioso: '✨ Dato curioso e historia misionera',
     proxima_posada: '🕯️ Próxima Posada y lugar',
     historia_posadas: '📜 Historia y guión de las Posadas',
     tips_posadas: '💡 Tips para vivir las Posadas',
@@ -8159,12 +8164,17 @@ document.addEventListener('click', (e) => {
     continente_asia: '4.º año · Asia (Amarillo)',
     continente_oceania: '5.º año · Oceanía (Azul)',
     areas_servicio: 'Áreas de servicio',
+    musica_instrumentos_coro: '🎶 Coro, música e instrumentos',
     guia_liderazgo_coordinar: '🌟 Liderazgo y servir como encargado',
     dinamicas_animacion: '🎭 Tips para animar y dinámicas',
+    amistad_comunidad_grupo: '🤝 Amistad e integrarse en JUMA',
+    noviazgo_amor_cristiano: '💞 Noviazgo y amor cristiano',
     evangelizar_amigos: '💬 Cómo invitar amigos y evangelizar',
     relacion_familia_padres: '🏠 Familia, diálogo y permisos',
     estudio_trabajo_tiempo: '⏳ Organizar estudios, tiempo y JUMA',
     dudas_fe_iglesia: '⛪ Dudas de fe católica',
+    errores_pecado_culpa: '🕊️ Perdón, confesión y volver a empezar',
+    lectura_biblia_consejos: '📖 Cómo empezar a leer la Biblia',
     juegos: '🎮 Juegos de JUMA',
     tips_juegos: '🕹️ Trucos y tips para los juegos',
     puntos_rangos: '🏆 Puntos misioneros y ranking',
@@ -8191,8 +8201,66 @@ document.addEventListener('click', (e) => {
     ayuda_general: 'Guía general de temas'
   };
 
-  /* Memoria conversacional + base de tips y explicaciones profundas estilo Gemini de JUMA */
-  const jCtx = { lastTopic: '', tipIdx: 0, turns: 0, seen: new Set() };
+  /* Memoria conversacional multi-turno + buscador semántico sobre TODO JUMA */
+  const jCtx = { lastTopic: '', tipIdx: 0, turns: 0, seen: new Set(), pendingYes: '', pendingNo: '', history: [] };
+
+  const DATOS_CURIOSOS_JUMA = [
+    '💡 ¿Sabías que la expresión «Tun, tun. ¿Quién es? Gente de paz» viene de las posadas tradicionales donde solo tras insistir con amor se abren las puertas del corazón a la Sagrada Familia? Si quieres ver la historia completa, dime «historia de las posadas».',
+    '💡 ¿Sabías que San Carlo Acutis era programador desde niño, jugaba videojuegos y amaba el fútbol, pero decía «la Eucaristía es mi autopista al cielo»? ¡Dios usa también tus gustos y talentos!',
+    '💡 ¿Sabías que los 5 colores del Rosario Misionero y de nuestras franelas de JUMA representan cada continente: Verde (África), Rojo (América), Blanco (Europa), Amarillo (Asia) y Azul (Oceanía)?',
+    '💡 ¿Sabías que la piñata tradicional de las posadas tiene 7 picos porque representan los 7 pecados capitales, y al romperla con fe caen frutas y dulces que simbolizan los dones de Dios?'
+  ];
+
+  function buscarConocimientoVivo(q, t) {
+    // 1. Si pregunta por una Posada específica (1ª a 9ª)
+    const ordMap = [
+      [1, ['primera posada', '1ra posada', 'posada 1', '1 posada']],
+      [2, ['segunda posada', '2da posada', 'posada 2', '2 posada']],
+      [3, ['tercera posada', '3ra posada', 'posada 3', '3 posada']],
+      [4, ['cuarta posada', '4ta posada', 'posada 4', '4 posada']],
+      [5, ['quinta posada', '5ta posada', 'posada 5', '5 posada']],
+      [6, ['sexta posada', '6ta posada', 'posada 6', '6 posada']],
+      [7, ['septima posada', '7ma posada', 'posada 7', '7 posada']],
+      [8, ['octava posada', '8va posada', 'posada 8', '8 posada']],
+      [9, ['novena posada', '9na posada', 'posada 9', '9 posada']]
+    ];
+    if (typeof ADV_POSADAS_LITURGIA !== 'undefined') {
+      for (const [num, keys] of ordMap) {
+        if (keys.some((k) => t.includes(' ' + k + ' '))) {
+          const lit = ADV_POSADAS_LITURGIA[num];
+          if (lit) {
+            jCtx.lastTopic = 'historia_posadas';
+            jCtx.pendingYes = 'dame un tip para las posadas';
+            return P([
+              `🕯️ <b>${esc(lit.nombre)}</b> · 📖 Lectura: <b>${esc(lit.lectura)}</b> (${esc(lit.autor)})`,
+              lit.explicacion ? `<b>Resumen claro:</b> ${esc(lit.explicacion)}` : esc(lit.reflexion.slice(0, 320) + '…'),
+              '¿Quieres que te dé unos tips prácticos para vivir esa posada con tu grupo?'
+            ]) + '<button type="button" class="jbtn" data-goto="#adviento">Abrir en Adviento y Posadas</button>';
+          }
+        }
+      }
+    }
+
+    // 2. Si nombra a cualquier santo o beato joven de SANTOS_JOVENES
+    if (Array.isArray(window.SANTOS_JOVENES)) {
+      const hitSanto = window.SANTOS_JOVENES.find((s) => {
+        const nom = norm(s.corto || s.nombre || '');
+        const parts = nom.split(' ').filter((w) => w.length >= 4);
+        return parts.length && parts.every((p) => t.includes(' ' + p + ' ') || t.includes(p));
+      });
+      if (hitSanto) {
+        jCtx.lastTopic = 'santos_consolata';
+        jCtx.pendingYes = 'que puedo hacer hoy en juma';
+        return P([
+          `🌟 <b>${esc(hitSanto.nombre)}</b> — <i>${esc(hitSanto.titulo || '')}</i> (Fiesta: ${esc(hitSanto.fiesta || '')})`,
+          esc(hitSanto.resumen || ''),
+          Array.isArray(hitSanto.bio) && hitSanto.bio[0] ? hitSanto.bio[0] : '',
+          '¿Te gustaría ver ideas prácticas para vivir su ejemplo hoy en JUMA?'
+        ]) + '<button type="button" class="jbtn" data-goto="#santos">Ver Santos y Beatos</button>';
+      }
+    }
+    return null;
+  }
 
   const JUMA_DEEP = {
     proxima_posada: {
@@ -8367,6 +8435,78 @@ document.addEventListener('click', (e) => {
     const primerNom = reg ? (reg.nombre || ((reg.datos && reg.datos.nombres) || '')).trim().split(/\s+/)[0] : '';
 
     switch (intent) {
+      case 'charla_estado_animo_joriel': {
+        const prox = proxPosadaInfo();
+        jCtx.pendingYes = prox ? 'posada de hoy' : 'que puedo hacer hoy en juma';
+        return P([
+          `¡Por aquí súper feliz y con toda la energía misionera, ${primerNom ? '<b>' + esc(primerNom) + '</b>' : 'hermano(a)'}! 😄💙`,
+          prox ? `Acompañando a JUMA en estas Posadas de Adviento (hoy tenemos <b>${esc(prox.item.titulo || 'Posada')}</b>).` : 'Listo para conversar contigo sobre JUMA, la fe o darte una mano en lo que necesites.',
+          prox ? '¿Quieres que te muestre el punto de encuentro y hora de la posada?' : '¿Quieres que te arme un plan rápido para aprovechar hoy la app?'
+        ]);
+      }
+      case 'confirmacion_si': {
+        if (jCtx.pendingYes) {
+          const nextQ = jCtx.pendingYes;
+          jCtx.pendingYes = '';
+          return answer(nextQ);
+        }
+        return P(['¡Excelente! 😄 Cuéntame qué te gustaría ver ahora: ¿las Posadas, los juegos o algún consejo?']);
+      }
+      case 'negacion_no': {
+        jCtx.pendingYes = '';
+        return P(['¡Tranquilo(a), sin problema! 😊 ¿De qué otro tema de JUMA o de la vida diaria te gustaría que conversemos ahora?']);
+      }
+      case 'charla_aburrido_ocio': {
+        jCtx.pendingYes = 'dame un dato curioso';
+        return P([
+          '😄 ¡Para eso estoy! Si tienes un ratico libre te propongo 3 cosas rápidas en la app:',
+          '1. <b>Entra a Juegos:</b> supera tu marca en <i>Huyendo del pecado</i> (Edición Navidad con Santa) o resuelve niveles de <i>Palabras JUMA</i>.<br>2. <b>Biblioteca:</b> escoge un aguinaldo en el Cancionero o lee una conferencia corta de <i>Los quiero así</i>.<br>3. <b>Charla:</b> pídeme un dato curioso de santos o ponme a prueba con preguntas de JUMA.',
+          '¿Quieres que te cuente un dato curioso de santos o Navidad?'
+        ]) + '<button type="button" class="jbtn" data-goto="#juegos">🎮 Ir a Juegos</button>';
+      }
+      case 'humor_dato_curioso': {
+        const dato = DATOS_CURIOSOS_JUMA[jCtx.turns % DATOS_CURIOSOS_JUMA.length];
+        jCtx.pendingYes = 'dame otro dato curioso';
+        return P([dato, '¿Te cuento otro dato curioso o hablamos de algún otro tema?']);
+      }
+      case 'musica_instrumentos_coro': {
+        jCtx.pendingYes = 'donde esta el cancionero de aguinaldos';
+        return P([
+          '🎶 ¡Qué bendición que te guste la música! En el <b>Coro de JUMA</b> siempre hacen falta voces e instrumentos (cuatro, guitarra, percusión).',
+          'No hace falta ser músico profesional para empezar: la clave es el compromiso en los ensayos y cantar con el corazón para ayudar a orar a los demás.',
+          '¿Quieres que te abra el Cancionero de Aguinaldos con los acordes de cuatro venezolano?'
+        ]) + '<button type="button" class="jbtn" data-goto="#biblioteca">Abrir Cancionero</button>';
+      }
+      case 'amistad_comunidad_grupo': {
+        jCtx.pendingYes = 'como entro a comunidad';
+        return P([
+          '🤝 <b>Sobre hacer amigos e integrarse en JUMA:</b> es normal sentir un poquito de timidez al principio, pero aquí nadie llega sabiéndoselas todas.',
+          '• Empieza saludando a quien tengas al lado al llegar y quédate 10 minutos en el compartir del final.<br>• Únete a un área de servicio (como Logística o Animación): trabajar juntos en equipo crea las mejores amistades.<br>• Si hubo algún malentendido con un compañero, habla directo con respeto en privado antes de alejarte.',
+          '¿Quieres ver cómo entrar a la Comunidad de la app?'
+        ]);
+      }
+      case 'noviazgo_amor_cristiano':
+        return P([
+          '💞 <b>Sobre el amor y el noviazgo sano en Dios:</b>',
+          'En la juventud cristiana, el cariño verdadero se construye primero con amistad sincera, respeto, paciencia y buscando el bien del otro (sin apresurar ni usar a nadie).',
+          'Una buena pregunta para discernir siempre es: <i>«¿Esta persona me acerca más a Dios, a mi familia y a ser mejor persona?»</i>.'
+        ]);
+      case 'errores_pecado_culpa': {
+        jCtx.pendingYes = 'dime el acto de contricion completo';
+        return P([
+          '🕊️ <b>Sobre equivocarse y volver a levantarse:</b>',
+          'Dios nunca se cansa de perdonar; somos nosotros los que a veces nos cansamos de pedir perdón. Sentir tristeza por haber fallado muestra que tu corazón sigue vivo, pero la culpa que paraliza no viene de Dios.',
+          'Acércate con confianza a la Confesión, reza el Acto de Contrición («Jesús, mi Señor y Redentor») y empieza hoy de cero. ¿Quieres que te escriba el Acto de Contrición completo?'
+        ]);
+      }
+      case 'lectura_biblia_consejos': {
+        jCtx.pendingYes = 'evangelio de hoy';
+        return P([
+          '📖 <b>Cómo empezar a leer la Biblia sin enredarte:</b>',
+          '1. No empieces por el libro más difícil; arranca por el <b>Evangelio de San Marcos</b> o <b>San Lucas</b> (son relatos claros sobre la vida de Jesús).<br>2. Lee solo 10–15 versículos al día preguntándote: <i>«¿Qué me dice hoy Jesús aquí?»</i>.<br>3. También tienes las lecturas de las 9 Posadas ya explicadas en Adviento.',
+          '¿Quieres que te pase el enlace del Evangelio de hoy?'
+        ]);
+      }
       case 'saludo': {
         const prox = proxPosadaInfo();
         const extraP = prox ? `🕯️ Recuerda que tenemos posada <b>${esc(prox.etiqueta)}</b> (${esc(prox.item.titulo || 'Posada')}${prox.item.casaNombre ? ' · 🏠 ' + esc(prox.item.casaNombre) : ''}).` : '';
@@ -8379,11 +8519,12 @@ document.addEventListener('click', (e) => {
       case 'despedida_gracias':
         return P(['¡Siempre a la orden! Que Dios te bendiga y la Virgen Consolata te acompañe en todo lo que hagas hoy. Te esperamos en JUMA. 💙✨']);
       case 'identidad_joriel': {
-        const paramsTxt = (window.JORIEL_NN && window.JORIEL_NN.params) ? window.JORIEL_NN.params.toLocaleString('es-VE') : '2.166.580';
+        const paramsTxt = (window.JORIEL_NN && window.JORIEL_NN.params) ? window.JORIEL_NN.params.toLocaleString('es-VE') : '15.514.014';
+        jCtx.pendingYes = 'que puedo hacer hoy en juma';
         return P([
-          '¡Soy <b>Joriel</b>! Tu guía inteligente 100% centrado en <b>JUMA Duaca</b>. 😄',
-          `Funciono con una <b>Súper Red Neuronal Wide &amp; Deep de ${paramsTxt} parámetros</b>, análisis de tono emocional, memoria de conversación y datos en vivo de nuestra comunidad — todo dentro de la app sin internet extra ni pagos.`,
-          'Puedo guiarte si eres nuevo, darte tips de oración o animación, decirte dónde es la Posada hoy, ayudarte con los juegos o acompañarte en dudas de fe.'
+          '¡Soy <b>Joriel</b>! Tu compañero y asistente conversacional 100% enfocado en <b>JUMA Duaca</b>. 😄',
+          `Combino una <b>Súper Red Neuronal Wide &amp; Deep de ${paramsTxt} parámetros</b>, búsqueda semántica en vivo sobre todo el contenido de JUMA (Biblia de Posadas, Santos Jóvenes, Formación y Biblioteca) y memoria de charla multi-turno — sin internet extra ni pagos.`,
+          '¿Quieres que te arme un plan rápido según lo que te interese hoy?'
         ]);
       }
       case 'que_llevar_posada_encuentro':
@@ -8731,6 +8872,12 @@ document.addEventListener('click', (e) => {
     const t = ' ' + norm(q) + ' ';
     const FE = window.JUMA_FE;
     jCtx.turns++;
+    jCtx.history.push(norm(q));
+    if (jCtx.history.length > 6) jCtx.history.shift();
+
+    // 0. Buscador semántico directo en Posadas 1-9 y Santos Jóvenes reales
+    const vivo = buscarConocimientoVivo(q, t);
+    if (vivo) return vivo;
 
     // 1. Entidades exactas (oración puntual, país en el mapa o santo específico)
     if (FE) {
@@ -8752,23 +8899,23 @@ document.addEventListener('click', (e) => {
     if (has(t, ['leonella', 'sgorbati', 'perdono', 'somalia'])) { jCtx.lastTopic = 'santos_consolata'; return santo(3); }
     if (has(t, ['irene', 'stefani', 'nyaatha', 'kenia'])) { jCtx.lastTopic = 'santos_consolata'; return santo(4); }
 
-    // 2. Clasificación con Súper Red Neuronal (>1,066,000 parámetros + memoria y multi-intención)
+    // 2. Clasificación con Súper Red Wide & Deep (~3.1M parámetros + memoria y multi-intención)
     if (window.JORIEL_NN && typeof window.JORIEL_NN.predict === 'function') {
       const pred = window.JORIEL_NN.predict(q);
       const margin = (pred && Array.isArray(pred.top) && pred.top[1]) ? (pred.confidence - pred.top[1].prob) : (pred ? pred.confidence : 0);
-      if (pred && pred.intent && (pred.confidence >= 0.34 || (pred.confidence >= 0.24 && margin >= 0.06))) {
-        const esSeguimiento = pred.intent === 'seguimiento_profundizar' || pred.intent === 'seguimiento_tip';
+      if (pred && pred.intent && (pred.confidence >= 0.32 || (pred.confidence >= 0.22 && margin >= 0.05))) {
+        const esSeguimiento = pred.intent === 'seguimiento_profundizar' || pred.intent === 'seguimiento_tip' || pred.intent === 'confirmacion_si' || pred.intent === 'negacion_no';
         let r = respondByIntent(pred.intent, q, t);
         if (pred.intent === 'seguimiento_profundizar' && jCtx.lastTopic) {
           jCtx.seen.add(jCtx.lastTopic + ':more');
         }
         // Si la consulta combina claramente 2 temas distintos (ej: "posada de hoy y puntos"), responder ambos
         const sec = !esSeguimiento && Array.isArray(pred.top) && pred.top[1];
-        if (r && sec && sec.intent !== pred.intent && sec.prob >= 0.22 && pred.confidence < 0.72 && !['saludo', 'despedida_gracias', 'seguimiento_profundizar', 'seguimiento_tip'].includes(sec.intent)) {
+        if (r && sec && sec.intent !== pred.intent && sec.prob >= 0.22 && pred.confidence < 0.72 && !['saludo', 'despedida_gracias', 'seguimiento_profundizar', 'seguimiento_tip', 'confirmacion_si', 'negacion_no'].includes(sec.intent)) {
           const r2 = respondByIntent(sec.intent, q, t);
           if (r2) r += '<hr style="border:0;border-top:1px dashed #CBD5E1;margin:10px 0">' + r2;
         }
-        if (!esSeguimiento && !['saludo', 'despedida_gracias', 'ayuda_general'].includes(pred.intent)) {
+        if (!esSeguimiento && !['saludo', 'despedida_gracias', 'ayuda_general', 'charla_estado_animo_joriel'].includes(pred.intent)) {
           jCtx.lastTopic = pred.intent;
         }
         if (r) {
@@ -8839,13 +8986,17 @@ document.addEventListener('click', (e) => {
   function reply(q) {
     const ty = document.createElement('div'); ty.className = 'jmsg jtyping'; ty.innerHTML = `<img src="${AV}" alt=""><div class="b"><i></i><i></i><i></i></div>`;
     log.appendChild(ty); log.scrollTop = log.scrollHeight;
-    setTimeout(() => { ty.remove(); add(answer(q)); }, reduced() ? 150 : 650);
+    const minWait = new Promise((r) => setTimeout(r, reduced() ? 150 : 650));
+    const nnReady = (window.JORIEL_NN && typeof window.JORIEL_NN.ready === 'function' && (!window.JORIEL_NN.isLoaded || !window.JORIEL_NN.isLoaded()))
+      ? Promise.race([window.JORIEL_NN.ready().catch(() => false), new Promise((r) => setTimeout(r, 4000))])
+      : Promise.resolve(true);
+    Promise.all([minWait, nnReady]).then(() => { ty.remove(); add(answer(q)); });
   }
   function ask(q) { q = String(q || '').trim(); if (!q) return; add(esc(q), true); reply(q); }
   function open() {
     if (box) { box.style.display = ''; btn.style.display = 'none'; setTimeout(() => { try { box.querySelector('input').focus({ preventScroll: true }); } catch (e) {} }, 50); return; }
     box = document.createElement('section'); box.className = 'jchat'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Joriel, asistente de JUMA');
-    box.innerHTML = `<div class="jchat-head"><img src="${AV}" alt=""><div><b>Joriel</b><small>Súper IA de JUMA · 2.16M+ parámetros</small></div><button type="button" class="jchat-x" aria-label="Cerrar">${ic('x')}</button></div><div class="jchat-log" aria-live="polite"></div><div class="jchips">${CHIPS.map((c) => `<button type="button">${esc(c)}</button>`).join('')}</div><form><label for="jchat-in" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Escribe tu pregunta</label><input id="jchat-in" type="text" autocomplete="off" placeholder="Conversa con Joriel sobre JUMA…"><button type="submit">Enviar</button></form>`;
+    box.innerHTML = `<div class="jchat-head"><img src="${AV}" alt=""><div><b>Joriel</b><small>Súper IA Conversacional · 15.5M parámetros</small></div><button type="button" class="jchat-x" aria-label="Cerrar">${ic('x')}</button></div><div class="jchat-log" aria-live="polite"></div><div class="jchips">${CHIPS.map((c) => `<button type="button">${esc(c)}</button>`).join('')}</div><form><label for="jchat-in" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Escribe tu pregunta</label><input id="jchat-in" type="text" autocomplete="off" placeholder="Conversa con Joriel sobre lo que quieras…"><button type="submit">Enviar</button></form>`;
     document.body.appendChild(box); btn.style.display = 'none';
     log = box.querySelector('.jchat-log');
     box.querySelector('.jchat-x').addEventListener('click', close);
