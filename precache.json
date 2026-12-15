@@ -1,7 +1,7 @@
 {
- "version": "20056a9546ac",
+ "version": "87e69521eba9",
  "recursos": "juma-recursos-v1",
- "tamano": 64764618,
+ "tamano": 77444035,
  "archivos": [
   {
    "ruta": "audio/cumpleanos.mp3",
@@ -766,12 +766,12 @@
   {
    "ruta": "index.html",
    "tamano": 167163,
-   "hash": "93ee7d75031f"
+   "hash": "a6df334715d2"
   },
   {
    "ruta": "js/app.js",
-   "tamano": 717235,
-   "hash": "3c2da1389ced"
+   "tamano": 727509,
+   "hash": "168030fe703f"
   },
   {
    "ruta": "js/fe.js",
@@ -784,9 +784,14 @@
    "hash": "bc7be3dc7944"
   },
   {
+   "ruta": "js/joriel-nn.bin",
+   "tamano": 15514050,
+   "hash": "e932eb7de382"
+  },
+  {
    "ruta": "js/joriel-nn.js",
-   "tamano": 2937696,
-   "hash": "2e90b991e254"
+   "tamano": 92789,
+   "hash": "cdabd5f96aa4"
   },
   {
    "ruta": "js/lib/leaflet.css",

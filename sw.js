@@ -1,7 +1,7 @@
 /* Service worker: funciona sin conexión + avisos en segundo plano.
    Es el ÚNICO service worker de la página: la app registra solo este archivo y los avisos (FCM)
    usan este mismo registro, así no llegan avisos repetidos. */
-const CACHE = 'juma-v153';
+const CACHE = 'juma-v154';
 /* Recursos que se descargan para usar sin internet (fotos, juegos, videos, libros, Firebase).
    Se conservan al actualizar la app para no volver a descargar todo. La lista la genera
    tools/generar-precache.mjs y la descarga js/offline.js. */
@@ -99,8 +99,8 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(primeroRed(r, key));
     return;
   }
-  /* fotos, dibujos, libros y demás: primero lo guardado (rápido y sin gastar datos) */
-  e.respondWith(caches.match(key).then((m) => m || fetch(r).then((res) => guardar(key, res, RECURSOS))));
+  /* fotos, dibujos, libros y demás: primero lo guardado (rápido y sin gastar datos). Los .bin del modelo van en CACHE por versión */
+  e.respondWith(caches.match(key).then((m) => m || fetch(r).then((res) => guardar(key, res, url.pathname.endsWith('.bin') ? CACHE : RECURSOS))));
 });
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
