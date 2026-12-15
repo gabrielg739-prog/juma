@@ -3580,7 +3580,7 @@ function renderJuegosView() {
     <div class="lib-grid">
       <article class="lib-card">
         <div class="lib-cover con-img" style="--bk:#1F4FB0;background-image:url(juegos/portadas/camino.jpg)" role="img" aria-label="Portada de Camino del misionero"><b>Camino del misionero</b></div>
-        <div class="lib-info"><h2>Camino del misionero</h2><small>Aventura en 3D · 4 rutas · ¡Nuevo!</small><p>Aventura en 3D con cuatro rutas y 32 personajes sobre juventud, fe, vocación y vida misionera.</p>
+        <div class="lib-info"><h2>Camino del misionero</h2><small>Aventura en 3D · 8 rutas · 3 dificultades</small><p>Aventura en 3D con 8 rutas, 64 personajes, 3 dificultades, doble salto, estrellas de gracia y discernimiento.</p>
         <button type="button" class="btn btn-primary btn-sm" data-jugar-juego="juegos/camino-del-misionero.html">${ic('gamepad')}Jugar</button></div>
       </article>
       <article class="lib-card">
@@ -8727,12 +8727,15 @@ document.addEventListener('click', (e) => {
         if (has(t, ['piano', 'tiles', 'cancion', 'musica'])) {
           return P(['🎹 <b>Piano Tiles JUMA:</b> 20 canciones reales (Hakuna, Siervas, Athenas, Alfareros, Son By Four, Verónica Sanfilippo, El Burrito de Belén, El Travolta de Petare, Alma Misionera Rock y más). Toca las teclas al ritmo sin pisar los espacios vacíos.']) + '<button type="button" class="jbtn" data-goto="#juegos">Ir a Juegos</button>';
         }
+        if (has(t, ['camino', 'misionero', 'ruta', 'apostol', 'peregrino'])) {
+          return P(['✝️ <b>Camino del misionero (Extendido):</b> 8 rutas en 3D (incluyendo Montaña, Costa, Campamento y Duaca en Navidad), 64 encuentros, 3 dificultades (Peregrino, Misionero, Apóstol), doble salto, barra de energía, 10 Estrellas de Gracia y pistas con <b>🕯️ Discernir</b>.']) + '<button type="button" class="jbtn" data-goto="#juegos">Ir a Juegos</button>';
+        }
         if (has(t, ['palabras', 'rueda', 'sacristan'])) {
-          return P(['🧩 <b>Palabras JUMA</b> tiene 500 niveles de crucigrama misionero y <b>Rueda y pinta</b> 260 niveles de laberintos; además tienes <b>Piano Tiles JUMA</b> (20 canciones reales), <b>El Sacristán</b>, <b>Memoria de Santos</b>, <b>Ángel que vuela</b> y <b>Cuentas de Gracia</b>.']) + '<button type="button" class="jbtn" data-goto="#juegos">Ir a Juegos</button>';
+          return P(['🧩 <b>Palabras JUMA</b> tiene 500 niveles de crucigrama misionero y <b>Rueda y pinta</b> 260 niveles de laberintos; además tienes <b>Camino del misionero</b> (8 rutas 3D), <b>Piano Tiles JUMA</b> (20 canciones reales), <b>El Sacristán</b>, <b>Memoria de Santos</b>, <b>Ángel que vuela</b> y <b>Cuentas de Gracia</b>.']) + '<button type="button" class="jbtn" data-goto="#juegos">Ir a Juegos</button>';
         }
         return P([
           '🎮 En la sección de <b>Juegos</b> tienes minijuegos católicos para divertirte y ganar puntos misioneros:',
-          '• <b>Piano Tiles JUMA:</b> 20 canciones reales al ritmo.<br>• <b>Huyendo del pecado (Navidad):</b> con Santa Claus, El Grinch, patinetas y mejoras.<br>• <b>Gran Premio de la Fe:</b> carreras 3D.<br>• <b>Palabras JUMA</b> (500 niveles), <b>Rueda y pinta</b> (260 niveles), <b>El Sacristán</b>, <b>Memoria de Santos</b>, <b>Ángel que vuela</b> y <b>Cuentas de Gracia</b>.'
+          '• <b>Camino del misionero:</b> 8 rutas 3D, 64 personajes, 3 dificultades y estrellas.<br>• <b>Piano Tiles JUMA:</b> 20 canciones reales al ritmo.<br>• <b>Huyendo del pecado (Navidad):</b> con Santa Claus, El Grinch, patinetas y mejoras.<br>• <b>Gran Premio de la Fe:</b> carreras 3D.<br>• <b>Palabras JUMA</b> (500 niveles), <b>Rueda y pinta</b> (260 niveles), <b>El Sacristán</b>, <b>Memoria de Santos</b>, <b>Ángel que vuela</b> y <b>Cuentas de Gracia</b>.'
         ]) + '<button type="button" class="jbtn" data-goto="#juegos">Ir a Juegos</button>';
       }
       case 'puntos_rangos': {

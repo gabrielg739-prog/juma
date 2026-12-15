@@ -35,6 +35,17 @@ body.classic #gl{display:none}
 .stats b{color:#fff}#hVid{color:#ff7a8a;letter-spacing:1px}
 #hProg{height:100%;width:0;background:linear-gradient(90deg,#4aa3ff,#ffd36b);border-radius:4px;transition:width .6s}
 .pbar{height:5px;background:rgba(255,255,255,.18);border-radius:4px;margin-top:6px;width:150px;overflow:hidden}
+.sbar{height:3.5px;background:rgba(255,255,255,.14);border-radius:4px;margin-top:4px;width:150px;overflow:hidden}
+#hStam{height:100%;width:100%;background:linear-gradient(90deg,#56ccf2,#4be3a1);border-radius:4px;transition:width .12s}
+.d-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-2px 0 8px}
+.btn-disc{font:inherit;font-size:12px;font-weight:700;color:#ffe9a8;background:rgba(255,211,107,.16);border:1px solid rgba(255,211,107,.45);border-radius:16px;padding:4px 11px;cursor:pointer;touch-action:manipulation}
+.btn-disc:disabled{opacity:.4;cursor:default}
+#dHint{font-size:12px;color:#bde8ff;background:rgba(86,204,242,.14);border:1px solid rgba(86,204,242,.35);border-radius:10px;padding:4px 9px;line-height:1.3}
+.opt.dimmed{opacity:.45;border-style:dashed}
+.difs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:2px 0 10px}
+.dif{font:inherit;color:#e6f0ff;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.16);border-radius:12px;padding:6px 6px;cursor:pointer;touch-action:manipulation;font-size:11.5px;line-height:1.2;transition:transform .12s,background .15s}
+.dif b{display:block;font-size:12px;margin-top:1px}.dif small{font-size:9.5px;opacity:.75}
+.dif.on{border-color:#4be3a1;background:rgba(75,227,161,.16);box-shadow:0 0 0 2px rgba(75,227,161,.14);color:#fff}
 #bPause{pointer-events:auto;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(8,26,64,.62);color:#fff;font-size:15px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 #obj{align-self:flex-start;display:flex;align-items:center;gap:8px}
 #objArrow{width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--oro);text-shadow:0 0 8px rgba(255,211,107,.7)}
@@ -144,20 +155,22 @@ body.touch #dKey{display:none}
 <canvas id="gl"></canvas><div id="vig"></div><div id="grano"></div><div id="flash"></div><div id="aviso"></div>
 <div id="boot">Cargando camino…</div>
 <div id="hud" class="hide">
- <div class="hl"><div class="chip"><div id="hCap"></div><div class="stats"><span>✦ Gracia <b id="hGra">0</b></span><span id="hVid">♥♥♥</span></div><div class="pbar"><div id="hProg"></div></div></div><div class="hr"><button id="bPause" aria-label="Pausa">❚❚</button><button id="bSalir" aria-label="Salir del juego"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
+ <div class="hl"><div class="chip"><div id="hCap"></div><div class="stats"><span>✦ Gracia <b id="hGra">0</b></span><span>🌟 <b id="hStars">0</b>/10</span><span id="hVid">♥♥♥</span></div><div class="pbar"><div id="hProg"></div></div><div class="sbar"><div id="hStam"></div></div></div><div class="hr"><button id="bPause" aria-label="Pausa">❚❚</button><button id="bSalir" aria-label="Salir del juego"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
  <div id="obj" class="chip"><div id="objArrow"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 2 L21 21 L12 16 L3 21 Z" fill="#ffd36b" stroke="#fff3c4" stroke-width="1.2" stroke-linejoin="round"/></svg></div><div><span id="objTxt"></span><span id="objDist"></span></div></div>
 </div>
 <div id="touch" class="hide"><div id="joy"><div id="knob"></div></div><button class="ab" id="bRun">🏃<small>Correr</small></button><button class="ab" id="bJump">⤒<small>Saltar</small></button><button class="ab hide" id="bTalk">💬<small>Hablar</small></button></div>
 <div id="talkHint" class="hide">Pulsa <b>E</b> para hablar</div>
 <div id="dlg" class="hide"><div class="in">
  <div id="dTop"><div><div id="dName"></div><div id="dRol"></div></div>
-  <div class="hbox"><div class="lab"><span>❤ Corazón</span><span><b id="dNum">20</b> / 70 para avanzar</span></div><div class="bar"><i id="dFill"></i><b id="dThr"></b></div><div id="dStep"></div></div></div>
+  <div class="hbox"><div class="lab"><span>❤ Corazón</span><span><b id="dNum">20</b> / <b id="dReq">70</b> para avanzar</span></div><div class="bar"><i id="dFill"></i><b id="dThr"></b></div><div id="dStep"></div></div></div>
  <div id="dIntro"></div>
  <div id="dBubble"><div id="dText"></div></div>
+ <div class="d-tools hide" id="dTools"><button class="btn-disc" id="bDisc" type="button">🕯️ Discernir (<span id="nDisc">2</span>)</button><span id="dHint" class="hide"></span></div>
  <div id="dOpts" class="hide"></div><div id="dKey" class="hide">Toca una respuesta o pulsa 1–4</div>
  <div id="dFb" class="hide"></div>
 </div></div>
 <div id="scr"></div>
+<script src="lib/camino-ext.js"></script>
 <script>
 /* ================= MATEMÁTICAS ================= */
 const TAU=Math.PI*2, clamp=(x,a,b)=>x<a?a:x>b?b:x, lerp=(a,b,t)=>a+(b-a)*t;
@@ -845,7 +858,8 @@ const RUTAS=[
  {n:'El pueblo',ic:'🏡',amb:'Pueblo, río y mercado',caps:CAPS_PUEBLO,enc:ENC_PUEBLO},
  {n:'La ciudad',ic:'🏙️',amb:'Calles, colegio, hospital y parroquia',caps:CAPS_CIUDAD,enc:ENC_CIUDAD},
  {n:'Campos y caseríos',ic:'🌾',amb:'Campo, vida rural y caseríos',caps:CAPS_CAMPO,enc:ENC_CAMPO},
- {n:'La comunidad indígena',ic:'🛶',amb:'Selva, maloca, río y misión',caps:CAPS_SELVA,enc:ENC_SELVA}
+ {n:'La comunidad indígena',ic:'🛶',amb:'Selva, maloca, río y misión',caps:CAPS_SELVA,enc:ENC_SELVA},
+ ...(window.CAMINO_EXT?window.CAMINO_EXT.RUTAS_EXTRA:[])
 ];
 const RUTA=(()=>{let r=null;try{const q=new URLSearchParams(location.search).get('ruta');if(q!==null)r=parseInt(q,10);else{const g=localStorage.getItem('camino_misionero_ruta');if(g!==null)r=parseInt(g,10)}}catch(e){}return Number.isInteger(r)&&r>=0&&r<RUTAS.length?r:0})();
 const CAPS=RUTAS[RUTA].caps,ENC=RUTAS[RUTA].enc;
@@ -854,7 +868,8 @@ const AMB=[
  {pasto:[[.25,.49,.18],[.46,.63,.27],[.35,.55,.22]],camino:[.62,.47,.31],relieve:1,arboles:520,palmas:0,pastoN:9000,flores:1400},
  {pasto:[[.29,.45,.22],[.42,.55,.30],[.34,.49,.25]],camino:[.43,.43,.45],relieve:.45,arboles:190,palmas:0,pastoN:5200,flores:420,acera:1},
  {pasto:[[.40,.52,.20],[.62,.63,.30],[.50,.57,.24]],camino:[.68,.53,.35],relieve:.8,arboles:280,palmas:0,pastoN:9000,flores:1600},
- {pasto:[[.15,.40,.13],[.30,.55,.19],[.21,.47,.15]],camino:[.63,.37,.23],relieve:1.1,arboles:640,palmas:.42,pastoN:9000,flores:1100}
+ {pasto:[[.15,.40,.13],[.30,.55,.19],[.21,.47,.15]],camino:[.63,.37,.23],relieve:1.1,arboles:640,palmas:.42,pastoN:9000,flores:1100},
+ ...(window.CAMINO_EXT?window.CAMINO_EXT.AMB_EXTRA:[])
 ][RUTA];
 
 const CONSEJOS=[
@@ -1422,6 +1437,31 @@ function decorarAmbiente(i){
    const fp=sidePt(e.s-4,sd*6.6);fogata(fp.x,fp.z);if(fueraRio(sidePt(e.s+7,0),0))hamaca(e.s+5,-sd*6.5);
    chagra(e.s-16,e.s-3,-sd*6.5,-sd*11);const c=sidePt(e.s+3,sd*6);canoa(c.x,c.z,c.psi+.3);
    if(e.id==='aurelio'){for(let k=0;k<3;k++){const p=sidePt(e.s-1+k*.9,sd*4.6);addS('cyl',p.x,Hs(p.x,p.z)+.22,p.z,0,0,0,.55,.44,.55,hex('#c9a06a'),0,0,1,.05)}}}
+  else if(e.amb==='monte'||e.amb==='hosp_monte'){
+   const hp=sidePt(e.s+1,sd*13.5);houseAt(hp.x,hp.z,6.8,5.4,3.1,hex(e.amb==='hosp_monte'?'#eef3f8':'#c8b59a'),hex('#5a4636'),to,{chimney:true,rh:2.0});
+   const f=sidePt(e.s-3,sd*6.4);fogata(f.x,f.z);const l=sidePt(e.s+4,sd*6.5);lena(l.x,l.z,l.psi);
+   if(e.amb==='hosp_monte'){const cp=sidePt(e.s+1,sd*10.7);addS('box',cp.x,Hs(cp.x,cp.z)+2.4,cp.z,0,cp.psi,0,1.1,.34,.08,hex('#e8322c'),1.1,0,1,.4);addS('box',cp.x,Hs(cp.x,cp.z)+2.4,cp.z,0,cp.psi,0,.34,1.1,.08,hex('#e8322c'),1.1,0,1,.4)}
+   for(let k=0;k<4;k++){const rp=sidePt(e.s-8+k*4.5,-sd*(8+RNG()*5));if(fueraRio(rp,2)){const ry=Hs(rp.x,rp.z);addS('sph',rp.x,ry+.6,rp.z,RNG(),RNG()*6,0,2.2,1.5,1.8,hex('#8a8e94'),0,0,1,.08);addS('sph',rp.x,ry+1.25,rp.z,0,0,0,1.7,.45,1.4,hex('#eef6ff'),.1,0,1,.15)}}
+   const lp=sidePt(e.s+6,-sd*4.2);lampPost(lp.x,lp.z)}
+  else if(e.amb==='costa'){
+   const hp=sidePt(e.s+2,sd*13);houseAt(hp.x,hp.z,6.4,5.2,2.9,hex('#fff6e8'),hex('#2e7bb8'),to,{rh:1.3});
+   const cn=sidePt(e.s-4,sd*6.4);canoa(cn.x,cn.z,cn.psi+.4);
+   const st=sidePt(e.s+4,-sd*7.2);if(fueraRio(st,2)){stall(st.x,st.z,Math.atan2(ps.x-st.x,ps.z-st.z),hex('#4dc4d6'));reserve(st.x,st.z,3)}
+   for(let k=0;k<3;k++){const p=sidePt(e.s-7+k*6.5,sd*(6+RNG()*2));tree(p.x,p.z,.9+RNG()*.35,2,null)}
+   const a=sidePt(e.s-6,-sd*5.2),b=sidePt(e.s+6,sd*5.2),c1=pole(a.x,a.z,4),c2=pole(b.x,b.z,4);chain(c1,c2,16,1.1,'bunting',[hex('#56ccf2'),hex('#ffffff'),hex('#ffd36b'),hex('#4be3a1')])}
+  else if(e.amb==='camp'){
+   for(let k=0;k<2;k++){const cp=sidePt(e.s-4+k*7,sd*(9.5+k*1.5)),cy=Hs(cp.x,cp.z),tc=[hex('#e86a3a'),hex('#2d8fd5'),hex('#f2b134'),hex('#4ea854')][(i+k)%4];
+    addS('pyr',cp.x,cy+1.35,cp.z,0,cp.psi+Math.PI/4,0,3.2,2.7,3.2,tc,0,0,1,.1);reserve(cp.x,cp.z,2.8);obb(cp.x,cp.z,cp.psi,1.4,1.4,2.7)}
+   const fp=sidePt(e.s,sd*5.8);fogata(fp.x,fp.z);
+   for(let k=0;k<3;k++)banco(e.s-2+k*2,-sd*5.2);
+   if(e.id==='sara_camp'||e.id==='mateo_camp'){const a=sidePt(e.s-7,-sd*5.5),b=sidePt(e.s+7,sd*5.5),c1=pole(a.x,a.z,4.2),c2=pole(b.x,b.z,4.2);chain(c1,c2,18,1.1,'bunting',[hex('#ffd36b'),hex('#ff6b6b'),hex('#ffffff'),hex('#4be3a1')])}}
+  else if(e.amb==='navidad'){
+   const W=[hex('#fff5e6'),hex('#f9e4c8'),hex('#f2d6d6'),hex('#e3f0ea')],R=[hex('#b8322c'),hex('#2e6f40'),hex('#c9942a'),hex('#b8322c')];
+   casita(e.s+1,sd*12,W[i%4],R[i%4]);casita(e.s-8,-sd*13,W[(i+1)%4],R[(i+1)%4],4.4);
+   for(const q of [-4,4]){const lp=sidePt(e.s+q,sd*3.9);lampPost(lp.x,lp.z)}
+   const ap=sidePt(e.s-4,-sd*6.8);if(fueraRio(ap,2)){const ay=Hs(ap.x,ap.z);addS('cyl',ap.x,ay+.6,ap.z,0,0,0,.45,1.2,.45,WOOD[0],0,0,1,.1);addS('cone',ap.x,ay+2.1,ap.z,0,0,0,2.2,2.4,2.2,hex('#226b36'),0,0,1,.08);addS('cone',ap.x,ay+3.2,ap.z,0,0,0,1.5,1.8,1.5,hex('#2c7d42'),0,0,1,.08);addS('sph',ap.x,ay+4.35,ap.z,0,0,0,.42,.42,.42,hex('#ffd36b'),2.2,0,1,.7);circ(ap.x,ap.z,.7,4)}
+   const st=sidePt(e.s+5,-sd*6.8);if(fueraRio(st,2)){stall(st.x,st.z,Math.atan2(ps.x-st.x,ps.z-st.z),hex('#c43d3d'));reserve(st.x,st.z,3)}
+   const a=sidePt(e.s-7,-sd*5.6),b=sidePt(e.s+7,sd*5.6),c1=pole(a.x,a.z,4.4),c2=pole(b.x,b.z,4.4);chain(c1,c2,18,1.12,'bunting',[hex('#ff4d4d'),hex('#ffd36b'),hex('#ffffff'),hex('#39b56a')])}
 }
 function fondoRuta(){
   if(RUTA===1){ // horizonte de la ciudad
@@ -1439,6 +1479,18 @@ function fondoRuta(){
    for(let i=0,g=0;i<40&&g<600;g++){const s=RNG()*PTOT,sd=RNG()<.5?-1:1,p=sidePt(s,sd*(18+RNG()*24));if(Math.abs(p.z-ZR)<10||reserved(p.x,p.z,1.5))continue;paca(p.x,p.z,RNG()*6);i++}}
   else if(RUTA===3){
    for(let i=0,g=0;i<8&&g<300;g++){const s=RNG()*PTOT,sd=RNG()<.5?-1:1,p=sidePt(s,sd*(28+RNG()*26));if(Math.abs(p.z-ZR)<16||reserved(p.x,p.z,8))continue;const q=pathAt(s);maloca(p.x,p.z,3.4+RNG()*2.4,[q.x,q.z]);i++}}
+  else if(RUTA===4){ // picos nevados y cruces de cumbre
+   for(let i=0,g=0;i<24&&g<400;g++){const s=RNG()*PTOT,sd=RNG()<.5?-1:1,p=sidePt(s,sd*(30+RNG()*36));if(Math.abs(p.z-ZR)<14||reserved(p.x,p.z,7))continue;
+    const y=Hs(p.x,p.z)-1,h=12+RNG()*16,w=14+RNG()*10;addS('pyr',p.x,y+h/2,p.z,0,RNG()*6,0,w,h,w,hex('#7c858f'),0,0,1,.06);addS('pyr',p.x,y+h*.86,p.z,0,0,0,w*.38,h*.3,w*.38,hex('#f0f7ff'),.05,0,1,.15);reserve(p.x,p.z,8);i++}
+   [[-52,-120],[55,-260]].forEach(c=>{const y=Hs(c[0],c[1]);addS('box',c[0],y+5,c[1],0,0,0,.4,10,.4,WOOD[0],0,0,1,.1);addS('box',c[0],y+8.2,c[1],0,0,0,3,.36,.36,WOOD[0],0,0,1,.1)})}
+  else if(RUTA===5){ // faro costero y muelles
+   const fx=-48,fz=ZR-12,fy=Hs(fx,fz);addS('cone',fx,fy+9,fz,0,0,0,5,18,5,hex('#fff6e8'),0,0,1,.1);addS('cyl',fx,fy+12,fz,0,0,0,3.2,2.4,3.2,hex('#d83a2e'),0,0,1,.1);addS('sph',fx,fy+18.4,fz,0,0,0,1.6,1.6,1.6,hex('#ffe98a'),2.6,0,1,.8);LAMPS.push([fx,fy+18.4,fz]);
+   for(let i=0;i<6;i++){const z=ZR+(i%2?9.5:-9.5),x=-55+i*24,y=Hs(x,z);canoa(x,Math.abs(z-ZR)>8.5?z:ZR+9,RNG()*6)}}
+  else if(RUTA===6){ // banderines y fogatas del campamento
+   for(let s=18;s<PTOT-12;s+=32){const a=sidePt(s,-4.6),b=sidePt(s,4.6),c1=pole(a.x,a.z,4.5),c2=pole(b.x,b.z,4.5);chain(c1,c2,14,1.08,'bunting',[hex('#ff6b6b'),hex('#ffd36b'),hex('#4be3a1'),hex('#6bc5ff')])}}
+  else if(RUTA===7){ // luces navideñas en todo el recorrido y estrella de Belén
+   for(let s=10;s<PTOT-8;s+=20){for(const sd of [-1,1]){const ss=s+(sd>0?0:10),p=sidePt(ss,sd*3.8);if(reserved(p.x,p.z,.3)||nearGate(p.x,p.z)||Math.abs(p.z-ZR)<9)continue;if(NPCS.some(n=>Math.hypot(n.x-p.x,n.z-p.z)<4))continue;lampPost(p.x,p.z)}}
+   const cp=pathAt(CHAPEL_S),cy=Hs(cp.x,cp.z);addS('sph',cp.x,cy+15.5,cp.z-9,0,0,0,1.3,1.3,1.3,hex('#fff3a6'),2.8,0,1,.9)}
 }
 
 function capillaFinal(){
@@ -1558,6 +1610,8 @@ function buildWorld(){
   for(let i=0;i<9;i++){const sd=RNG()<.5?-1:1,p=sidePt(30+i*38+RNG()*10,sd*(3.2+RNG()*3));const r=.35+RNG()*.3;
    if(Math.abs(p.z-ZR)<9)continue;addBody({x:p.x,y:Hs(p.x,p.z)+r,z:p.z,r,m:20*r,e:.3,mu:2.2,col:mix3(hex('#8d8a82'),hex('#6f6c66'),RNG()),sx:1.25,sy:.8,sz:1.05,kind:'rock'})}
   const nb=NPCS[4]&&NPCS[4].ball;if(nb)NPCS[4].ballBody=addBody({x:nb.x,y:Hs(nb.x,nb.z)+.3,z:nb.z,r:.24,m:.45,e:.7,mu:.5,col:hex('#f5f1e6'),sx:1,sy:1,sz:1,kind:'ball'})
+  /* estrellas coleccionables de gracia en el camino */
+  STARS3D.length=0;for(let i=0;i<10;i++){const s=24+i*((CHAPEL_S-44)/9),sd=(i%2?1:-1)*(4.2+(i%3)*2.1);let p=sidePt(s,sd);if(Math.abs(p.z-ZR)<8.5)p=sidePt(s+9,sd);const high=i%3===1?2.15:.9;STARS3D.push({i,s,x:p.x,y:Hs(p.x,p.z)+high,z:p.z,taken:false})}
 }
 
 /* ---- cuerpos esféricos ---- */
@@ -1584,7 +1638,7 @@ function stepBodies(dt,onOrb){
      if(d<rr&&d>1e-4){const nx=dx/d,nz=dz/d,pen=rr-d,ratio=b.m/(b.m+PH.m);
       PH.x-=nx*pen*ratio;PH.z-=nz*pen*ratio;b.x+=nx*pen*(1-ratio);b.z+=nz*pen*(1-ratio);
       const vr=(b.vx-PH.vx)*nx+(b.vz-PH.vz)*nz;
-      if(vr<0){const j=-(1+.35)*vr/(1/b.m+1/PH.m);b.vx+=j/b.m*nx;b.vz+=j/b.m*nz;PH.vx-=j/PH.m*nx;PH.vz-=j/PH.m*nz;if(b.kind==='ball'&&Math.abs(vr)>2)b.vy=Math.max(b.vy,2+Math.abs(vr)*.35)}}}}
+      if(vr<0){const k=(b.kind==='ball'?.55:.28),j=-(1+k)*vr/(1/b.m+1/PH.m);b.vx+=j/b.m*nx;b.vz+=j/b.m*nz;PH.vx-=j/PH.m*nx;PH.vz-=j/PH.m*nz;if(Math.abs(vr)>2.2)b.vy=Math.max(b.vy,(b.kind==='ball'?2.4:1.1)+Math.abs(vr)*.32);if(b.kind==='rock'&&Math.abs(vr)>3)AU.thud()}}}}
    // choque entre cuerpos
    if(b.kind!=='orb'){for(let k=i-1;k>=0;k--){const o=BODIES[k];if(o.kind==='orb')continue;const dx=b.x-o.x,dy=b.y-o.y,dz=b.z-o.z,rr=b.r+o.r,d2=dx*dx+dy*dy+dz*dz;
      if(d2<rr*rr&&d2>1e-8){const d=Math.sqrt(d2),nx=dx/d,ny=dy/d,nz=dz/d,pen=rr-d,ra=o.m/(b.m+o.m);
@@ -1644,17 +1698,24 @@ function drawChains(){
 /* ================= JUEGO: personajes, cámara, audio, interfaz y lógica ================= */
 const $=id=>document.getElementById(id);
 const CFG={claveGuardado:'camino_misionero_v1'+(RUTA?'_r'+RUTA:''),clavePuntosJuma:'juma_puntos_camino_misionero',evento:'juma-puntos'};
-const P=PH;P.yaw=Math.PI;P.grounded=true;P.walk=0;P.speed=0;P.fly=0;P.land=0;P.acc=0;P.emote=0;P.emoteT=0;P.mood=0;
-const S={mode:'menu',enc:0,lives:3,grace:0,lessons:[],done:[],tries:[],chStart:[],curEnc:-1,heart:20,step:0,opts:[],stepPts:0,shake:0,flash:0,
+const STARS3D=[];
+const DIFS={
+ facil:{n:'Peregrino',ic:'🕊️',lives:4,thr:60,graceM:1,stamDrain:8,windF:0,desc:'4 ♥ · meta 60 · calma'},
+ normal:{n:'Misionero',ic:'✝️',lives:3,thr:70,graceM:1,stamDrain:14,windF:.4,desc:'3 ♥ · meta 70 · clásico'},
+ dificil:{n:'Apóstol',ic:'🔥',lives:2,thr:82,graceM:1.5,stamDrain:22,windF:1.35,desc:'2 ♥ · meta 82 · viento · +50% Gracia'}
+};
+function curDif(){return DIFS[S.settings.dif]||DIFS.normal}
+const P=PH;P.yaw=Math.PI;P.grounded=true;P.walk=0;P.speed=0;P.fly=0;P.land=0;P.acc=0;P.emote=0;P.emoteT=0;P.mood=0;P.airJump=1;P.slope=0;P.bank=0;
+const S={mode:'menu',enc:0,lives:3,grace:0,stars:0,stam:100,exhausted:false,discernLeft:2,lessons:[],done:[],tries:[],chStart:[],curEnc:-1,heart:20,step:0,opts:[],stepPts:0,shake:0,flash:0,
   t:0,wind:0,tod:0,todT:0,cam:{yaw:Math.PI,pitch:.32,dist:6.4,x:0,y:2,z:14,lx:0,ly:1.5,lz:0,shift:0,shiftT:0,fov:.95},
-  settings:{q:'auto',sound:true,vib:true},classic:false,orbs:0,talkNear:-1,keys:{},joy:{x:0,y:0,on:false},jump:false,run:false,fps:60,dprScale:1,frames:0,ft:0,ending:false};
+  settings:{q:'auto',sound:true,vib:true,dif:'normal'},classic:false,orbs:0,talkNear:-1,keys:{},joy:{x:0,y:0,on:false},jump:false,run:false,fps:60,dprScale:1,frames:0,ft:0,ending:false};
 const isTouch=matchMedia('(pointer:coarse)').matches;
 
 /* ---------- guardado ---------- */
 function save(){try{localStorage.setItem('camino_misionero_ajustes',JSON.stringify(S.settings))}catch(e){}
   /* sin partida empezada solo se guardan los ajustes: así no se borra el avance de la ruta */
   if(!S.jugando){try{const j=load();if(j){j.settings=S.settings;localStorage.setItem(CFG.claveGuardado,JSON.stringify(j))}}catch(e){}return}
-  try{localStorage.setItem(CFG.claveGuardado,JSON.stringify({gEnc:S.gEnc||[],enc:S.enc,lives:S.lives,grace:S.grace,lessons:S.lessons,done:S.done,tries:S.tries,best:S.best||0,settings:S.settings,pos:S.checkpoint}))}catch(e){}}
+  try{localStorage.setItem(CFG.claveGuardado,JSON.stringify({gEnc:S.gEnc||[],enc:S.enc,lives:S.lives,grace:S.grace,stars:STARS3D.map(x=>x.taken),discernLeft:S.discernLeft,lessons:S.lessons,done:S.done,tries:S.tries,best:S.best||0,settings:S.settings,pos:S.checkpoint}))}catch(e){}}
 function load(){try{const j=JSON.parse(localStorage.getItem(CFG.claveGuardado)||'null');return j}catch(e){return null}}
 /* Cada ruta guarda su mejor gracia; a JUMA se envía la suma de todas las rutas (nunca baja) */
 function claveRuta(k){return CFG.clavePuntosJuma+'_r'+k}
@@ -1704,7 +1765,7 @@ function drawHuman(x,y,z,yaw,o){
   const skin=o.skin||hex('#e0ac7e'),shirt=o.shirt,pants=o.pants||hex('#3b4a6b'),hair=o.hair||hex('#2a1b12');
   const sl=o.slump||0;
   // ---- marcha: fase de paso -> muslo, rodilla, pie; la cadera sube y baja según el pie más bajo
-  const A=(.38+.07*spd)*wlk,Ksw=.45+.14*spd,LG={};let Hm=0;
+  const A=(.38+.07*spd)*wlk,Ksw=.45+.14*spd+Math.max(0,(o.slope||0)*.55),LG={};let Hm=0;
   for(const sx of [-1,1]){
    const f=ph+(sx>0?0:Math.PI);let th=A*Math.sin(f),kb=0,fp=0;
    const fn=((f+Math.PI/2)%TAU+TAU)%TAU-Math.PI/2;           // [-90°, 270°): 0 = apoyo medio
@@ -1722,10 +1783,10 @@ function drawHuman(x,y,z,yaw,o){
     th=lerp(th,thA,fly);kb=lerp(kb,kbA,fly);fp=lerp(fp,up?.25:.5,fly)}
    if(land>0){th-=.5*land;kb+=.85*land;fp-=.2*land}                        // amortigua el aterrizaje
    LG[sx]={th,kb,fp};Hm=Math.max(Hm,.44*Math.cos(th)+.43*Math.cos(th+kb))}
-  const psi=wlk*(.07+.018*spd)*Math.sin(ph)*(1-fly),roll=.045*Math.cos(ph)*wlk*(1-fly),sway=.03*Math.cos(ph)*wlk*(1-fly)+Math.sin(t*.8)*.012*(1-wlk);
-  const lean=(.04+.02*spd)*wlk+clamp((o.acc||0)*.012,-.09,.14)*wlk+.28*land+.08*fly;
+  const psi=wlk*(.07+.018*spd)*Math.sin(ph)*(1-fly),roll=.045*Math.cos(ph)*wlk*(1-fly)+(o.bank||0)*.32,sway=.03*Math.cos(ph)*wlk*(1-fly)+Math.sin(t*.8)*.012*(1-wlk);
+  const lean=(.04+.02*spd)*wlk+clamp((o.acc||0)*.012,-.09,.14)*wlk+.28*land+.08*fly+Math.max(0,(o.slope||0)*.28);
   const pelY=Hm+.07-.02*land;
-  child(_a,ROOT,sway,pelY,0,0,psi,roll);                  // cadera
+  child(_a,ROOT,sway,pelY,0,(o.slope||0)*.14,psi,roll);                  // cadera
   for(const sx of [-1,1]){const L=LG[sx];
    child(_b,_a,sx*.105,0,0,L.th,0,0);
    child(_c,_b,0,-.22,0,0,0,0,.18,.46,.2);pushD('cyl',_c,pants,0,0,1,.05);
@@ -1821,6 +1882,7 @@ Object.assign(NPC_LOOK,{
  abelardo:{shirt:hex('#6d7a5b'),pants:hex('#4a4034'),hair:hex('#9a9a94'),beard:hex('#bdbdb5'),cross:1,skin:hex('#b98558')},
  mayra:{shirt:hex('#4be3a1'),skirt:hex('#2c4a64'),hair:hex('#1a1210'),skin:hex('#a8744a'),sc:.92},
  ana:{shirt:hex('#ffd36b'),skirt:hex('#27508f'),hair:hex('#1a1210'),pack:1,cross:1,skin:hex('#a8744a')}});
+if(window.CAMINO_EXT&&window.CAMINO_EXT.LOOK_EXT)Object.assign(NPC_LOOK,window.CAMINO_EXT.LOOK_EXT);
 
 /* ---------- entrada ---------- */
 addEventListener('keydown',e=>{S.keys[e.code]=true;
@@ -1863,26 +1925,38 @@ function gait(dt){
   const sp=P.speed;P.run=clamp((sp-4.2)/2.6,0,1);
   P.fly+=((P.grounded?0:1)-P.fly)*(1-Math.exp(-dt*(P.grounded?18:12)));
   P.land=Math.max(0,(P.land||0)-dt*3);
-  if(P.grounded&&sp>.25){const A=.38+.07*sp,pr=P.walk;P.walk+=dt*sp/(.86*A);   // el pie avanza lo que avanza el cuerpo: sin patinar
-   if(Math.floor((P.walk-Math.PI/2)/Math.PI)!==Math.floor((pr-Math.PI/2)/Math.PI)){AU.step();emitDust(P.x,P.y,P.z,sp>4.5?3:1)}}}
+  if(P.grounded&&sp>.25){const A=.38+.07*sp,pr=P.walk;P.walk+=dt*sp/(.84*A);   // el pie avanza lo que avanza el cuerpo: sin patinar
+   if(Math.floor((P.walk-Math.PI/2)/Math.PI)!==Math.floor((pr-Math.PI/2)/Math.PI)){AU.step();
+    const wet=Math.abs(P.z-ZR)<7.6&&P.y<-.05;
+    if(wet)for(let k=0;k<4;k++)emit(P.x+(Math.random()-.5)*.3,P.y+.1,P.z+(Math.random()-.5)*.3,(Math.random()-.5)*1.4,1.3+Math.random()*.9,(Math.random()-.5)*1.4,.45,.22,.72,.88,1,.65,-4,2,1);
+    else emitDust(P.x,P.y,P.z,sp>4.5?3:1)}}}
 function updatePlayer(dt){
   const [ix,iy]=inputVec();const cy=S.cam.yaw,fx=Math.sin(cy),fz=Math.cos(cy),rx=-Math.cos(cy),rz=Math.sin(cy);
   const mag=Math.min(1,Math.hypot(ix,iy));let dx=fx*iy+rx*ix,dz=fz*iy+rz*ix;const dl=Math.hypot(dx,dz)||1;dx/=dl;dz/=dl;
-  const run=(S.keys.ShiftLeft||S.keys.ShiftRight||S.run||(S.joy.on&&mag>.85))?1:0;
-  let slopeK=1;if(mag>.05){const ds=.7;slopeK=clamp(1-(G(P.x+dx*ds,P.z+dz*ds)-G(P.x,P.z))/ds*.45,.62,1.15)}   // cuestas: más lento al subir
-  const target=mag>.05?mag*(run?6.8:3.9)*slopeK:0,g0=P.grounded;
+  const dif=curDif(),wantRun=(S.keys.ShiftLeft||S.keys.ShiftRight||S.run||(S.joy.on&&mag>.85))?1:0;
+  if(S.exhausted&&S.stam>22)S.exhausted=false;
+  const run=wantRun&&mag>.05&&!S.exhausted&&S.stam>3?1:0;
+  if(run)S.stam=Math.max(0,S.stam-dif.stamDrain*dt);
+  else S.stam=Math.min(100,S.stam+(mag>.05?12:22)*dt);
+  if(S.stam<=.5)S.exhausted=true;
+  const inWater=Math.abs(P.z-ZR)<7.6&&P.y<-.05;
+  let slopeK=1,sl=0;if(mag>.05){const ds=.7;sl=(G(P.x+dx*ds,P.z+dz*ds)-G(P.x,P.z))/ds;slopeK=clamp(1-sl*.45,.62,1.15)}   // cuestas: más lento al subir
+  P.slope+=(clamp(sl,-.45,.45)-P.slope)*Math.min(1,dt*10);
+  const target=mag>.05?mag*(run?6.8:3.9)*slopeK*(inWater?.66:1):0,g0=P.grounded;
   let ax=dx*target-P.vx,az=dz*target-P.vz;const al=Math.hypot(ax,az),mx=(g0?(target>0?18:16):(target>0?7:3))*dt;   // aceleración constante
   if(al>mx){ax*=mx/al;az*=mx/al}P.vx+=ax;P.vz+=az;
-  // salto: margen al borde, salto anticipado y altura variable
+  if(dif.windF>0&&P.s>20&&Math.abs(P.s%45-22)<9)P.vx+=WIND*dif.windF*3.1*dt;
+  // salto: margen al borde, salto anticipado y doble salto aéreo
   P.coy=g0?.11:Math.max(0,(P.coy||0)-dt);
   if(S.jump||(S.keys.Space&&!P.spaceHeld))P.buf=.13;S.jump=false;P.spaceHeld=!!S.keys.Space;P.buf=Math.max(0,(P.buf||0)-dt);
   if(P.buf>0&&P.coy>0){P.vy=7.4;P.grounded=false;P.coy=0;P.buf=0;P.jumping=true;P.land=0;emitDust(P.x,P.y,P.z,6);AU.step()}
+  else if(P.buf>0&&!P.grounded&&P.airJump>0&&S.stam>=12){P.vy=6.8;P.airJump=0;P.buf=0;P.jumping=true;S.stam=Math.max(0,S.stam-12);emitDust(P.x,P.y,P.z,9);AU.chime(2);vib(20)}
   if(P.jumping&&P.vy>0&&P.vy<6.2&&!(S.keys.Space||S.jumpHeld))P.vy-=55*dt;
   P.vy-=(P.vy>0?20:30)*dt;
   const px=P.x,pz=P.z;P.x+=P.vx*dt;P.z+=P.vz*dt;P.y+=P.vy*dt;
   const g=G(P.x,P.z);
-  if(P.y<=g+.001){if(!g0&&P.vy<-4){P.land=clamp((-P.vy-4)/9,.15,1);emitDust(P.x,g,P.z,4+(P.land*8|0));AU.step();vib(15)}P.y=g;P.vy=0;P.grounded=true;P.jumping=false}
-  else if(g0&&P.vy<=0&&P.y-g<.42){P.y=g;P.vy=0;P.grounded=true}            // en bajadas se pega al suelo
+  if(P.y<=g+.001){if(!g0&&P.vy<-4){P.land=clamp((-P.vy-4)/9,.15,1);emitDust(P.x,g,P.z,4+(P.land*8|0));AU.step();vib(15)}P.y=g;P.vy=0;P.grounded=true;P.jumping=false;P.airJump=1}
+  else if(g0&&P.vy<=0&&P.y-g<.42){P.y=g;P.vy=0;P.grounded=true;P.airJump=1}            // en bajadas se pega al suelo
   else P.grounded=false;
   const c=collideAll(P.x,P.z,P.r,P.y);P.x=c.x;P.z=c.z;
   if(c.hit){const vn=P.vx*c.nx+P.vz*c.nz;if(vn<0){P.vx-=vn*c.nx;P.vz-=vn*c.nz}}   // se desliza por la pared
@@ -1890,8 +1964,17 @@ function updatePlayer(dt){
   P.s=np.s;
   const real=Math.hypot(P.x-px,P.z-pz)/Math.max(dt,1e-3);P.speed+=(real-P.speed)*(1-Math.exp(-dt*14));if(P.speed<.05)P.speed=0;
   const vs=Math.hypot(P.vx,P.vz);P.acc=(P.acc||0)+(((vs-(P.vsPrev||0))/Math.max(dt,1e-3))-(P.acc||0))*(1-Math.exp(-dt*8));P.vsPrev=vs;
-  if(vs>.3){const ty=Math.atan2(P.vx,P.vz);let d=ty-P.yaw;while(d>Math.PI)d-=TAU;while(d<-Math.PI)d+=TAU;P.yaw+=d*Math.min(1,dt*(P.grounded?13:5))}
+  let bankT=0;
+  if(vs>.3){const ty=Math.atan2(P.vx,P.vz);let d=ty-P.yaw;while(d>Math.PI)d-=TAU;while(d<-Math.PI)d+=TAU;bankT=clamp(d*.32,-.35,.35);P.yaw+=d*Math.min(1,dt*(P.grounded?13:5))}
+  P.bank+=(bankT-P.bank)*Math.min(1,dt*10);
   gait(dt);
+  checkStars();
+}
+function checkStars(){
+  for(const st of STARS3D){if(!st.taken&&Math.hypot(P.x-st.x,(P.y+1)-st.y,P.z-st.z)<1.35){
+   st.taken=true;S.stars=(S.stars||0)+1;S.stam=100;S.exhausted=false;const pts=Math.round(35*curDif().graceM);S.grace+=pts;
+   AU.chime(6);celebrate(st.x,st.y,st.z);vib([25,35,25]);avisar('🌟 ¡Estrella de Gracia!','+'+pts+' Gracia · energía al 100%');
+   updateHUD();reportPoints(S.grace);save()}}
 }
 function emitDust(x,y,z,n){for(let i=0;i<n;i++)emit(x+(Math.random()-.5)*.4,y+.05,z+(Math.random()-.5)*.4,(Math.random()-.5)*1.2,Math.random()*.9,(Math.random()-.5)*1.2,.55+Math.random()*.4,.35,.78,.68,.5,.35,-1.2,2.5,1)}
 
@@ -1946,7 +2029,14 @@ function sceneSetup(dt){
   for(const k in DY)DY[k].clear();
   const t=S.t;
   // jugador
-  drawHuman(P.x,P.y,P.z,P.yaw,{yo:1,scarf:hex('#ffd36b'),shirt:hex('#2d63c8'),sleeve:hex('#2d63c8'),pants:hex('#2b3550'),hair:hex('#2b1a10'),pack:1,cross:1,book:1,ph:P.walk,spd:P.speed,acc:P.acc||0,fly:P.fly||0,land:P.land||0,vy:P.vy||0,run:P.run||0,hop:S.pHop||0,up:P.emote>0&&P.mood>0,slump:P.emote>0&&P.mood<0?1:0,hold:1,skin:hex('#e0ac7e'),headYaw:S.pHead||0});
+  drawHuman(P.x,P.y,P.z,P.yaw,{yo:1,scarf:hex('#ffd36b'),shirt:hex('#2d63c8'),sleeve:hex('#2d63c8'),pants:hex('#2b3550'),hair:hex('#2b1a10'),pack:1,cross:1,book:1,ph:P.walk,spd:P.speed,acc:P.acc||0,fly:P.fly||0,land:P.land||0,vy:P.vy||0,run:P.run||0,hop:S.pHop||0,up:P.emote>0&&P.mood>0,slump:P.emote>0&&P.mood<0?1:0,hold:1,skin:hex('#e0ac7e'),headYaw:S.pHead||0,slope:P.slope||0,bank:P.bank||0});
+  // estrellas de gracia coleccionables
+  STARS3D.forEach(st=>{if(st.taken)return;const d=Math.hypot(st.x-P.x,st.z-P.z);if(d>90)return;
+   const bob=Math.sin(t*3.2+st.i)*.16;
+   M4.trs(_a,st.x,st.y+bob+.18,st.z,0,t*1.9+st.i,0,.5,.56,.5);DY.pyr.push(_a,hex('#ffd36b'),2.1,0,1,.85);
+   M4.trs(_a,st.x,st.y+bob-.18,st.z,Math.PI,t*1.9+st.i,0,.5,.56,.5);DY.pyr.push(_a,hex('#ffb83a'),1.8,0,1,.85);
+   M4.trs(_a,st.x,st.y+bob,st.z,0,0,0,.22,.22,.22);DY.sph.push(_a,hex('#fff6cf'),2.6,0,1,.9);
+   if(d<30&&Math.random()<.25)emit(st.x+(Math.random()-.5)*.4,st.y+bob,st.z+(Math.random()-.5)*.4,(Math.random()-.5)*.5,.7+Math.random()*.5,(Math.random()-.5)*.5,1.1,.16,1,.9,.4,.85,0,.3,1)});
   // PNJ
   NPCS.forEach((n,i)=>{const dx=P.x-n.x,dz=P.z-n.z,dist=Math.hypot(dx,dz);if(dist>130)return;
    const look=NPC_LOOK[n.e.id],tgt=Math.atan2(dx,dz);let want=n.psi;
@@ -2044,10 +2134,11 @@ function renderFrame(){
 /* ---------- partículas ambientales ---------- */
 function ambient(dt){
   S.ambT=(S.ambT||0)-dt;
-  if(S.ambT<0){S.ambT=.06;const a=Math.random()*TAU,r=4+Math.random()*16,x=P.x+Math.cos(a)*r,z=P.z+Math.sin(a)*r;
-   const fire=S.tod>.55;const y=Hs(x,z)+.6+Math.random()*2.4;
-   if(fire)emit(x,y,z,(Math.random()-.5)*.6,(Math.random()-.3)*.4,(Math.random()-.5)*.6,4+Math.random()*3,.2,1,.9,.45,.8,0,.2,1);
-   else emit(x,y,z,.3,.15,.1,5+Math.random()*3,.12,1,1,.9,.35,0,.1,1)}}
+  if(S.ambT<0){const snow=AMB.clima==='nieve',breeze=AMB.clima==='brisa';S.ambT=snow?.03:.06;const a=Math.random()*TAU,r=3+Math.random()*17,x=P.x+Math.cos(a)*r,z=P.z+Math.sin(a)*r;
+   const fire=S.tod>.55||AMB.clima==='luciernagas';const y=Hs(x,z)+(snow?3.5+Math.random()*4:.6+Math.random()*2.4);
+   if(snow)emit(x,y,z,(Math.random()-.5)*.9,-.9-Math.random()*.8,(Math.random()-.5)*.9,3.5+Math.random()*2,.16,.95,.98,1,.65,0,.2,1);
+   else if(fire&&!breeze)emit(x,y,z,(Math.random()-.5)*.6,(Math.random()-.3)*.4,(Math.random()-.5)*.6,4+Math.random()*3,.2,1,.9,.45,.8,0,.2,1);
+   else emit(x,y,z,breeze?1.6:.3,.15,.1,4+Math.random()*2,.12,breeze?.8:1,breeze?.95:1,.95,.35,0,.1,1)}}
 function celebrate(x,y,z){for(let i=0;i<70;i++){const a=Math.random()*TAU,s=2+Math.random()*5,c=[[1,.85,.3],[.5,.8,1],[1,1,1],[1,.6,.8]][i&3];emit(x,y,z,Math.cos(a)*s,3+Math.random()*5,Math.sin(a)*s,1.4+Math.random(),.17,c[0],c[1],c[2],.75,-6,.6,1)}}
 
 /* ---------- física de puertas y puente ---------- */
@@ -2064,9 +2155,11 @@ function stepGates(dt){
 
 /* ---------- interfaz: HUD y diálogo ---------- */
 function updateHUD(){
-  const e=S.enc,ch=ENC[Math.min(e,ENC.length-1)].cap;
-  $('hCap').textContent=CAPS[ch].n;$('hGra').textContent=S.grace;$('hVid').textContent='♥'.repeat(S.lives)+'♡'.repeat(Math.max(0,3-S.lives));
-  const done=S.done.filter(Boolean).length;$('hProg').style.width=(done/ENC.length*100)+'%';}
+  const e=S.enc,ch=ENC[Math.min(e,ENC.length-1)].cap,mxV=curDif().lives;
+  $('hCap').textContent=CAPS[ch].n;$('hGra').textContent=S.grace;$('hStars').textContent=S.stars||0;
+  $('hVid').textContent='♥'.repeat(Math.max(0,S.lives))+'♡'.repeat(Math.max(0,mxV-Math.max(0,S.lives)));
+  const done=S.done.filter(Boolean).length;$('hProg').style.width=(done/ENC.length*100)+'%';
+  if($('hStam'))$('hStam').style.width=Math.round(S.stam??100)+'%';}
 function setObjective(){
   const e=S.enc<ENC.length?ENC[S.enc]:null;
   if(!e){$('objTxt').textContent='Llega a la capilla del final del camino';return}
@@ -2082,16 +2175,17 @@ function showPrompt(on){$('bTalk').classList.toggle('hide',!on);$('talkHint').cl
 
 function tryTalk(){if(S.mode!=='play'||S.classic)return;const n=nearestNPC();if(n>=0)startDialog(n)}
 function startDialog(i){
-  S.curEnc=i;S.mode='dialog';S.heart=20;S.step=0;S.dlgSide=null;AU.click();
-  const e=ENC[i];$('dName').textContent=e.emoji+' '+e.nombre;$('dRol').textContent=e.rol;$('dlg').classList.remove('hide');$('hud').classList.add('dim');$('touch').classList.add('hide');setHeart(S.heart,true);
+  S.curEnc=i;S.mode='dialog';S.heart=20;S.step=0;S.dlgSide=null;S.discUsedStep=false;AU.click();
+  const e=ENC[i],thr=curDif().thr;$('dName').textContent=e.emoji+' '+e.nombre;$('dRol').textContent=e.rol;$('dReq').textContent=thr;$('dThr').style.left=thr+'%';
+  $('dlg').classList.remove('hide');$('hud').classList.add('dim');$('touch').classList.add('hide');setHeart(S.heart,true);
   S.tries[i]=(S.tries[i]||0)+1;
   if(!S.classic){const n=NPCS[i];const dx=n.x-P.x,dz=n.z-P.z,L=Math.hypot(dx,dz)||1;P.yaw=Math.atan2(dx,dz);P.vx=P.vz=0;const q=Math.min(L,1.9);S.appr={x:n.x-dx/L*q,z:n.z-dz/L*q}}
   showStep(true)}
-function setHeart(v,instant){$('dFill').style.width=v+'%';$('dFill').style.background=v>=70?'linear-gradient(90deg,#ffd36b,#4be3a1)':v>=40?'linear-gradient(90deg,#ff9f5b,#ffd36b)':'linear-gradient(90deg,#ff6f6f,#ff9f5b)';$('dNum').textContent=Math.round(v)}
+function setHeart(v,instant){const thr=curDif().thr;$('dFill').style.width=v+'%';$('dFill').style.background=v>=thr?'linear-gradient(90deg,#ffd36b,#4be3a1)':v>=40?'linear-gradient(90deg,#ff9f5b,#ffd36b)':'linear-gradient(90deg,#ff6f6f,#ff9f5b)';$('dNum').textContent=Math.round(v)}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 function showStep(first){
-  const e=ENC[S.curEnc],p=e.pasos[S.step];S.opts=shuffle(p.o.slice());
-  $('dFb').classList.add('hide');$('dOpts').innerHTML='';$('dOpts').classList.add('hide');$('dKey').classList.add('hide');
+  const e=ENC[S.curEnc],p=e.pasos[S.step];S.opts=shuffle(p.o.slice());S.discUsedStep=false;
+  $('dFb').classList.add('hide');$('dOpts').innerHTML='';$('dOpts').classList.add('hide');$('dKey').classList.add('hide');$('dTools').classList.add('hide');$('dHint').classList.add('hide');$('dHint').textContent='';
   $('dStep').textContent=`Paso ${S.step+1} de ${e.pasos.length}`;
   const txt=(first&&S.step===0?'':'')+p.n;S.typeFull=txt;S.typeI=0;S.typing=true;S.typingDone=false;$('dBubble').classList.add('esc');
   $('dIntro').textContent=S.step===0?e.intro:'';$('dIntro').classList.toggle('hide',S.step!==0);
@@ -2103,10 +2197,18 @@ function typeTick(dt){
 function skipType(){if(S.typing){S.typeI=1e5;typeTick(0)}}
 function avisar(t,sub){const a=$('aviso');a.innerHTML=`<b>${t}</b><span>${sub||''}</span>`;a.classList.add('on');clearTimeout(avisar.tm);avisar.tm=setTimeout(()=>a.classList.remove('on'),4200)}
 function finishType(){$('dBubble').classList.remove('esc');S.typing=false;S.typingDone=true;S.typeShown=-1;$('dText').textContent=S.typeFull;
-  const box=$('dOpts');box.innerHTML='';S.opts.forEach((o,i)=>{const b=document.createElement('button');b.className='opt';b.innerHTML=`<span class="k">${i+1}</span><span>${o.t}</span>`;b.addEventListener('click',()=>pick(i));box.appendChild(b)});box.classList.remove('hide');$('dKey').classList.remove('hide')}
+  const box=$('dOpts');box.innerHTML='';S.opts.forEach((o,i)=>{const b=document.createElement('button');b.className='opt';b.innerHTML=`<span class="k">${i+1}</span><span>${o.t}</span>`;b.addEventListener('click',()=>pick(i));box.appendChild(b)});box.classList.remove('hide');$('dKey').classList.remove('hide');
+  $('nDisc').textContent=S.discernLeft;$('bDisc').disabled=S.discernLeft<=0||S.discUsedStep;$('dTools').classList.remove('hide')}
+function useDiscern(){
+  if(S.mode!=='dialog'||!S.typingDone||S.discernLeft<=0||S.discUsedStep)return;
+  S.discernLeft--;S.discUsedStep=true;$('nDisc').textContent=S.discernLeft;$('bDisc').disabled=true;
+  const k=ENC[S.curEnc].pasos[S.step].k;$('dHint').textContent='💡 Discernimiento: '+k;$('dHint').classList.remove('hide');
+  const bad=S.opts.findIndex(o=>o.tipo==='peor'||o.tipo==='mal');
+  if(bad>=0){const btn=$('dOpts').children[bad];if(btn)btn.classList.add('dimmed')}
+  AU.chime(2);save()}
 function pick(i){
-  if(S.mode!=='dialog'||!S.typingDone)return;const o=S.opts[i],e=ENC[S.curEnc],T=TIPOS[o.tipo];S.mode='fb';AU.click();
-  S.heart=clamp(S.heart+T.d,0,100);S.stepPts+=T.p;S.lastTipo=o.tipo;
+  if(S.mode!=='dialog'||!S.typingDone)return;const o=S.opts[i],e=ENC[S.curEnc],T=TIPOS[o.tipo],gPts=Math.round(T.p*curDif().graceM);S.mode='fb';AU.click();
+  S.heart=clamp(S.heart+T.d,0,100);S.stepPts+=gPts;S.lastTipo=o.tipo;
   const n=S.classic?null:NPCS[S.curEnc];
   // consecuencias físicas
   if(!S.classic){
@@ -2123,20 +2225,20 @@ function pick(i){
   lines.push(`<div class="reac">${e.emoji} ${e.nombre} <i>${e.reac[o.tipo]}</i></div>`);
   lines.push(`<div class="fbt">${o.fb}</div>`);
   if(o.tipo!=='mejor')lines.push(`<div class="clave">💡 Clave: <b>${e.pasos[S.step].k}</b></div>`);
-  lines.push(`<div class="delta" style="color:${T.c}">Corazón ${T.d>=0?'+':''}${T.d} · Gracia +${T.p}</div>`);
+  lines.push(`<div class="delta" style="color:${T.c}">Corazón ${T.d>=0?'+':''}${T.d} · Gracia +${gPts}</div>`);
   lines.push(`<button class="btn big" id="bNext">Continuar</button>`);
-  fb.innerHTML=lines.join('');fb.classList.remove('hide');$('dOpts').classList.add('hide');$('dKey').classList.add('hide');$('dBubble').classList.add('hide');$('dIntro').classList.add('hide');
+  fb.innerHTML=lines.join('');fb.classList.remove('hide');$('dOpts').classList.add('hide');$('dKey').classList.add('hide');$('dTools').classList.add('hide');$('dBubble').classList.add('hide');$('dIntro').classList.add('hide');
   $('bNext').addEventListener('click',afterFb)}
 function afterFb(){
   if(S.mode!=='fb')return;AU.click();const e=ENC[S.curEnc];P.emote=0;
   if(S.step<e.pasos.length-1){S.step++;S.mode='dialog';showStep();return}
   finishEnc()}
 function finishEnc(){
-  const i=S.curEnc,e=ENC[i],n=S.classic?null:NPCS[i],ok=S.heart>=70;
-  $('dBubble').classList.add('hide');$('dOpts').classList.add('hide');
+  const i=S.curEnc,e=ENC[i],n=S.classic?null:NPCS[i],dif=curDif(),ok=S.heart>=dif.thr;
+  $('dBubble').classList.add('hide');$('dOpts').classList.add('hide');$('dTools').classList.add('hide');
   const fb=$('dFb');fb.classList.remove('hide');
   if(ok){
-   const bonus=S.tries[i]===1?100:0,gan=S.stepPts+bonus;S.gEnc=S.gEnc||[];S.grace+=gan-(S.gEnc[i]||0);S.gEnc[i]=gan;S.done[i]=true;S.enc=Math.max(S.enc,i+1);
+   const bonus=S.tries[i]===1?Math.round(100*dif.graceM):0,gan=S.stepPts+bonus;S.gEnc=S.gEnc||[];S.grace+=gan-(S.gEnc[i]||0);S.gEnc[i]=gan;S.done[i]=true;S.enc=Math.max(S.enc,i+1);
    if(S.lessons.indexOf(i)<0)S.lessons.push(i);
    S.mode='fb2';
    if(!S.classic){n.mood='joy';n.t=0;spawnOrbs(P.x,P.y+1.5,P.z,18,1.4);celebrate(P.x,P.y+2,P.z);AU.chime(8);vib([40,50,40,50,80]);
@@ -2156,7 +2258,7 @@ function finishEnc(){
    const best=e.pasos.map((p,k)=>`<li><b>${p.k}</b></li>`).join('');
    fb.innerHTML=`<div class="tag" style="color:#ff9f5b">🙏 Todavía no… pero se aprende</div><div class="reac">${e.emoji} ${e.nombre} <i>«${e.no}»</i></div>
     <div class="lesson"><div class="lt">Para intentarlo de nuevo, recuerda</div><ul class="ll">${best}</ul><div class="lp">${e.txt}</div></div>
-    <div class="delta" style="color:#ff9f5b">Paciencia: ${'♥'.repeat(Math.max(S.lives,0))}${'♡'.repeat(3-Math.max(S.lives,0))}</div>
+    <div class="delta" style="color:#ff9f5b">Paciencia: ${'♥'.repeat(Math.max(S.lives,0))}${'♡'.repeat(Math.max(0,dif.lives-Math.max(S.lives,0)))}</div>
     <button class="btn big" id="bGo">${S.lives>0?'Intentar de nuevo':'Continuar'}</button>`;
    updateHUD();save();
    $('bGo').addEventListener('click',()=>{if(S.lives<=0)prayerRetreat();else closeDialog(false)})}}
@@ -2171,7 +2273,7 @@ function prayerRetreat(){
   $('dlg').classList.add('hide');showScreen('retreat',`<div class="panel"><div class="em">🕯️</div><h2>Momento de oración</h2><p>Tu paciencia se agotó. Todo misionero necesita detenerse, rezar y aprender de sus tropiezos. Respira hondo: volverás al inicio de este capítulo con ánimo renovado.</p><p class="q">${CONSEJOS[Math.random()*CONSEJOS.length|0]}</p><button class="btn big" id="bRet">Volver a intentarlo</button></div>`);
   $('bRet').addEventListener('click',()=>{
    let lost=0;for(let i=first;i<ENC.length;i++){if(ENC[i].cap===ch&&S.done[i]){S.done[i]=false;lost++;if(S.gEnc&&S.gEnc[i]){S.grace=Math.max(0,S.grace-S.gEnc[i]);S.gEnc[i]=0}if(!S.classic){const gi=i-(ENC.slice(0,i).filter(x=>x.puente).length);if(!ENC[i].puente)GATES[gi].open=false;else{BR.state='locked';BR.down=false;BR.ang=1.42;BR.w=0}}}}
-   S.enc=first;S.lives=3;S.tries[S.enc]=0;S.lessons=S.lessons.filter(i=>ENC[i].cap!==ch);
+   S.enc=first;S.lives=curDif().lives;S.discernLeft=Math.max(S.discernLeft,1);S.tries[S.enc]=0;S.lessons=S.lessons.filter(i=>ENC[i].cap!==ch);
    const sp=first>0?ENC[first-1].s+12:0;if(!S.classic)respawnAt(sp);S.mode='play';hideScreen();$('hud').classList.remove('dim');if(isTouch)$('touch').classList.remove('hide');S.curEnc=-1;
    if(S.classic){startDialog(S.enc)}else{setObjective();updateHUD()}save()})}
 
@@ -2182,11 +2284,13 @@ function titleScreen(){
   const sv=load();
   S.mode='menu';$('hud').classList.add('hide');$('touch').classList.add('hide');$('dlg').classList.add('hide');
   const hechos=sv&&sv.done?sv.done:[];const capsH=CAPS.map((c,k)=>{const ids=ENC.map((e,i)=>e.cap===k?i:-1).filter(i=>i>=0);const ok=ids.every(i=>hechos[i]);return `<span class="${ok?'ok':''}">${ok?'✓ ':''}${c.n.split(' · ')[1]}</span>`}).join('');
-  const rec=mejorDeRuta(RUTA);
+  const rec=mejorDeRuta(RUTA),curD=S.settings.dif||'normal';
   const rutasH=RUTAS.map((r,k)=>{const b=mejorDeRuta(k);let fin=false;try{fin=localStorage.getItem('camino_misionero_fin_r'+k)==='1'}catch(e){}
    return `<button class="ruta${k===RUTA?' on':''}" data-r="${k}" aria-pressed="${k===RUTA}"><span class="ri" aria-hidden="true">${r.ic}</span><span class="rt"><b>${k+1}. ${r.n}</b><small>${r.amb}</small></span>${fin?'<i class="rf" aria-label="Ruta completada">✓</i>':b?`<i>✦ ${b}</i>`:''}</button>`}).join('');
-  showScreen('title',`<button id="cerrarT" aria-label="Salir del juego"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="panel title"><div class="sol"><svg width="40" height="56" viewBox="0 0 40 56"><path d="M16 2h8v14h14v8H24v30h-8V24H2v-8h14z" fill="#ffd36b" stroke="#fff3c4" stroke-width="1.5" stroke-linejoin="round"/></svg></div><div class="marca">JUMA · Juventud Misionera Allamaniana</div><h1>Camino del<br>misionero</h1><div class="ruta-act">${RUTAS[RUTA].ic} Ruta ${RUTA+1} · ${RUTAS[RUTA].n}</div><p class="sub">Aprende a evangelizar escuchando, acompañando y anunciando a Jesús. Tus respuestas deciden hasta dónde llegas.</p>
+  const difsH=Object.entries(DIFS).map(([k,d])=>`<button class="dif${k===curD?' on':''}" data-d="${k}" aria-pressed="${k===curD}">${d.ic}<b>${d.n}</b><small>${d.desc}</small></button>`).join('');
+  showScreen('title',`<button id="cerrarT" aria-label="Salir del juego"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="panel title"><div class="sol"><svg width="40" height="56" viewBox="0 0 40 56"><path d="M16 2h8v14h14v8H24v30h-8V24H2v-8h14z" fill="#ffd36b" stroke="#fff3c4" stroke-width="1.5" stroke-linejoin="round"/></svg></div><div class="marca">JUMA · Juventud Misionera Allamaniana</div><h1>Camino del<br>misionero</h1><div class="ruta-act">${RUTAS[RUTA].ic} Ruta ${RUTA+1} de ${RUTAS.length} · ${RUTAS[RUTA].n}</div><p class="sub">Aprende a evangelizar escuchando, acompañando y anunciando a Jesús. Tus respuestas deciden hasta dónde llegas.</p>
    <div class="rutas" role="group" aria-label="Elige la ruta">${rutasH}</div>
+   <div class="difs" role="group" aria-label="Dificultad">${difsH}</div>
    <div class="caps">${capsH}</div>${rec?`<div class="record">✦ Tu mejor gracia: ${rec}</div>`:''}
    ${sv&&sv.done&&sv.done.some(Boolean)?`<button class="btn big" id="bCont">Continuar el camino</button><button class="btn" id="bNew">Nueva partida</button>`:`<button class="btn big" id="bNew">¡Comenzar el camino!</button>`}
    <div class="row"><button class="btn ghost" id="bHow">Cómo jugar</button><button class="btn ghost" id="bSet">Ajustes</button></div>
@@ -2194,19 +2298,19 @@ function titleScreen(){
   const go=(cont)=>{AU.init();AU.click();startGame(cont?sv:null)};
   if($('bCont'))$('bCont').addEventListener('click',()=>go(true));$('bNew').addEventListener('click',()=>go(false));$('cerrarT').addEventListener('click',salirApp);
   $('bHow').addEventListener('click',()=>{AU.init();howScreen('title')});$('bSet').addEventListener('click',()=>{AU.init();settingsScreen('title')});
-  document.querySelectorAll('.ruta').forEach(b=>b.addEventListener('click',()=>{const k=+b.dataset.r;AU.init();AU.click();if(k!==RUTA)irARuta(k)}))}
+  document.querySelectorAll('.ruta').forEach(b=>b.addEventListener('click',()=>{const k=+b.dataset.r;AU.init();AU.click();if(k!==RUTA)irARuta(k)}));
+  document.querySelectorAll('.dif').forEach(b=>b.addEventListener('click',()=>{S.settings.dif=b.dataset.d;AU.init();AU.click();save();document.querySelectorAll('.dif').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)})}))}
 function howScreen(back){
-  showScreen('how',`<div class="panel"><h2>Cómo jugar</h2><ul class="how"><li>🚶 <b>Camina</b> por el camino: ${isTouch?'palanca izquierda para moverte, arrastra la pantalla para girar la cámara':'W A S D o flechas; el ratón con clic arrastrado mueve la cámara; Mayús para correr; Espacio para saltar'}.</li>
-   <li>💬 <b>Habla</b> con la persona que brilla (${isTouch?'botón Hablar':'tecla E'}). Elige cómo responderle.</li>
-   <li>❤️ Cada respuesta cambia su <b>Corazón</b>. Con <b>70 o más</b> al final, se abre la puerta y avanzas.</li>
-   <li>⚠️ Las malas respuestas tienen consecuencias físicas: caen piedras, tablas y truenos. Pierdes Paciencia (♥).</li>
-   <li>🌟 Las buenas respuestas liberan <b>orbes de luz</b> que rebotan y vuelan hacia ti.</li>
-   <li>🗺️ Hay <b>4 rutas</b> con ambientes distintos: el pueblo, la ciudad (colegio, hospital y parroquia), los campos y caseríos, y la comunidad indígena. Elígela en el menú.</li>
-   <li>📴 Todo funciona <b>sin internet</b>. Tu avance se guarda solo, en cada ruta.</li></ul><button class="btn big" id="bBack">Entendido</button></div>`);
+  showScreen('how',`<div class="panel"><h2>Cómo jugar</h2><ul class="how"><li>🚶 <b>Camina y salta</b>: ${isTouch?'palanca izquierda para moverte, arrastra para girar la cámara, doble toque en Saltar para doble salto':'W A S D o flechas; arrastra el ratón para cámara; Mayús para correr (cuida tu energía); Espacio 2× para doble salto'}.</li>
+   <li>💬 <b>Habla</b> con la persona que brilla (${isTouch?'botón Hablar':'tecla E'}) y usa <b>🕯️ Discernir</b> si necesitas una pista en dilemas complejos.</li>
+   <li>❤️ Alcanza el umbral de <b>Corazón</b> (60 / 70 / 82 según dificultad) para abrir la puerta y avanzar.</li>
+   <li>🌟 Recoge las <b>10 Estrellas de Gracia</b> escondidas en el mapa y las colinas (+35 Gracia y energía al 100%).</li>
+   <li>⚠️ En dificultad <b>Apóstol</b> el viento sopla más fuerte y recibes <b>+50% de Gracia</b>.</li>
+   <li>🗺️ Explora <b>8 rutas</b> (pueblo, ciudad, campo, selva, montaña, costa, campamento y Duaca en Navidad) sin internet.</li></ul><button class="btn big" id="bBack">Entendido</button></div>`);
   $('bBack').addEventListener('click',()=>{AU.click();back==='title'?titleScreen():pauseScreen()})}
 function settingsScreen(back){
   const s=S.settings,mk=(k,l,vs)=>`<div class="srow"><span>${l}</span><div class="seg" data-k="${k}">${vs.map(v=>`<button class="${String(s[k])===String(v[0])?'on':''}" data-v="${v[0]}">${v[1]}</button>`).join('')}</div></div>`;
-  showScreen('set',`<div class="panel"><h2>Ajustes</h2>${mk('q','Gráficos',[['auto','Auto'],['alta','Alta'],['media','Media'],['baja','Baja']])}${mk('sound','Sonido',[[true,'Sí'],[false,'No']])}${mk('vib','Vibración',[[true,'Sí'],[false,'No']])}
+  showScreen('set',`<div class="panel"><h2>Ajustes</h2>${mk('dif','Dificultad',[['facil','Fácil'],['normal','Normal'],['dificil','Difícil']])}${mk('q','Gráficos',[['auto','Auto'],['alta','Alta'],['media','Media'],['baja','Baja']])}${mk('sound','Sonido',[[true,'Sí'],[false,'No']])}${mk('vib','Vibración',[[true,'Sí'],[false,'No']])}
    <p class="mini">«Auto» ajusta la calidad según la fluidez de tu teléfono para que el juego siempre vaya suave.</p><button class="btn" id="bRes">Borrar progreso guardado</button><button class="btn big" id="bBack">Listo</button></div>`);
   document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{const k=b.parentNode.dataset.k;let v=b.dataset.v;if(v==='true')v=true;else if(v==='false')v=false;S.settings[k]=v;
    b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));AU.click();if(k==='q'&&gl){applyQuality(v);S.dprScale=1}if(k==='sound')AU.setOn(v);save()}));
@@ -2220,13 +2324,15 @@ function pauseScreen(){
 function pause(on){if(on){if(S.mode!=='play')return;S.mode='pause';pauseScreen()}else{hideScreen();S.mode='play'}}
 function endingScreen(){
   S.mode='ending';$('hud').classList.add('hide');$('touch').classList.add('hide');
-  const max=ENC.length*300,pct=Math.round(S.grace/max*100),stars=pct>=85?3:pct>=60?2:1;S.best=Math.max(S.best||0,S.grace);save();reportPoints(S.grace);
+  const max=Math.round(ENC.length*300*curDif().graceM),pct=Math.round(S.grace/max*100),stars=pct>=85?3:pct>=60?2:1;S.best=Math.max(S.best||0,S.grace);save();reportPoints(S.grace);
   try{localStorage.setItem('camino_misionero_fin_r'+RUTA,'1')}catch(e){}
   const sig=RUTAS.findIndex((r,k)=>{if(k===RUTA)return false;try{return localStorage.getItem('camino_misionero_fin_r'+k)!=='1'}catch(e){return k>RUTA}});
+  const log=[];if((S.stars||0)>=5)log.push('🌟 Buscador ('+S.stars+'/10)');if((S.stars||0)===10)log.push('✨ Estrellas completas');if(S.settings.dif==='dificil')log.push('🔥 Modo Apóstol');if(S.tries.every(t=>t<=1))log.push('💚 Sabiduría 100%');
+  const logH=log.length?`<div class="badges">${log.map(l=>`<span>${l}</span>`).join('')}</div>`:'';
   const dia=ENC.map((e,i)=>`<li><b>${e.leccion}</b><span>${e.txt}</span></li>`).join('');
   setTimeout(()=>{showScreen('end',`<div class="panel end"><div class="em">⛪</div><h1>¡Misión cumplida!</h1><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
-   <p class="sub">Llegaste a la capilla. Evangelizar no es convencer: es compartir con alegría el amor de Jesús, escuchando y caminando con cada persona.</p>
-   <div class="fin"><span>✦ Gracia</span><b>${S.grace}</b><small>de ${max} (${pct}%)</small></div>
+   <p class="sub">Llegaste a la capilla (${curDif().ic} ${curDif().n}). Evangelizar no es convencer: es compartir con alegría el amor de Jesús, escuchando y caminando con cada persona.</p>
+   ${logH}<div class="fin"><span>✦ Gracia</span><b>${S.grace}</b><small>de ${max} (${pct}%) · 🌟 ${S.stars||0}/10 estrellas</small></div>
    <div class="diary"><div class="lt">📖 Lo que aprendiste</div><ul>${dia}</ul></div>
    <p class="q">«Vayan por todo el mundo y anuncien la Buena Noticia» (Mc 16,15)<br>Primero santos, luego misioneros. — San José Allamano</p>
    ${sig>=0?`<button class="btn big" id="bSig">Siguiente ruta: ${RUTAS[sig].ic} ${RUTAS[sig].n}</button><button class="btn" id="bAgain">Volver a caminar</button>`:'<button class="btn big" id="bAgain">Volver a caminar</button>'}<button class="btn ghost" id="bMenu">Menú</button><button class="btn ghost" id="bSal">Salir</button></div>`);$('bSal').addEventListener('click',()=>{try{localStorage.removeItem(CFG.claveGuardado)}catch(e){}S.jugando=false;salirApp()});
@@ -2239,10 +2345,12 @@ function nextClassic(){if(S.enc>=ENC.length){endingScreen();return}startDialog(S
 /* ---------- arranque ---------- */
 function startGame(sv){
   hideScreen();S.mode='play';S.ending=false;S.jugando=true;
-  S.enc=0;S.lives=3;S.grace=0;S.lessons=[];S.done=ENC.map(()=>false);S.tries=ENC.map(()=>0);S.checkpoint=0;
-  S.gEnc=[];if(sv){S.gEnc=sv.gEnc||[];S.enc=sv.enc||0;S.lives=sv.lives||3;S.grace=sv.grace||0;S.lessons=sv.lessons||[];S.done=ENC.map((e,i)=>!!(sv.done&&sv.done[i]));S.tries=ENC.map((e,i)=>(sv.tries&&sv.tries[i])||0);S.best=sv.best||0;S.checkpoint=sv.pos||0}
+  const df=curDif();
+  S.enc=0;S.lives=df.lives;S.grace=0;S.stars=0;S.stam=100;S.exhausted=false;S.discernLeft=2;S.lessons=[];S.done=ENC.map(()=>false);S.tries=ENC.map(()=>0);S.checkpoint=0;
+  STARS3D.forEach(st=>st.taken=false);
+  S.gEnc=[];if(sv){S.gEnc=sv.gEnc||[];S.enc=sv.enc||0;S.lives=Math.min(sv.lives||df.lives,df.lives);S.grace=sv.grace||0;S.discernLeft=sv.discernLeft!==undefined?sv.discernLeft:2;S.lessons=sv.lessons||[];S.done=ENC.map((e,i)=>!!(sv.done&&sv.done[i]));S.tries=ENC.map((e,i)=>(sv.tries&&sv.tries[i])||0);S.best=sv.best||0;S.checkpoint=sv.pos||0;if(sv.stars)STARS3D.forEach((st,k)=>{st.taken=!!sv.stars[k];if(st.taken)S.stars++})}
   S.enc=S.done.findIndex(d=>!d);if(S.enc<0)S.enc=ENC.length;
-  if(S.lives<=0)S.lives=3;
+  if(S.lives<=0)S.lives=df.lives;
   $('hud').classList.remove('hide');if(isTouch&&!S.classic)$('touch').classList.remove('hide');$('hud').classList.remove('dim');
   if(!S.classic){
    let bi=0;GATES.forEach(g=>{g.open=false;g.ang=0;g.w=0});BR.state='locked';BR.down=false;BR.ang=1.42;BR.w=0;BODIES.length=0;DEB.length=0;
@@ -2274,6 +2382,14 @@ function frame(ts){
     if(S.mode==='play')updatePlayer(dt);
     else{P.vx*=.9;P.vz*=.9;if(S.appr&&S.mode!=='ending'){const ax=S.appr.x-P.x,az=S.appr.z-P.z,d=Math.hypot(ax,az),v=Math.min(2.6,d*4),stp=Math.min(d,v*dt);if(d>.02){P.x+=ax/d*stp;P.z+=az/d*stp}P.speed+=(v-P.speed)*Math.min(1,dt*10)}else P.speed+=(0-P.speed)*Math.min(1,dt*10);gait(dt);const g=G(P.x,P.z);P.y=Math.max(P.y+P.vy*dt,g);P.vy=P.y>g?P.vy-20*dt:0}
     S.pHead=0;
+    if(S.mode==='play'){
+     // mirada natural hacia estrella cercana o PNJ actual
+     let tgt=null,bd=10;
+     for(const st of STARS3D){if(!st.taken){const d=Math.hypot(st.x-P.x,st.z-P.z);if(d<bd){bd=d;tgt=st}}}
+     if(!tgt&&S.enc<NPCS.length){const n=NPCS[S.enc],d=Math.hypot(n.x-P.x,n.z-P.z);if(d<10)tgt=n}
+     if(tgt){let hd=Math.atan2(tgt.x-P.x,tgt.z-P.z)-P.yaw;while(hd>Math.PI)hd-=TAU;while(hd<-Math.PI)hd+=TAU;S.pHead=clamp(hd,-.55,.55)}
+     if($('hStam')){$('hStam').style.width=Math.round(S.stam)+'%';$('hStam').style.background=S.exhausted?'linear-gradient(90deg,#ff6f6f,#ff9f5b)':'linear-gradient(90deg,#56ccf2,#4be3a1)'}
+    }
     let acc=dt,n=0;const hdt=1/90;
     while(acc>1e-5&&n<4){const s=Math.min(acc,hdt);stepBodies(s,()=>{S.orbs++;AU.chime(1);for(let i=0;i<8;i++)emit(P.x,P.y+1.4,P.z,(Math.random()-.5)*2,Math.random()*2,(Math.random()-.5)*2,.6,.3,1,.9,.5,.9,0,1,1)});stepDebris(s,(d,imp)=>{if(imp>5&&Math.random()<.4)AU.thud()});acc-=s;n++}
     stepGates(dt);stepChains(dt);S.flash=Math.max(0,S.flash-dt*2.8);
@@ -2303,6 +2419,7 @@ function boot(){
   addEventListener('resize',()=>{if(gl)resize()});
   $('bSalir').addEventListener('click',salirApp);
   $('dBubble').addEventListener('click',()=>{if(S.typing)skipType()});
+  $('bDisc').addEventListener('click',useDiscern);
   $('bPause').addEventListener('click',()=>{AU.init();if(S.mode==='play')pause(true);else if(S.mode==='pause')pause(false)});
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.mode==='play')pause(true)});
   if(isTouch)document.body.classList.add('touch');
@@ -2311,7 +2428,7 @@ function boot(){
   if(S.classic){document.body.classList.add('classic');S.done=ENC.map(()=>false)}
   titleScreen();$('boot').remove();requestAnimationFrame(frame)}
 addEventListener('load',boot);
-window.__cam={RUTA,RUTAS,irARuta,pose(o){S.forzar=o},up:updatePlayer,get S(){return S},get P(){return P},ENC,NPCS,pathAt,G,startDialog,pick,afterFb,finishEnc,closeDialog};
+window.__cam={RUTA,RUTAS,DIFS,curDif,STARS3D,irARuta,pose(o){S.forzar=o},up:updatePlayer,get S(){return S},get P(){return P},ENC,NPCS,pathAt,G,startDialog,useDiscern,pick,afterFb,finishEnc,closeDialog};
 
 
 </script>

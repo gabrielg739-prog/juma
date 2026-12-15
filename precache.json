@@ -1,7 +1,7 @@
 {
- "version": "0bc587dd1c45",
+ "version": "aae16c89a7d9",
  "recursos": "juma-recursos-v1",
- "tamano": 211704624,
+ "tamano": 211802685,
  "archivos": [
   {
    "ruta": "audio/cumpleanos.mp3",
@@ -770,8 +770,8 @@
   },
   {
    "ruta": "js/app.js",
-   "tamano": 729265,
-   "hash": "1b30f5ce2f18"
+   "tamano": 729893,
+   "hash": "6e28f7578a1e"
   },
   {
    "ruta": "js/fe.js",
@@ -806,7 +806,7 @@
   {
    "ruta": "js/misioneros.js",
    "tamano": 5463,
-   "hash": "294af9af3279"
+   "hash": "35cba018f869"
   },
   {
    "ruta": "js/offline.js",
@@ -830,8 +830,8 @@
   },
   {
    "ruta": "juegos/camino-del-misionero.html",
-   "tamano": 251548,
-   "hash": "e76bd4840f21"
+   "tamano": 265264,
+   "hash": "7ca359a54521"
   },
   {
    "ruta": "juegos/cuadros/cap1-consolata.jpg",
@@ -1042,6 +1042,11 @@
    "ruta": "juegos/huyendo-del-pecado.html",
    "tamano": 203367,
    "hash": "bc5d8cdc6212"
+  },
+  {
+   "ruta": "juegos/lib/camino-ext.js",
+   "tamano": 83717,
+   "hash": "81b2b762f837"
   },
   {
    "ruta": "juegos/lib/demonios3d.js",

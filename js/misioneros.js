@@ -33,7 +33,7 @@ export const JUEGOS = {
   bloques: { nombre: 'Bloques de fe', tope: 200 },
   caney: { nombre: 'Cuentas de gracia', tope: 200 },
   doom: { nombre: 'Luz contra el pecado', tope: 200 },
-  camino: { nombre: 'Camino del misionero', tope: 200 },
+  camino: { nombre: 'Camino del misionero', tope: 450 },
   palabras: { nombre: 'Palabras JUMA', tope: 200 },
   piano: { nombre: 'Piano Tiles JUMA', tope: 250 },
 };
