@@ -1,12 +1,27 @@
 {
- "version": "db8591873234",
+ "version": "ce54b369ade4",
  "recursos": "juma-recursos-v1",
- "tamano": 60098361,
+ "tamano": 61751077,
  "archivos": [
   {
    "ruta": "audio/cumpleanos.mp3",
    "tamano": 338993,
    "hash": "e12ec8f7a8c7"
+  },
+  {
+   "ruta": "biblioteca/cancionero-aguinaldos.epub",
+   "tamano": 38229,
+   "hash": "4784d4f8eec0"
+  },
+  {
+   "ruta": "biblioteca/cancionero-aguinaldos.html",
+   "tamano": 164985,
+   "hash": "a0f0e1217fe7"
+  },
+  {
+   "ruta": "biblioteca/cancionero-aguinaldos.pdf",
+   "tamano": 998357,
+   "hash": "e7316aa3179f"
   },
   {
    "ruta": "biblioteca/los-quiero-asi.epub",
@@ -24,9 +39,14 @@
    "hash": "87ed9e434207"
   },
   {
+   "ruta": "biblioteca/manual-juma.epub",
+   "tamano": 136294,
+   "hash": "5ca77ef88811"
+  },
+  {
    "ruta": "biblioteca/manual-juma.html",
-   "tamano": 395128,
-   "hash": "a398a10d30c0"
+   "tamano": 395962,
+   "hash": "c167bb369659"
   },
   {
    "ruta": "caminata-misionera-2026.mp4",
@@ -745,13 +765,13 @@
   },
   {
    "ruta": "index.html",
-   "tamano": 156022,
-   "hash": "623cd261eeff"
+   "tamano": 166317,
+   "hash": "08f3e2c3d533"
   },
   {
    "ruta": "js/app.js",
-   "tamano": 563923,
-   "hash": "8e9ee3883642"
+   "tamano": 647603,
+   "hash": "269788a9ff70"
   },
   {
    "ruta": "js/fe.js",
@@ -764,9 +784,19 @@
    "hash": "bc7be3dc7944"
   },
   {
+   "ruta": "js/lib/leaflet.css",
+   "tamano": 14806,
+   "hash": "ec929f1100c6"
+  },
+  {
+   "ruta": "js/lib/leaflet.js",
+   "tamano": 147552,
+   "hash": "5a640ff863e7"
+  },
+  {
    "ruta": "js/misioneros.js",
-   "tamano": 5080,
-   "hash": "9f0105ee825e"
+   "tamano": 5411,
+   "hash": "785f4bb95710"
   },
   {
    "ruta": "js/offline.js",
@@ -965,8 +995,8 @@
   },
   {
    "ruta": "juegos/gran-premio/index-QFbiW23N.js",
-   "tamano": 1338485,
-   "hash": "ebb8f1bea49f"
+   "tamano": 1339105,
+   "hash": "3c177f336b03"
   },
   {
    "ruta": "juegos/gran-premio/kart_cruise_mid_loop-E9gzRWlQ.wav",
@@ -995,8 +1025,8 @@
   },
   {
    "ruta": "juegos/huyendo-del-pecado.html",
-   "tamano": 168122,
-   "hash": "7fdef520e2f7"
+   "tamano": 203367,
+   "hash": "bc5d8cdc6212"
   },
   {
    "ruta": "juegos/lib/demonios3d.js",
@@ -1050,8 +1080,8 @@
   },
   {
    "ruta": "juegos/palabras-juma.html",
-   "tamano": 122838,
-   "hash": "5f13f4436422"
+   "tamano": 122975,
+   "hash": "5115fd018d82"
   },
   {
    "ruta": "juegos/palabras-niveles.js",
@@ -1235,8 +1265,8 @@
   },
   {
    "ruta": "juegos/rueda-y-pinta.html",
-   "tamano": 24135,
-   "hash": "233924fd4dc4"
+   "tamano": 45486,
+   "hash": "9e401485628b"
   },
   {
    "ruta": "juegos/sacristan.html",

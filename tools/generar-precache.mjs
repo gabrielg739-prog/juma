@@ -9,7 +9,7 @@ import { join, relative, extname, sep, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
-const EXTENSIONES = new Set(['.html', '.js', '.mjs', '.json', '.webmanifest', '.svg', '.png', '.jpg', '.jpeg', '.webp', '.gif', '.ico',
+const EXTENSIONES = new Set(['.html', '.js', '.mjs', '.css', '.json', '.webmanifest', '.svg', '.png', '.jpg', '.jpeg', '.webp', '.gif', '.ico',
   '.mp4', '.webm', '.mp3', '.wav', '.pdf', '.epub', '.woff', '.woff2', '.ttf']);
 const CARPETAS_EXCLUIDAS = new Set(['tools', 'node_modules']);
 /* Archivos de la raíz que no son parte de la página */

@@ -1,7 +1,7 @@
 /* Service worker: funciona sin conexión + avisos en segundo plano.
    Es el ÚNICO service worker de la página: la app registra solo este archivo y los avisos (FCM)
    usan este mismo registro, así no llegan avisos repetidos. */
-const CACHE = 'juma-v141';
+const CACHE = 'juma-v144';
 /* Recursos que se descargan para usar sin internet (fotos, juegos, videos, libros, Firebase).
    Se conservan al actualizar la app para no volver a descargar todo. La lista la genera
    tools/generar-precache.mjs y la descarga js/offline.js. */
@@ -9,10 +9,10 @@ const RECURSOS = 'juma-recursos-v1';
 /* Cachés con otro nombre que la app sigue usando (no se borran al actualizar) */
 const CACHES_QUE_SE_CONSERVAN = ['juma-cloud-videos-v1', RECURSOS];
 /* Lo esencial se guarda al instalar; el resto se descarga desde js/offline.js. */
-const CORE = ['./', 'index.html', 'js/app.js', 'js/fe.js', 'js/firebase-config.js', 'js/qrcode.min.js', 'js/offline.js', 'oraciones.json', 'contenido.json', 'manifest.webmanifest',
+const CORE = ['./', 'index.html', 'js/app.js', 'js/fe.js', 'js/firebase-config.js', 'js/qrcode.min.js', 'js/offline.js', 'js/lib/leaflet.css', 'js/lib/leaflet.js', 'oraciones.json', 'contenido.json', 'manifest.webmanifest',
   'img/logo.png', 'img/hero-900.jpg', 'img/ourem.jpg', 'img/new-chicas-capilla.jpg', 'img/joriel-avatar.png', 'img/mapa-consolata.svg', 'icons/icon-192.png'];
-/* Fuentes, Firebase, imágenes de Wikimedia y códigos QR (otros sitios): se guardan al usarlos */
-const EXTERNOS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'www.gstatic.com', 'commons.wikimedia.org', 'upload.wikimedia.org', 'api.qrserver.com', 'cdn.jsdelivr.net'];
+/* Fuentes, Firebase, imágenes de Wikimedia, mapas de Duaca y códigos QR (otros sitios): se guardan al usarlos */
+const EXTERNOS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'www.gstatic.com', 'commons.wikimedia.org', 'upload.wikimedia.org', 'api.qrserver.com', 'cdn.jsdelivr.net', 'tile.openstreetmap.org', 'a.tile.openstreetmap.org', 'b.tile.openstreetmap.org', 'c.tile.openstreetmap.org', 'server.arcgisonline.com'];
 /* Páginas y datos: si internet tarda más de este tiempo, se usa lo guardado */
 const ESPERA_RED = 4000;
 try {

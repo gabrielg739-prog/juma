@@ -130,12 +130,13 @@ service cloud.firestore {
     // ---------- Directorio mínimo para miembros (sin datos personales) ----------
     match /miembros/{uid} {
       function miembroValido() {
-        return request.resource.data.keys().hasOnly(['uid', 'nombre', 'primerNombre', 'foto', 'rol', 'parroquia', 'cumple', 'sexo', 'actualizado', 'sinCuenta', 'puntosMisioneros', 'puntosActualizado'])
+        return request.resource.data.keys().hasOnly(['uid', 'nombre', 'primerNombre', 'foto', 'rol', 'parroquia', 'cumple', 'sexo', 'actualizado', 'sinCuenta', 'puntosMisioneros', 'puntosActualizado', 'puntajesJuegos'])
           && request.resource.data.uid == uid
           && request.resource.data.nombre is string
           && request.resource.data.nombre.size() <= 80
           && request.resource.data.get('foto', '') is string
-          && request.resource.data.get('foto', '').size() <= 25000;
+          && request.resource.data.get('foto', '').size() <= 25000
+          && (!('puntajesJuegos' in request.resource.data) || request.resource.data.puntajesJuegos is map);
       }
       allow read: if isMember();
       // Cada miembro escribe su propia entrada
