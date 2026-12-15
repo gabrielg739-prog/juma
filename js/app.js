@@ -72,7 +72,9 @@ Object.assign(P, {
   vote:'<path d="m9 12 2 2 4-4"/><path d="M5 7c0-1.1.9-2 2-2h10a2 2 0 0 1 2 2v12H5V7Z"/><path d="M22 19H2"/>',
   chart:'<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
   plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',
-  trash:'<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>'
+  trash:'<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+  map:'<path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/>',
+  route:'<circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/>'
 });
 const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ''}</svg>`;
 /* Botón de sonido de los videos de noticias */
@@ -2525,6 +2527,7 @@ function vigilarRol(user) {
       try { if (document.querySelector('.p-modal')) openAuthModal(); } catch (e) {}
       try { refreshBadges(); } catch (e) {}
       if (currentSection === 'encuestas' && typeof renderEncuestasView === 'function') renderEncuestasView();
+      if (currentSection === 'adviento' && typeof renderAdvientoView === 'function') renderAdvientoView();
     }, () => {});
   } catch (e) {}
 }
@@ -2807,7 +2810,7 @@ function bajarA(id, smooth) {
   clearTimeout(ajusteScroll);
   ajusteScroll = setTimeout(() => { reajustarDestino(); setTimeout(reajustarDestino, 1200); }, 1000);
 }
-const VISTAS = ['comunidad', 'biblioteca', 'juegos', 'encuestas'];
+const VISTAS = ['comunidad', 'biblioteca', 'juegos', 'encuestas', 'adviento'];
 function mostrarPagina(cual) {
   const feed = $('#feed');
   if (feed) feed.classList.toggle('hide', VISTAS.includes(cual));
@@ -2830,6 +2833,7 @@ function irA(destino, opt = {}) {
     if (id === 'comunidad') renderComunidadView();
     else if (id === 'biblioteca') renderBibliotecaView();
     else if (id === 'encuestas') renderEncuestasView();
+    else if (id === 'adviento') renderAdvientoView();
     else renderJuegosView();
     if (opt.scroll !== false) window.scrollTo({ top: 0, behavior: 'auto' });
     marcarNav(id);
@@ -2908,10 +2912,11 @@ const NAV_CONOCENOS = [
   ['biblioteca', 'Biblioteca', 'library'],
   ['juegos', 'Juegos', 'gamepad'],
   ['encuestas', 'Encuestas y votaciones', 'vote'],
+  ['adviento', 'Adviento', 'map'],
   ['unete', 'Únete a JUMA', 'userplus']
 ];
 /* Qué entrada del menú se ilumina según la parte de la página que se está viendo */
-const NAV_DE_SECCION = { biblioteca: 'biblioteca', juegos: 'juegos', encuestas: 'encuestas', inicio: 'inicio', quienes: 'quienes', vive: 'vive', domingos: 'domingos', pilares: 'domingos', consolata: 'consolata', mapa: 'consolata', identidad: 'consolata', santos: 'santos', formacion: 'formacion', fe: 'fe', areas: 'fe', novedades: 'novedades', testimonios: 'novedades', galeria: 'galeria', 'muro-sec': 'galeria', logo: 'unete', unete: 'unete', comunidad: 'comunidad' };
+const NAV_DE_SECCION = { biblioteca: 'biblioteca', juegos: 'juegos', encuestas: 'encuestas', adviento: 'adviento', inicio: 'inicio', quienes: 'quienes', vive: 'vive', domingos: 'domingos', pilares: 'domingos', consolata: 'consolata', mapa: 'consolata', identidad: 'consolata', santos: 'santos', formacion: 'formacion', fe: 'fe', areas: 'fe', novedades: 'novedades', testimonios: 'novedades', galeria: 'galeria', 'muro-sec': 'galeria', logo: 'unete', unete: 'unete', comunidad: 'comunidad' };
 let navActual = 'inicio';
 function seccionDeElemento(id) {
   if (NAV_DE_SECCION[id]) return NAV_DE_SECCION[id];
@@ -2925,7 +2930,7 @@ function marcarNav(id) {
     if (a.dataset.nav === navActual) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
   $$('#tabbar [data-tb]').forEach((t) => {
-    const on = (t.dataset.tb === 'noticias' && navActual === 'novedades') || (t.dataset.tb === 'inicio' && navActual !== 'novedades' && navActual !== 'comunidad' && navActual !== 'biblioteca' && navActual !== 'juegos' && navActual !== 'encuestas');
+    const on = (t.dataset.tb === 'noticias' && navActual === 'novedades') || (t.dataset.tb === 'inicio' && navActual !== 'novedades' && navActual !== 'comunidad' && navActual !== 'biblioteca' && navActual !== 'juegos' && navActual !== 'encuestas' && navActual !== 'adviento');
     if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
   });
 }
@@ -2972,7 +2977,8 @@ function renderShell() {
         ${coord ? `<button type="button" class="nav-it" data-coord-panel="ins">${ic('users')}<span>Inscritos</span></button>
         <button type="button" class="nav-it" data-coord-panel="qr">${ic('camera')}<span>Asistencia con QR</span></button>
         <button type="button" class="nav-it" data-coord-panel="cum">${ic('cake')}<span>Cumpleaños y flyers</span></button>
-        <button type="button" class="nav-it" data-open-encuestas-admin>${ic('chart')}<span>Encuestas y resultados</span></button>` : ''}
+        <button type="button" class="nav-it" data-open-encuestas-admin>${ic('chart')}<span>Encuestas y resultados</span></button>
+        <button type="button" class="nav-it" data-open-adviento-admin>${ic('map')}<span>Adviento y posadas</span></button>` : ''}
         <button type="button" class="nav-it" data-coord-panel="">${ic('edit')}<span>Editar la página</span></button>
       </nav>` : ''}
       ${isAuth
@@ -3358,7 +3364,8 @@ function openGuestMenuModal() {
         ${coordUI() || isEditor() ? `<div class="nav-group" style="margin-top:10px"><h2>Coordinación</h2>
           ${coordUI() ? `<button type="button" class="nav-it" data-coord-panel="qr">${ic('camera')}<span>Asistencia con QR</span></button>
           <button type="button" class="nav-it" data-coord-panel="cum">${ic('cake')}<span>Cumpleaños y flyers</span></button>
-          <button type="button" class="nav-it" data-open-encuestas-admin>${ic('chart')}<span>Encuestas y resultados</span></button>` : ''}
+          <button type="button" class="nav-it" data-open-encuestas-admin>${ic('chart')}<span>Encuestas y resultados</span></button>
+        <button type="button" class="nav-it" data-open-adviento-admin>${ic('map')}<span>Adviento y posadas</span></button>` : ''}
           <button type="button" class="nav-it" data-coord-panel="">${ic('edit')}<span>Editar la página</span></button>
         </div>` : ''}
       </div>
@@ -3438,23 +3445,28 @@ function renderComunidadMembersList(enfocar) {
   if (enfocar) { const n = container.querySelector(`[data-amigo="${amigosVisibles - 12}"] [data-open-dm]`); if (n) n.focus(); }
 }
 
-/* ===================== Biblioteca (libros 3D, se agregan progresivamente) ===================== */
+/* ===================== Biblioteca (libros 3D y formato ebook EPUB/PDF) ===================== */
 const LIBROS = [
-  { id: 'manual-juma', titulo: 'Manual de identidad JUMA', autor: 'Juventud Misionera Allamaniana', desc: 'Quiénes somos, nuestra identidad, estructura y camino de formación. Libro interactivo con índice y buscador.', url: 'biblioteca/manual-juma.html', color: '#0A235C', portada: 'img/logo.png' },
-  { id: 'los-quiero-asi', titulo: 'Los quiero así', autor: 'José Allamano', desc: 'Espiritualidad y pedagogía misionera del beato José Allamano, fundador de los Misioneros y Misioneras de la Consolata, reunida a partir de sus conferencias y escritos.', url: 'biblioteca/los-quiero-asi.html', color: '#6b3d1e', portada: 'img/logo.png' }
-  /* Para agregar un libro: sube su archivo .html a la carpeta biblioteca/ y añade una línea aquí. */
+  { id: 'manual-juma', titulo: 'Manual de identidad JUMA', autor: 'Juventud Misionera Allamaniana', desc: 'Quiénes somos, nuestra identidad, estructura y camino de formación. Libro interactivo con índice, buscador y descarga en formato ebook (EPUB).', url: 'biblioteca/manual-juma.html', epub: 'biblioteca/manual-juma.epub', color: '#0A235C', portada: 'img/logo.png' },
+  { id: 'los-quiero-asi', titulo: 'Los quiero así', autor: 'José Allamano', desc: 'Espiritualidad y pedagogía misionera del beato José Allamano, fundador de los Misioneros y Misioneras de la Consolata, reunida a partir de sus conferencias y escritos.', url: 'biblioteca/los-quiero-asi.html', epub: 'biblioteca/los-quiero-asi.epub', pdf: 'biblioteca/los-quiero-asi.pdf', color: '#6b3d1e', portada: 'img/logo.png' },
+  { id: 'cancionero-aguinaldos', titulo: 'Cancionero Venezolano · Aguinaldos', autor: 'José L. Rodríguez H. · JUMA Duaca', desc: '46 aguinaldos tradicionales venezolanos con letra y acordes para cuatro (incluye El Travolta de Petare). Disponible para leer aquí, en EPUB y en PDF.', url: 'biblioteca/cancionero-aguinaldos.html', epub: 'biblioteca/cancionero-aguinaldos.epub', pdf: 'biblioteca/cancionero-aguinaldos.pdf', color: '#9B2C2C', portada: 'img/logo.png' }
+  /* Para agregar un libro: sube su archivo .html (y .epub/.pdf si tiene) a la carpeta biblioteca/ y añade una línea aquí. */
 ];
 function renderBibliotecaView() {
   const el = $('#view-biblioteca'); if (!el) return;
   el.innerHTML = `<div class="wrap lib-wrap">
     <p class="eyebrow">Biblioteca JUMA</p>
     <h1 class="h-display h-lg">Libros para leer y crecer</h1>
-    <p class="body" style="max-width:56ch;margin:10px 0 28px">Aquí iremos cargando libros poco a poco. Elige uno y pásale las páginas como un libro de verdad.</p>
+    <p class="body" style="max-width:56ch;margin:10px 0 28px">Aquí iremos cargando libros poco a poco. Puedes leerlos aquí mismo como un libro de verdad o descargarlos en formato ebook (EPUB).</p>
     <div class="lib-grid">
       ${LIBROS.map((b) => `<article class="lib-card">
         <div class="lib-cover" style="--bk:${b.color}"><img src="${esc(b.portada)}" alt="" width="72" height="72" decoding="async"><b>${esc(b.titulo)}</b></div>
         <div class="lib-info"><h2>${esc(b.titulo)}</h2><small>${esc(b.autor)}</small><p>${esc(b.desc)}</p>
-        <button type="button" class="btn btn-primary btn-sm" data-leer-libro="${esc(b.id)}">${ic('book')}Leer libro</button></div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:auto">
+          <button type="button" class="btn btn-primary btn-sm" data-leer-libro="${esc(b.id)}">${ic('book')}Leer libro</button>
+          ${b.epub ? `<a class="btn btn-ghost btn-sm" href="${esc(b.epub)}" download>${ic('download')}EPUB</a>` : ''}
+          ${b.pdf ? `<a class="btn btn-ghost btn-sm" href="${esc(b.pdf)}" download>${ic('download')}PDF</a>` : ''}
+        </div></div>
       </article>`).join('')}
       <article class="lib-card lib-soon"><div class="lib-cover lib-cover-empty" aria-hidden="true">${ic('library')}</div><div class="lib-info"><h2>Próximamente</h2><p>Nuevos libros se agregarán aquí.</p></div></article>
     </div></div>`;
@@ -3484,66 +3496,142 @@ document.addEventListener('click', (e) => {
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#lib-reader')) cerrarLibro(); });
 
+let rankingJuegoTab = 'misioneros';
+let rankingMostrarTodos = false;
+const CLAVE_JUEGOS_MAX = (uid) => 'juma-juego-max-' + uid;
+function leerPuntajesLocal(uid) {
+  if (!uid) return {};
+  try { return JSON.parse(localStorage.getItem(CLAVE_JUEGOS_MAX(uid)) || '{}') || {}; } catch (e) { return {}; }
+}
+function listaRankingMiembros(modo) {
+  const myUid = miUid();
+  const base = [];
+  const seen = new Set();
+  const clave = (n) => String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+  const conCuenta = new Set((miembros || []).filter((x) => x && !x.sinCuenta).map((x) => clave(x.nombre)));
+  (miembros || []).forEach((rec) => {
+    const m = normalizeMember(rec);
+    if (!m || seen.has(m.uid)) return;
+    if (m.sinCuenta && conCuenta.has(clave(m.nombre))) return;
+    seen.add(m.uid);
+    const ptsMis = m.uid === myUid ? Math.max(misioneros.puntos(), Number(rec.puntosMisioneros) || 0) : (Number(rec.puntosMisioneros) || 0);
+    const localMax = m.uid === myUid ? leerPuntajesLocal(myUid) : {};
+    const huirScore = Math.max(Number(rec.puntajesJuegos && rec.puntajesJuegos.huir) || 0, Number(localMax.huir) || 0);
+    base.push({ uid: m.uid, nombre: m.nombre, foto: m.foto, ptsMis, huir: huirScore, mio: m.uid === myUid, sinCuenta: m.sinCuenta });
+  });
+  if (myUid && !seen.has(myUid)) {
+    const localMax = leerPuntajesLocal(myUid);
+    const nom = currentUser.displayName || (myProfile && (myProfile.nombres || myProfile.nombre)) || 'Tú';
+    base.push({ uid: myUid, nombre: nom, foto: currentUser.photoURL || '', ptsMis: misioneros.puntos(), huir: Number(localMax.huir) || 0, mio: true, sinCuenta: false });
+  }
+  const key = modo === 'huir' ? 'huir' : 'ptsMis';
+  return base
+    .filter((x) => (modo === 'huir' ? x.huir > 0 : !x.sinCuenta || x.ptsMis > 0))
+    .sort((a, b) => (b[key] - a[key]) || a.nombre.localeCompare(b.nombre, 'es'));
+}
+function renderComparativaHtml() {
+  if (!currentUser) {
+    return `<section class="rank-box" aria-label="Comparativa y rankings">
+      <div class="rank-head"><h2>🏆 Comparativa misionera</h2></div>
+      <p class="body" style="margin:0 0 12px">Inicia sesión para ver quién va de primero en puntos misioneros y aparecer en el ranking de <b>Huyendo del pecado</b>.</p>
+      <button type="button" class="btn btn-primary btn-sm" data-open-auth>Entrar para participar</button>
+    </section>`;
+  }
+  const esHuir = rankingJuegoTab === 'huir';
+  const lista = listaRankingMiembros(rankingJuegoTab);
+  const tope = Math.max(1, lista.length ? (esHuir ? lista[0].huir : lista[0].ptsMis) : 1);
+  const lim = rankingMostrarTodos ? lista.length : 10;
+  const visibles = lista.slice(0, lim);
+  const miPos = lista.findIndex((x) => x.mio);
+  const medalla = (i) => (i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}`);
+  const filas = visibles.length ? visibles.map((x, i) => {
+    const val = esHuir ? x.huir : x.ptsMis;
+    const pct = Math.min(100, Math.round((val / tope) * 100));
+    const sub = esHuir ? 'Récord en Huyendo del pecado (Navidad)' : misioneros.nivelDe(val).nombre;
+    return `<div class="rank-row${x.mio ? ' mio' : ''}${i === 0 ? ' top1' : ''}">
+      <div class="rank-pos">${medalla(i)}</div>
+      <div class="rank-av">${avatarHtml(x.foto, x.nombre.charAt(0).toUpperCase())}</div>
+      <div class="rank-meta"><b>${esc(x.nombre)}${x.mio ? ' (Tú)' : ''}</b><small>${esc(sub)}</small><div class="rank-bar"><i style="width:${pct}%"></i></div></div>
+      <div class="rank-val">${val.toLocaleString('es-VE')}<small>${esHuir ? 'pts' : 'pts mis.'}</small></div>
+    </div>`;
+  }).join('') : `<p class="body" style="margin:6px 0">${esHuir ? 'Aún nadie ha registrado récord en Huyendo del pecado. ¡Juega una partida para estrenar la tabla!' : 'Todavía no hay puntos misioneros registrados.'}</p>`;
+  const miTexto = miPos >= 0 ? `Tu puesto actual: #${miPos + 1} de ${lista.length}` : (esHuir ? 'Juega una partida para entrar al top' : '');
+  return `<section class="rank-box" id="comparativa-juegos" aria-label="Comparativa y rankings">
+    <div class="rank-head">
+      <h2>🏆 ${esHuir ? 'Ranking · Huyendo del pecado' : 'Comparativa de puntos misioneros'}</h2>
+      <div class="rank-tabs" role="tablist">
+        <button type="button" class="rank-tab${!esHuir ? ' on' : ''}" data-rank-tab="misioneros" aria-selected="${!esHuir}">★ Puntos misioneros</button>
+        <button type="button" class="rank-tab${esHuir ? ' on' : ''}" data-rank-tab="huir" aria-selected="${esHuir}">🛷 Top Huyendo del pecado</button>
+      </div>
+    </div>
+    <div class="rank-list">${filas}</div>
+    <div class="rank-foot">
+      <span>${esc(miTexto)}${esHuir ? ' · Más rankings por juego próximamente' : ''}</span>
+      ${lista.length > 10 ? `<button type="button" class="btn btn-soft btn-sm" data-rank-todos>${rankingMostrarTodos ? 'Ver top 10' : `Ver todos (${lista.length})`}</button>` : ''}
+    </div>
+  </section>`;
+}
 function renderJuegosView() {
   const el = $('#view-juegos'); if (!el) return;
   el.innerHTML = `<div class="wrap lib-wrap">
     <p class="eyebrow">Juegos JUMA</p>
     <h1 class="h-display h-lg">Juegos para compartir</h1>
-    <p class="body" style="max-width:56ch;margin:10px 0 28px">Juega, aprende de la fe y de la misión, y suma puntos misioneros que aparecen en tu perfil.</p>
+    <p class="body" style="max-width:56ch;margin:10px 0 22px">Juega, aprende de la fe y de la misión, sube tus rangos misioneros y compite sanamente con el grupo.</p>
+    ${renderComparativaHtml()}
     <div class="lib-grid">
       <article class="lib-card">
         <div class="lib-cover con-img" style="--bk:#1F4FB0;background-image:url(juegos/portadas/camino.jpg)" role="img" aria-label="Portada de Camino del misionero"><b>Camino del misionero</b></div>
-        <div class="lib-info"><h2>Camino del misionero</h2><small>Aventura en 3D · 4 rutas · ¡Nuevo!</small><p>Recorre en 3D el pueblo, la ciudad (colegio, hospital y parroquia), los campos y caseríos, y una comunidad indígena. Conversa con 32 personas sobre la vida de los jóvenes de hoy, el noviazgo, las tareas, la santidad sin presiones, el servicio en la Iglesia, las heridas causadas por malos sacerdotes y el diálogo con hermanos evangélicos. Tus respuestas abren el camino.</p>
+        <div class="lib-info"><h2>Camino del misionero</h2><small>Aventura en 3D · 4 rutas · ¡Nuevo!</small><p>Aventura en 3D con cuatro rutas y 32 personajes sobre juventud, fe, vocación y vida misionera.</p>
         <button type="button" class="btn btn-primary btn-sm" data-jugar-juego="juegos/camino-del-misionero.html">${ic('gamepad')}Jugar</button></div>
       </article>
       <article class="lib-card">
         <div class="lib-cover con-img" style="--bk:#6A3A10;background-image:url(juegos/portadas/sacristan.jpg)" role="img" aria-label="Portada de Sacristán"><b>Sacristán</b></div>
-        <div class="lib-info"><h2>Sacristán</h2><small>La Misa y la misión · 20 Misas · rol de monaguillo</small><p>Elige el color litúrgico, prepara el altar y sirve en cada momento de la Misa en una iglesia en 3D. Hay 20 Misas: con el obispo (visita pastoral, Misa crismal, confirmaciones y la catedral), Semana Santa, Corpus Christi, la Consolata y San José Allamano. En el modo «Rol de monaguillo» tú decides qué hacer: procesión, incienso, mitra y báculo.</p>
+        <div class="lib-info"><h2>Sacristán</h2><small>La Misa y la misión · 20 Misas · rol de monaguillo</small><p>Prepara el altar, elige el color litúrgico y sirve como monaguillo en 20 Misas en 3D.</p>
         <button type="button" class="btn btn-primary btn-sm" data-jugar-juego="juegos/sacristan.html">${ic('gamepad')}Jugar</button></div>
       </article>
       <article class="lib-card">
         <div class="lib-cover con-img" style="--bk:#5A2A8E;background-image:url(juegos/portadas/bloques.jpg)" role="img" aria-label="Portada de Bloques de fe"><b>Bloques de fe</b></div>
-        <div class="lib-info"><h2>Bloques de fe</h2><small>Bloques · ¡Nuevo!</small><p>Encaja las piezas, borra filas y columnas y descubre un versículo palabra por palabra. Sube de rango, compra mejoras y desbloquea estilos.</p>
+        <div class="lib-info"><h2>Bloques de fe</h2><small>Bloques · ¡Nuevo!</small><p>Encaja bloques, despeja filas y columnas, descubre versículos palabra por palabra y sube de rango.</p>
         <button type="button" class="btn btn-primary btn-sm" data-jugar-juego="juegos/bloques-de-fe.html">${ic('gamepad')}Jugar</button></div>
       </article>
       <article class="lib-card">
         <div class="lib-cover con-img" style="--bk:#0A235C;background-image:url(juegos/portadas/palabras.jpg)" role="img" aria-label="Portada de Palabras JUMA"><b>Palabras JUMA</b></div>
-        <div class="lib-info"><h2>Palabras JUMA</h2><small>Crucigrama y rueda de letras · 500 niveles · ¡Nuevo!</small><p>Forma palabras de la Biblia, la misa, el catecismo y la fe, completa los crucigramas y arma los cuadros de la Consolata y de 19 santos y beatos jóvenes. Con niveles de desafío ⚡ y maestros 👑.</p>
+        <div class="lib-info"><h2>Palabras JUMA</h2><small>Crucigrama y rueda de letras · 500 niveles · ¡Nuevo!</small><p>Forma palabras de la Biblia y la fe, completa crucigramas y arma cuadros de santos.</p>
         <button type="button" class="btn btn-primary btn-sm" data-jugar-juego="juegos/palabras-juma.html">${ic('gamepad')}Jugar</button></div>
       </article>
       <article class="lib-card">
         <div class="lib-cover con-img" style="--bk:#4A2A6E;background-image:url(juegos/portadas/memoria.jpg)" role="img" aria-label="Portada de Memoria de santos"><b>Memoria de santos</b></div>
-        <div class="lib-info"><h2>Memoria de santos</h2><small>Juego de memoria · 215 niveles · santos jóvenes · ¡Nuevo!</small><p>Encuentra las parejas de santos, beatos y signos de la fe, en tres dificultades. Conoce a Carlo Acutis, Domingo Savio, Chiara Badano, Laura Vicuña y otros santos jóvenes, y aprende algo nuevo en cada pareja.</p>
+        <div class="lib-info"><h2>Memoria de santos</h2><small>Juego de memoria · 215 niveles · santos jóvenes · ¡Nuevo!</small><p>Encuentra parejas de santos jóvenes y símbolos de la fe en 215 niveles de memoria.</p>
         <button type="button" class="btn btn-primary btn-sm" data-jugar-juego="juegos/memoria-santos.html">${ic('gamepad')}Jugar</button></div>
       </article>
       <article class="lib-card">
         <div class="lib-cover con-img" style="--bk:#7A2E5C;background-image:url(juegos/portadas/cuentas.jpg)" role="img" aria-label="Portada de Cuentas de gracia"><b>Cuentas de gracia</b></div>
-        <div class="lib-info"><h2>Cuentas de gracia</h2><small>Tres en línea · símbolos de la fe</small><p>Une la Virgen, el Sagrado Corazón, la Biblia, el cáliz y las manos que oran; crea rayos de luz, bendiciones y la paloma del Espíritu en 40 niveles.</p>
+        <div class="lib-info"><h2>Cuentas de gracia</h2><small>Tres en línea · símbolos de la fe</small><p>Une tres símbolos de la fe en línea y crea bendiciones especiales en 40 niveles.</p>
         <button type="button" class="btn btn-primary btn-sm" data-jugar-juego="juegos/cuentas-de-gracia.html">${ic('gamepad')}Jugar</button></div>
       </article>
       <article class="lib-card">
         <div class="lib-cover con-img" style="--bk:#2A1640;background-image:url(juegos/portadas/luz.jpg)" role="img" aria-label="Portada de Luz contra el pecado"><b>Luz contra el pecado</b></div>
-        <div class="lib-info"><h2>Luz contra el pecado</h2><small>Acción en primera persona · San José Allamano · con amigos</small><p>Veintinueve lugares oscuros en dos partes, cuatro armas de la fe y los siete pecados capitales, hasta la batalla final contra Lucifer. Elige tu personaje (Allamano, Leonella, Cafasso, Irene o el misionero), cada uno con su poder, y juega solo o con tus amigos, en horizontal y con los controles a tu medida.</p>
+        <div class="lib-info"><h2>Luz contra el pecado</h2><small>Acción en primera persona · San José Allamano · con amigos</small><p>Acción en primera persona con cuatro armas de fe contra los siete pecados capitales.</p>
         <button type="button" class="btn btn-primary btn-sm" data-jugar-juego="juegos/luz-contra-el-pecado.html">${ic('gamepad')}Jugar</button></div>
       </article>
       <article class="lib-card">
         <div class="lib-cover con-img" style="--bk:#3B2A5E;background-image:url(juegos/portadas/huyendo.jpg)" role="img" aria-label="Portada de Huyendo del pecado"><b>Huyendo del pecado</b></div>
-        <div class="lib-info"><h2>Huyendo del pecado</h2><small>Carrera sin fin · 5 corredores · ¡Nuevo!</small><p>Corre con San José Allamano, la Beata Leonella Sgorbati, San José Cafasso o la Beata Irene Stefani: esquiva las sombras del pecado, recoge monedas de gracia y usa el escudo de la fe, el imán y el agua bendita.</p>
-        <button type="button" class="btn btn-primary btn-sm" data-jugar-juego="juegos/huyendo-del-pecado.html">${ic('gamepad')}Jugar</button></div>
+        <div class="lib-info"><h2>Huyendo del pecado</h2><small>Edición Navidad · 6 corredores · patinetas · Ranking</small><p>Corre bajo la nieve con los santos y Santa Claus, huye del Grinch, compra patinetas y compite en el top.</p>
+        <div class="lib-actions"><button type="button" class="btn btn-primary btn-sm" data-jugar-juego="juegos/huyendo-del-pecado.html">${ic('gamepad')}Jugar</button><button type="button" class="btn btn-soft btn-sm" data-ver-ranking-huir>🏆 Ver top</button></div></div>
       </article>
       <article class="lib-card">
         <div class="lib-cover con-img" style="--bk:#17675C;background-image:url(juegos/portadas/rueda.jpg)" role="img" aria-label="Portada de Rueda y pinta"><b>Rueda y pinta</b></div>
-        <div class="lib-info"><h2>Rueda y pinta</h2><small>Puzle de caminos · 15 niveles · ¡Nuevo!</small><p>Desliza la bola: rueda en línea recta hasta chocar y pinta cada casilla por la que pasa. Pinta todo el camino con los menos movimientos posibles y gana estrellas.</p>
+        <div class="lib-info"><h2>Rueda y pinta</h2><small>Puzle de caminos · 260 niveles · ¡Nuevo!</small><p>Desliza la esfera y pinta todo el camino con los menos movimientos posibles.</p>
         <button type="button" class="btn btn-primary btn-sm" data-jugar-juego="juegos/rueda-y-pinta.html">${ic('gamepad')}Jugar</button></div>
       </article>
       <article class="lib-card">
         <div class="lib-cover con-img" style="--bk:#3A1F5A;background-image:url(juegos/portadas/granpremio.jpg)" role="img" aria-label="Portada de Gran Premio de la Fe"><b>Gran Premio de la Fe</b></div>
-        <div class="lib-info"><h2>Gran Premio de la Fe</h2><small>Carreras en 3D · poderes · santos al volante · con amigos · ¡Nuevo!</small><p>Corre con San José Allamano, Irene Stefani, Leonella, José Cafasso, Don Bosco, San Pablo, Francisco Javier o Teresa de Ávila en kart, papamóvil, furgoneta misionera o moto. Recoge las cajas de gracia y lanza agua bendita, la paloma o la campanilla; protégete con el rosario y brilla con la estrella de Belén. Siete mundos con vueltas de más de un minuto (entre ellos la plaza de la basílica, el Arca de Noé y el Camino al Cielo), pista ancha con tierra que frena si te sales, el carro de fuego de Elías para los que van atrás, el maná con cinco turbos, el ángel de la guarda que te rescata, derrapes con mini-turbo y el superimpulso del rebufo. Secciones especiales: planea en ala delta sobre el valle de Lourdes, corre en lancha alrededor de la isla del faro del Arca y hazte pequeñito en el pueblito en miniatura del Pesebre. En el teléfono gira con el joystick. Gana las cinco copas o corre con tus amigos.</p>
+        <div class="lib-info"><h2>Gran Premio de la Fe</h2><small>Carreras en 3D · poderes · santos al volante · con amigos · ¡Nuevo!</small><p>Carreras 3D con santos al volante, poderes especiales, siete mundos, cinco copas y modo con amigos.</p>
         <button type="button" class="btn btn-primary btn-sm" data-jugar-juego="juegos/gran-premio-de-la-fe.html">${ic('gamepad')}Jugar</button></div>
       </article>
       <article class="lib-card">
         <div class="lib-cover con-img" style="--bk:#3D7BC9;background-image:url(juegos/portadas/angel.jpg)" role="img" aria-label="Portada de Ángel que vuela"><b>Ángel que vuela</b></div>
-        <div class="lib-info"><h2>Ángel que vuela</h2><small>Vuelo de un toque · ¡Nuevo!</small><p>Toca para que tu ángel de la guarda suba y pase entre las columnas sin tocarlas. Toma las gracias doradas para sumar más puntos.</p>
+        <div class="lib-info"><h2>Ángel que vuela</h2><small>Vuelo de un toque · ¡Nuevo!</small><p>Vuela con tu ángel de la guarda, esquiva columnas y recoge gracias doradas.</p>
         <button type="button" class="btn btn-primary btn-sm" data-jugar-juego="juegos/angel-que-vuela.html">${ic('gamepad')}Jugar</button></div>
       </article>
       <article class="lib-card lib-soon"><div class="lib-cover lib-cover-empty" aria-hidden="true">${ic('gamepad')}</div><div class="lib-info"><h2>Próximamente</h2><p>Aquí aparecerán nuevos juegos.</p></div></article>
@@ -3571,15 +3659,26 @@ function abrirJuego(url) {
   document.documentElement.style.overflow = 'hidden';
 }
 document.addEventListener('click', (e) => {
-  const j = e.target.closest('[data-jugar-juego]'); if (j) abrirJuego(j.dataset.jugarJuego);
+  const j = e.target.closest('[data-jugar-juego]'); if (j) { abrirJuego(j.dataset.jugarJuego); return; }
+  const rt = e.target.closest('[data-rank-tab]');
+  if (rt) { rankingJuegoTab = rt.dataset.rankTab; rankingMostrarTodos = false; renderJuegosView(); return; }
+  if (e.target.closest('[data-rank-todos]')) { rankingMostrarTodos = !rankingMostrarTodos; renderJuegosView(); return; }
+  if (e.target.closest('[data-ver-ranking-huir]')) {
+    rankingJuegoTab = 'huir'; renderJuegosView();
+    const box = document.getElementById('comparativa-juegos');
+    if (box) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return;
+  }
+  if (e.target.closest('#view-juegos [data-open-auth]')) { openAuthModal(); }
 });
-/* El juego envía sus puntos misioneros; se guardan en el perfil público (miembros/{uid}) */
+/* El juego envía sus puntos misioneros y su puntaje récord; se guardan en miembros/{uid} */
 window.addEventListener('message', (e) => {
   if (e.origin !== location.origin || !e.data) return;
   if (e.data.tipo === 'juma-cerrar') { cerrarLibro(); return; }
   if (e.data.tipo !== 'juma-puntos') return;
   /* Cada juego envía su total; el módulo de puntos misioneros lo convierte en bonificación */
   misioneros.partida(e.data.juego, e.data.total);
+  if (e.data.juego === 'huir' && Number(e.data.mejor) > 0) guardarPuntajeJuego('huir', Number(e.data.mejor));
 });
 /* La barra del perfil se repinta sola al cambiar el tiempo o una partida; los puntos suben a la nube */
 misioneros.alCambiar(() => { actualizarBarraMisionera(); guardarPuntosMisioneros(misioneros.puntos()); });
@@ -3620,13 +3719,43 @@ function guardarPuntosMisioneros(total, forzar) {
   fb.setDoc(fb.doc(fb.db, 'miembros', uid), { puntosMisioneros: total, puntosActualizado: fb.serverTimestamp() }, { merge: true })
     .then(() => { try { if (localStorage.getItem(CLAVE_PEND(uid)) === String(total)) localStorage.removeItem(CLAVE_PEND(uid)); } catch (e) {} })
     .catch(() => { ultimoEnvioPuntos = -1; });
+  const yo = (miembros || []).find((x) => x && x.uid === uid);
+  if (yo) { yo.puntosMisioneros = Math.max(Number(yo.puntosMisioneros) || 0, total); if (currentSection === 'juegos') renderJuegosView(); }
+}
+function guardarPuntajeJuego(juegoId, mejor) {
+  const pts = Math.floor(Number(mejor) || 0);
+  if (!currentUser || !juegoId || pts <= 0) return;
+  const uid = currentUser.uid;
+  const loc = leerPuntajesLocal(uid);
+  if (pts <= (Number(loc[juegoId]) || 0)) return;
+  loc[juegoId] = pts;
+  try { localStorage.setItem(CLAVE_JUEGOS_MAX(uid), JSON.stringify(loc)); } catch (e) {}
+  const yo = (miembros || []).find((x) => x && x.uid === uid);
+  if (yo) {
+    yo.puntajesJuegos = Object.assign({}, yo.puntajesJuegos || {}, { [juegoId]: pts });
+    if (currentSection === 'juegos') renderJuegosView();
+  }
+  if (!fb || !fb.setDoc || !fb.db || navigator.onLine === false) return;
+  fb.setDoc(fb.doc(fb.db, 'miembros', uid), { puntajesJuegos: { [juegoId]: pts } }, { merge: true }).catch(() => {});
 }
 /* Al tener sesión y conexión: sube lo pendiente y toma de la nube el máximo ya guardado */
 async function sincronizarPuntos() {
   if (!currentUser || !fb || !fb.db || navigator.onLine === false) return;
+  const uid = currentUser.uid;
   try {
-    const snap = await withTimeout(fb.getDoc(fb.doc(fb.db, 'miembros', currentUser.uid)), 6000);
-    if (snap.exists()) misioneros.fijarPiso(snap.data().puntosMisioneros);
+    const snap = await withTimeout(fb.getDoc(fb.doc(fb.db, 'miembros', uid)), 6000);
+    if (snap.exists()) {
+      const d = snap.data() || {};
+      misioneros.fijarPiso(d.puntosMisioneros);
+      const nubeHuir = Number(d.puntajesJuegos && d.puntajesJuegos.huir) || 0;
+      const loc = leerPuntajesLocal(uid);
+      if (nubeHuir > (Number(loc.huir) || 0)) {
+        loc.huir = nubeHuir;
+        try { localStorage.setItem(CLAVE_JUEGOS_MAX(uid), JSON.stringify(loc)); } catch (e) {}
+      } else if ((Number(loc.huir) || 0) > nubeHuir) {
+        fb.setDoc(fb.doc(fb.db, 'miembros', uid), { puntajesJuegos: { huir: Number(loc.huir) } }, { merge: true }).catch(() => {});
+      }
+    }
   } catch (e) { /* sin permiso o sin conexión: se intenta otra vez después */ }
   guardarPuntosMisioneros(misioneros.puntos(), true);
 }
@@ -3883,6 +4012,7 @@ function updateAuthUI() {
   refreshBadges();
   if (currentSection === 'comunidad') renderComunidadView();
   if (currentSection === 'encuestas') renderEncuestasView();
+  if (currentSection === 'adviento' && typeof renderAdvientoView === 'function') renderAdvientoView();
 }
 
 document.addEventListener('input', (e) => {
@@ -4151,6 +4281,12 @@ document.addEventListener('click', (e) => {
     if (modalRoot.firstChild) closeModal();
     if (typeof encVistaTab !== 'undefined') encVistaTab = coordUI() ? 'resultados' : 'votar';
     switchSection('encuestas');
+    return;
+  }
+  if (e.target.closest('[data-open-adviento-admin]')) {
+    e.preventDefault();
+    if (modalRoot.firstChild) closeModal();
+    switchSection('adviento');
     return;
   }
   const coordBtn = e.target.closest('[data-coord-panel]');
@@ -5093,6 +5229,7 @@ function iniciarEscuchasDeMiembro() {
       miembros = arr;
       if (modalKey === 'friends') openFriendsModal();
       if (currentSection === 'comunidad') renderComunidadView();
+      if (currentSection === 'juegos') renderJuegosView();
       if (modalKey === 'chat' && chatChannel === 'dm' && !chatDmTarget) repaintChat();
       refreshBadges();
     }, () => {});
@@ -5229,6 +5366,36 @@ async function initFirebase() {
           appStats = Object.assign({ descargasApk: 0, historialDescargas: [] }, snap.data());
           const statNumEl = $('#stat-apk-dl-num');
           if (statNumEl) statNumEl.textContent = '📲 ' + totalAppDownloads();
+        }
+      }, () => {});
+      fb.onSnapshot(fb.doc(fb.db, 'site', 'adviento'), (snap) => {
+        if (snap.exists()) {
+          const data = snap.data() || {};
+          if (Array.isArray(data.items)) {
+            advItems = data.items;
+            if (!advSelectedId && advItems.length) advSelectedId = advItems[0].id;
+            if (currentSection === 'adviento' && typeof advEditing !== 'undefined' && !advEditing && typeof renderAdvientoView === 'function') {
+              renderAdvientoView();
+            }
+          }
+        }
+      }, () => {});
+      fb.onSnapshot(fb.doc(fb.db, 'site', 'sorteos'), (snap) => {
+        if (snap.exists()) {
+          const d = snap.data() || {};
+          rifaData = {
+            motivo: String(d.motivo || ''),
+            excluidos: Array.isArray(d.excluidos) ? d.excluidos : [],
+            ultimoGanador: d.ultimoGanador || null,
+            historial: Array.isArray(d.historial) ? d.historial : []
+          };
+          if (!rifaMotivo && rifaData.motivo) rifaMotivo = rifaData.motivo;
+          if (!rifaExcluidosTouched && Array.isArray(d.excluidos)) {
+            rifaExcluidos = new Set(d.excluidos);
+          }
+          if (currentSection === 'encuestas' && encVistaTab === 'sorteo' && !rifaSpinning && typeof renderEncuestasView === 'function') {
+            renderEncuestasView();
+          }
         }
       }, () => {});
       /* Si abre desde la APK instalada y aún no se había contabilizado este teléfono, suma 1 al contador */
@@ -8182,10 +8349,19 @@ const ENC_COLORS = ['#2452C8', '#16A34A', '#F59E0B', '#DC2626', '#7C3AED', '#089
 let encuestasList = [];
 let encuestasCargadas = false;
 let encSelId = '';
-let encVistaTab = 'votar'; // 'votar' | 'resultados' | 'crear'
+let encVistaTab = 'votar'; // 'votar' | 'resultados' | 'crear' | 'sorteo'
 const encBorradores = new Map();
 const encErrores = new Set();
 let encEnviando = false;
+let rifaData = { motivo: '', excluidos: [], ultimoGanador: null, historial: [] };
+let rifaMotivo = '';
+let rifaSearch = '';
+let rifaExcluidos = new Set();
+let rifaExcluidosTouched = false;
+let rifaSpinning = false;
+let rifaWinner = null;
+let rifaSlotsCache = [];
+let rifaAnimRaf = 0;
 const misVotosEncuestas = new Map();
 const misVotosUnsubs = new Map();
 let encListUnsub = null;
@@ -8369,7 +8545,7 @@ function encAsegurarTimer() {
     if (!hayTemporizador) return;
     encOrdenarLista();
     refreshBadges();
-    if (currentSection === 'encuestas' && encVistaTab !== 'crear') renderEncuestasView();
+    if (currentSection === 'encuestas' && encVistaTab !== 'crear' && !rifaSpinning) renderEncuestasView();
   }, 15000);
 }
 function iniciarEscuchasEncuestas() {
@@ -8393,6 +8569,8 @@ function iniciarEscuchasEncuestas() {
 }
 function pararEscuchasEncuestas() {
   if (encTickTimer) { clearInterval(encTickTimer); encTickTimer = 0; }
+  if (rifaAnimRaf) { cancelAnimationFrame(rifaAnimRaf); rifaAnimRaf = 0; }
+  rifaSpinning = false;
   if (encListUnsub) { try { encListUnsub(); } catch (e) {} encListUnsub = null; }
   for (const un of misVotosUnsubs.values()) { try { un(); } catch (e) {} }
   misVotosUnsubs.clear();
@@ -8450,9 +8628,10 @@ function encInscritosUnicos() {
     if (!id) return;
     const nombre = String(m.nombre || m.primerNombre || ((m.datos && (m.datos.nombres || '') + ' ' + (m.datos.apellidos || '')) || '')).trim() || 'Inscrito';
     if (m.sinCuenta && conCuenta.has(encClaveNombre(nombre))) return;
+    const foto = String(m.foto || (typeof fotoDeAutor === 'function' ? fotoDeAutor(m) : '') || '');
     const prev = map.get(id);
-    if (!prev || (!m.sinCuenta && prev.sinCuenta)) {
-      map.set(id, { uid: id, nombre, sinCuenta: !!m.sinCuenta });
+    if (!prev || (!m.sinCuenta && prev.sinCuenta) || (foto && !prev.foto)) {
+      map.set(id, { uid: id, nombre, foto: foto || (prev ? prev.foto : ''), sinCuenta: !!(prev ? (prev.sinCuenta && m.sinCuenta) : m.sinCuenta) });
     }
   });
   return Array.from(map.values()).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
@@ -8871,6 +9050,278 @@ function renderEncuestasResultadosHtml(enc) {
       </div>
     </div>`;
 }
+function rifaRandomInt(max) {
+  if (max <= 1) return 0;
+  if (window.crypto && window.crypto.getRandomValues) {
+    const arr = new Uint32Array(1);
+    const limit = Math.floor(0x100000000 / max) * max;
+    let r = 0;
+    do {
+      window.crypto.getRandomValues(arr);
+      r = arr[0];
+    } while (r >= limit);
+    return r % max;
+  }
+  return Math.floor(Math.random() * max);
+}
+
+function rifaShuffle(list) {
+  const a = list.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = rifaRandomInt(i + 1);
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+function rifaElegibles() {
+  return encInscritosUnicos().filter((m) => !rifaExcluidos.has(m.uid));
+}
+
+function encRenderSorteoPoolHtml(allMembers) {
+  const q = rifaSearch.toLowerCase().trim();
+  const list = q ? allMembers.filter((m) => m.nombre.toLowerCase().includes(q)) : allMembers;
+  if (!list.length) {
+    return `<div style="padding:14px;text-align:center;color:var(--muted);font-size:13px">No hay registrados que coincidan con "${esc(rifaSearch)}".</div>`;
+  }
+  return list.map((m) => {
+    const excl = rifaExcluidos.has(m.uid);
+    const ini = (m.nombre || 'J').trim().charAt(0).toUpperCase();
+    return `<button type="button" class="rifa-p-btn${excl ? ' excluded' : ''}" data-rifa-toggle="${esc(m.uid)}">
+      ${avatarHtml(m.foto, ini)}
+      <span style="min-width:0;flex:1">
+        <b>${esc(m.nombre)}</b>
+        <small>${excl ? '✕ No participa' : '✓ Participa'}</small>
+      </span>
+    </button>`;
+  }).join('');
+}
+
+function rifaBuildDisplaySlots(pool) {
+  if (!pool.length) return [];
+  const slots = [];
+  while (slots.length < 18) {
+    slots.push(...rifaShuffle(pool));
+  }
+  return slots.slice(0, Math.max(18, pool.length));
+}
+
+function encRenderSorteoHtml() {
+  const isCoord = coordUI();
+  const allMembers = encInscritosUnicos();
+  const eligibles = allMembers.filter((m) => !rifaExcluidos.has(m.uid));
+  const motivoActual = rifaMotivo || rifaData.motivo || '';
+  const shownWinner = rifaWinner || rifaData.ultimoGanador || null;
+  const slots = rifaSlotsCache.length ? rifaSlotsCache : rifaBuildDisplaySlots(eligibles);
+
+  const slotsHtml = slots.length ? slots.map((m, idx) => {
+    const ini = (m.nombre || 'J').trim().charAt(0).toUpperCase();
+    return `<div class="rifa-slot" data-rifa-slot="${idx}">
+      ${avatarHtml(m.foto, ini)}
+      <b>${esc(m.nombre)}</b>
+    </div>`;
+  }).join('') : `<div style="padding:34px 20px;color:#E2E8F0;text-align:center;width:100%;font-size:14.5px">Activa al menos 2 participantes para ver la ruleta.</div>`;
+
+  const winnerHtml = shownWinner ? `
+    <div class="rifa-winner" id="rifa-winner-box">
+      <span class="enc-pill win">🏆 ¡Ganador del sorteo al azar!</span>
+      ${avatarHtml(shownWinner.foto || '', String(shownWinner.nombre || 'G').trim().charAt(0).toUpperCase())}
+      <div>
+        <h3 style="margin:0;font-size:22px;color:var(--navy)">${esc(shownWinner.nombre)}</h3>
+        ${shownWinner.motivo ? `<p style="margin:4px 0 0;font-size:14.5px;font-weight:700;color:#92400E">🎁 Motivo: ${esc(shownWinner.motivo)}</p>` : ''}
+        ${shownWinner.fecha ? `<small style="display:block;margin-top:4px;color:var(--muted)">Sorteado el ${esc(encFmtMs(Date.parse(shownWinner.fecha)))}</small>` : ''}
+      </div>
+      ${isCoord && !rifaSpinning ? `<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px">
+        <button type="button" class="btn btn-ghost btn-sm" data-rifa-exclude-uid="${esc(shownWinner.uid || '')}">Excluir este ganador</button>
+        <button type="button" class="btn btn-primary btn-sm" data-rifa-spin>Girar de nuevo</button>
+      </div>` : ''}
+    </div>` : '';
+
+  const historial = Array.isArray(rifaData.historial) ? rifaData.historial : [];
+  const histHtml = historial.length ? `
+    <div class="com-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+        <b class="com-h">${ic('star')}Historial de ganadores recientes (${historial.length})</b>
+        ${isCoord ? `<button type="button" class="btn btn-ghost btn-sm" style="color:#B91C1C" data-rifa-clear-hist>Limpiar historial</button>` : ''}
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        ${historial.map((h) => {
+          const ini = String(h.nombre || 'G').trim().charAt(0).toUpperCase();
+          return `<div class="person" style="justify-content:space-between;gap:10px">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0">
+              ${avatarHtml(h.foto || '', ini)}
+              <div style="min-width:0">
+                <b style="font-size:14.5px;color:var(--navy);display:block">${esc(h.nombre)}</b>
+                <small style="color:var(--muted)">${esc(h.motivo || 'Sorteo JUMA')}</small>
+              </div>
+            </div>
+            <small style="color:var(--muted);white-space:nowrap">${esc(encFmtMs(Date.parse(h.fecha || '')))}</small>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>` : '';
+
+  return `
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <div class="com-card">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px">
+          <div>
+            <span class="enc-pill open">🎲 100% al azar</span>
+            <h2 style="margin:6px 0 2px;font-size:21px;color:var(--navy)">Sorteo y Ruleta de Participantes</h2>
+            <small style="color:var(--muted)">La ruleta gira mostrando las caras de los registrados activos y se detiene progresivamente hasta revelar al ganador.</small>
+          </div>
+          <span class="enc-pill voted" id="rifa-count-pill">Participan ${eligibles.length} de ${allMembers.length}</span>
+        </div>
+
+        ${isCoord ? `
+          <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px">
+            <div>
+              <label for="rifa-motivo" style="display:block;font-size:13px;font-weight:800;color:var(--navy);margin-bottom:4px">Motivo de la rifa o premio *</label>
+              <input id="rifa-motivo" type="text" maxlength="140" value="${esc(motivoActual)}" placeholder="Ej. Rifa navideña de Adviento · Premio sorpresa" class="chat-input" style="width:100%;min-height:44px;background:var(--paper)" ${rifaSpinning ? 'disabled' : ''}>
+            </div>
+          </div>` : (motivoActual ? `<div style="margin-bottom:12px;padding:10px 14px;border-radius:12px;background:#EEF4FF;border:1px solid #BFDBFE;font-weight:700;color:var(--navy)">🎁 Motivo: ${esc(motivoActual)}</div>` : '')}
+
+        <div class="rifa-stage" id="rifa-stage">
+          <div class="rifa-needle" id="rifa-needle"></div>
+          <div class="rifa-spotlight"></div>
+          <div class="rifa-track" id="rifa-track">${slotsHtml}</div>
+        </div>
+
+        ${isCoord ? `
+          <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:14px">
+            <button type="button" class="btn btn-primary" style="min-width:220px;font-size:15.5px" data-rifa-spin ${rifaSpinning || eligibles.length < 2 ? 'disabled' : ''}>
+              ${rifaSpinning ? 'Girando ruleta…' : '🎰 Girar ruleta al azar'}
+            </button>
+          </div>` : ''}
+
+        <div id="rifa-winner-slot">${winnerHtml}</div>
+      </div>
+
+      ${isCoord ? `
+        <div class="com-card">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px">
+            <div>
+              <b class="com-h">${ic('users')}Seleccionar quiénes NO participan (${rifaExcluidos.size} excluidos)</b>
+              <small style="display:block;font-size:12.5px;color:var(--muted)">Toca a una persona registrada para excluirla o volverla a incluir en el sorteo.</small>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" class="btn btn-ghost btn-sm" data-rifa-all-in ${rifaSpinning ? 'disabled' : ''}>Participan todos</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-rifa-all-out ${rifaSpinning ? 'disabled' : ''}>Excluir todos</button>
+            </div>
+          </div>
+          <input type="search" id="rifa-search" value="${esc(rifaSearch)}" placeholder="Buscar registrado por nombre…" class="chat-input" style="width:100%;min-height:40px;background:var(--paper);margin-bottom:10px">
+          <div class="rifa-pool" id="rifa-pool">${encRenderSorteoPoolHtml(allMembers)}</div>
+        </div>` : ''}
+
+      ${histHtml}
+    </div>`;
+}
+
+async function rifaGuardarEstado(nextData) {
+  rifaData = nextData;
+  if (!coordUI() || !fb || !fb.db) return;
+  try {
+    await fb.setDoc(fb.doc(fb.db, 'site', 'sorteos'), Object.assign({}, nextData, { actualizado: new Date().toISOString() }), { merge: true });
+  } catch (e) {}
+}
+
+function rifaIniciarRuleta() {
+  if (!coordUI() || rifaSpinning) return;
+  const eligibles = rifaElegibles();
+  if (eligibles.length < 2) {
+    showToast('Debe haber al menos 2 participantes activos para sortear.');
+    return;
+  }
+  const motivo = (rifaMotivo || rifaData.motivo || '').trim() || 'Sorteo JUMA';
+  if (!rifaMotivo) rifaMotivo = motivo;
+
+  const winIdx = rifaRandomInt(eligibles.length);
+  const ganador = eligibles[winIdx];
+
+  /* Construye una cinta larga con caras mezcladas y ubica al ganador al final tras desaceleración progresiva */
+  const slots = [];
+  while (slots.length < 54) slots.push(...rifaShuffle(eligibles));
+  const targetSlotIdx = slots.length - 6;
+  slots[targetSlotIdx] = ganador;
+  if (eligibles.length > 1) {
+    if (slots[targetSlotIdx - 1].uid === ganador.uid) {
+      slots[targetSlotIdx - 1] = eligibles[(winIdx + 1) % eligibles.length];
+    }
+    if (slots[targetSlotIdx + 1].uid === ganador.uid) {
+      slots[targetSlotIdx + 1] = eligibles[(winIdx + eligibles.length - 1) % eligibles.length];
+    }
+  }
+
+  rifaSlotsCache = slots;
+  rifaWinner = null;
+  rifaSpinning = true;
+  renderEncuestasView();
+
+  const stage = $('#rifa-stage');
+  const track = $('#rifa-track');
+  const needle = $('#rifa-needle');
+  if (!stage || !track) { rifaSpinning = false; return; }
+
+  const slotW = 124;
+  const stageW = stage.clientWidth || 320;
+  const startX = -(2 * slotW + slotW / 2 - stageW / 2);
+  const jitter = rifaRandomInt(23) - 11;
+  const endX = -(targetSlotIdx * slotW + slotW / 2 - stageW / 2) + jitter;
+
+  track.style.transform = `translate3d(${startX.toFixed(2)}px,0,0)`;
+  const durationMs = 6400;
+  const t0 = performance.now();
+  let lastCenter = -1;
+
+  if (rifaAnimRaf) cancelAnimationFrame(rifaAnimRaf);
+  const step = (now) => {
+    const t = Math.min(1, (now - t0) / durationMs);
+    /* Desaceleración progresiva suave hasta detenerse */
+    const ease = 1 - Math.pow(1 - t, 4.35);
+    const curX = startX + (endX - startX) * ease;
+    track.style.transform = `translate3d(${curX.toFixed(2)}px,0,0)`;
+
+    const centerSlot = Math.round((-curX + stageW / 2 - slotW / 2) / slotW);
+    if (centerSlot !== lastCenter) {
+      lastCenter = centerSlot;
+      if (needle) {
+        needle.classList.add('tick');
+        setTimeout(() => needle && needle.classList.remove('tick'), 75);
+      }
+    }
+
+    if (t < 1) {
+      rifaAnimRaf = requestAnimationFrame(step);
+      return;
+    }
+
+    rifaAnimRaf = 0;
+    rifaSpinning = false;
+    const winSlotEl = track.querySelector(`[data-rifa-slot="${targetSlotIdx}"]`);
+    if (winSlotEl) winSlotEl.classList.add('is-win');
+
+    const winRecord = {
+      uid: ganador.uid,
+      nombre: ganador.nombre,
+      foto: ganador.foto || '',
+      motivo,
+      fecha: new Date().toISOString()
+    };
+    rifaWinner = winRecord;
+    const nextHist = [winRecord].concat(rifaData.historial || []).slice(0, 20);
+    rifaGuardarEstado({
+      motivo,
+      excluidos: Array.from(rifaExcluidos),
+      ultimoGanador: winRecord,
+      historial: nextHist
+    });
+    renderEncuestasView();
+    const wBox = $('#rifa-winner-slot');
+    if (wBox) wBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+  rifaAnimRaf = requestAnimationFrame(step);
+}
+
 function renderEncuestasView() {
   const el = $('#view-encuestas');
   if (!el) return;
@@ -8911,7 +9362,7 @@ function renderEncuestasView() {
   }
 
   const isCoord = coordUI();
-  if (!isCoord && encVistaTab !== 'votar') encVistaTab = 'votar';
+  if (!isCoord && encVistaTab !== 'votar' && encVistaTab !== 'sorteo') encVistaTab = 'votar';
   const cur = encValidarEncuestaActual();
   if (isCoord && encVistaTab === 'resultados' && cur) syncEncuestaCoordVotos();
   else pararEncuestaCoordVotos();
@@ -8929,10 +9380,20 @@ function renderEncuestasView() {
         <button type="button" class="enc-tab${encVistaTab === 'votar' ? ' active' : ''}" data-enc-tab="votar">${ic('vote')}Formulario (Votar)</button>
         <button type="button" class="enc-tab${encVistaTab === 'resultados' ? ' active' : ''}" data-enc-tab="resultados">${ic('chart')}Resultados en vivo</button>
         <button type="button" class="enc-tab${encVistaTab === 'crear' ? ' active' : ''}" data-enc-tab="crear">${ic('plus')}${encBuilder && encBuilder.editId ? 'Editar encuesta' : 'Cargar preguntas'}</button>
-      </div>` : ''}`;
+        <button type="button" class="enc-tab${encVistaTab === 'sorteo' ? ' active' : ''}" data-enc-tab="sorteo">${ic('star')}Sorteo / Rifa</button>
+      </div>` : `
+      <div class="enc-subtabs">
+        <button type="button" class="enc-tab${encVistaTab !== 'sorteo' ? ' active' : ''}" data-enc-tab="votar">${ic('vote')}Votaciones</button>
+        <button type="button" class="enc-tab${encVistaTab === 'sorteo' ? ' active' : ''}" data-enc-tab="sorteo">${ic('star')}Sorteo / Rifa</button>
+      </div>`}`;
 
   if (isCoord && encVistaTab === 'crear') {
     el.innerHTML = `<div class="enc-wrap">${headerHtml}${renderEncuestasBuilderHtml()}</div>`;
+    return;
+  }
+
+  if (encVistaTab === 'sorteo') {
+    el.innerHTML = `<div class="enc-wrap">${headerHtml}${encRenderSorteoHtml()}</div>`;
     return;
   }
 
@@ -9110,10 +9571,58 @@ document.addEventListener('click', async (e) => {
     return;
   }
   const tabBtn = e.target.closest('[data-enc-tab]');
-  if (tabBtn && coordUI()) {
+  if (tabBtn) {
     const t = tabBtn.dataset.encTab;
+    if (!coordUI() && t !== 'votar' && t !== 'sorteo') return;
+    if (rifaSpinning) return;
     encVistaTab = t;
-    if (t === 'crear' && !encBuilder) encBuilder = encNuevoBorradorBuilder();
+    if (t === 'crear' && coordUI() && !encBuilder) encBuilder = encNuevoBorradorBuilder();
+    renderEncuestasView();
+    return;
+  }
+  if (e.target.closest('[data-rifa-spin]')) {
+    rifaIniciarRuleta();
+    return;
+  }
+  const rifaTog = e.target.closest('[data-rifa-toggle]');
+  if (rifaTog && coordUI() && !rifaSpinning) {
+    const uid = rifaTog.dataset.rifaToggle;
+    rifaExcluidosTouched = true;
+    if (rifaExcluidos.has(uid)) rifaExcluidos.delete(uid); else rifaExcluidos.add(uid);
+    rifaSlotsCache = [];
+    renderEncuestasView();
+    return;
+  }
+  if (e.target.closest('[data-rifa-all-in]') && coordUI() && !rifaSpinning) {
+    rifaExcluidosTouched = true;
+    rifaExcluidos.clear();
+    rifaSlotsCache = [];
+    renderEncuestasView();
+    return;
+  }
+  if (e.target.closest('[data-rifa-all-out]') && coordUI() && !rifaSpinning) {
+    rifaExcluidosTouched = true;
+    rifaExcluidos = new Set(encInscritosUnicos().map((m) => m.uid));
+    rifaSlotsCache = [];
+    renderEncuestasView();
+    return;
+  }
+  const rifaExclWin = e.target.closest('[data-rifa-exclude-uid]');
+  if (rifaExclWin && coordUI() && !rifaSpinning) {
+    const uid = rifaExclWin.dataset.rifaExcludeUid;
+    if (uid) {
+      rifaExcluidosTouched = true;
+      rifaExcluidos.add(uid);
+      rifaSlotsCache = [];
+      showToast('Ganador excluido del próximo sorteo.');
+      renderEncuestasView();
+    }
+    return;
+  }
+  if (e.target.closest('[data-rifa-clear-hist]') && coordUI() && !rifaSpinning) {
+    rifaWinner = null;
+    await rifaGuardarEstado({ motivo: rifaMotivo || '', excluidos: Array.from(rifaExcluidos), ultimoGanador: null, historial: [] });
+    showToast('Historial del sorteo limpiado.');
     renderEncuestasView();
     return;
   }
@@ -9274,6 +9783,16 @@ document.addEventListener('input', (e) => {
     if (enc && listEl) listEl.innerHTML = encVotosFiltradosHtml(enc, encCoordVotos.get(enc.id) || []);
     return;
   }
+  if (e.target.id === 'rifa-motivo') {
+    rifaMotivo = e.target.value;
+    return;
+  }
+  if (e.target.id === 'rifa-search') {
+    rifaSearch = e.target.value;
+    const poolEl = $('#rifa-pool');
+    if (poolEl) poolEl.innerHTML = encRenderSorteoPoolHtml(encInscritosUnicos());
+    return;
+  }
   if (!encBuilder) return;
   if (e.target.hasAttribute('data-enc-b-title')) { encBuilder.titulo = e.target.value; return; }
   if (e.target.hasAttribute('data-enc-b-desc')) { encBuilder.descripcion = e.target.value; return; }
@@ -9345,6 +9864,1206 @@ document.addEventListener('submit', async (e) => {
   } finally {
     encEnviando = false;
     renderEncuestasView();
+  }
+});
+
+/* ===================== adviento y posadas (mapa de Duaca) ===================== */
+const DUACA_BOUNDS = [[10.260, -69.194], [10.310, -69.130]];
+const DUACA_CENTER = [10.2836, -69.1618];
+const DUACA_LUGARES = [
+  { id: 'plaza', nombre: 'Plaza Bolívar de Duaca', lat: 10.28358, lng: -69.16178 },
+  { id: 'iglesia', nombre: 'Iglesia San Juan Bautista (Centro)', lat: 10.28395, lng: -69.16205 },
+  { id: 'menca', nombre: 'Urb. Menca de Leoni', lat: 10.27409, lng: -69.18147 },
+  { id: 'guape', nombre: 'Sector Guape', lat: 10.29127, lng: -69.15165 },
+  { id: 'centro', nombre: 'Centro de Duaca', lat: 10.28644, lng: -69.16148 },
+  { id: 'orenti', nombre: 'Sector Padre Orenti / Cancha Moroturo', lat: 10.27980, lng: -69.17050 },
+  { id: 'campo', nombre: 'Campo de Fútbol Simón Bolívar', lat: 10.29150, lng: -69.16360 }
+];
+
+function advLocalIsoDate(offsetDays = 0) {
+  const d = new Date();
+  d.setHours(12, 0, 0, 0);
+  d.setDate(d.getDate() + offsetDays);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function advDefaultTemplate() {
+  const anio = new Date().getMonth() === 11 ? new Date().getFullYear() : 2026;
+  const destinos = [
+    ['Plaza Bolívar de Duaca', 10.28358, -69.16178, 'Sector Centro · Casa anfitriona (por confirmar)', 10.28550, -69.16020],
+    ['Plaza Bolívar de Duaca', 10.28358, -69.16178, 'Sector Padre Orenti (por confirmar)', 10.27980, -69.17050],
+    ['Cancha Moroturo / Padre Orenti', 10.27980, -69.17050, 'Urb. Menca de Leoni (por confirmar)', 10.27409, -69.18147],
+    ['Plaza Bolívar de Duaca', 10.28358, -69.16178, 'Sector Guape (por confirmar)', 10.29127, -69.15165],
+    ['Centro de Duaca', 10.28644, -69.16148, 'Cerca del Campo Simón Bolívar (por confirmar)', 10.29150, -69.16360],
+    ['Iglesia San Juan Bautista', 10.28395, -69.16205, 'Sector Este de Duaca (por confirmar)', 10.28420, -69.15480]
+  ];
+  const out = [];
+  for (let diaMes = 15; diaMes <= 31; diaMes++) {
+    const fecha = `${anio}-12-${String(diaMes).padStart(2, '0')}`;
+    const idx = diaMes - 15;
+    const d = destinos[idx % destinos.length];
+    let etiqueta = `${diaMes} dic`;
+    let titulo = `Actividad de diciembre · ${diaMes} de dic`;
+    let casaNombre = d[3];
+    let casaLat = d[4], casaLng = d[5];
+    if (diaMes <= 23) {
+      const n = diaMes - 14;
+      etiqueta = `${diaMes} dic · ${n}ª Posada`;
+      titulo = n === 1 ? '1ª Posada · Inicio en Duaca' : `${n}ª Posada en Duaca`;
+    } else if (diaMes === 24) {
+      etiqueta = '24 dic · Nochebuena';
+      titulo = 'Posada de Nochebuena y Misa de Gallo';
+      casaNombre = 'Iglesia San Juan Bautista de Duaca';
+      casaLat = 10.28395; casaLng = -69.16205;
+    } else if (diaMes === 25) {
+      etiqueta = '25 dic · Navidad';
+      titulo = 'Encuentro de Navidad en Duaca';
+    } else if (diaMes === 31) {
+      etiqueta = '31 dic · Fin de Año';
+      titulo = 'Cierre del año en Duaca';
+    }
+    out.push({
+      id: `dic-${diaMes}`,
+      dia: etiqueta,
+      fecha,
+      titulo,
+      posadaNum: (diaMes >= 15 && diaMes <= 23) ? (diaMes - 14) : 0,
+      nota: 'Traer aguinaldos, cantos y linterna o vela. Los coordinadores pueden editar fecha, sector y horarios.',
+      refNombre: d[0],
+      refHora: '17:30',
+      refLat: d[1],
+      refLng: d[2],
+      paradas: [],
+      casaNombre,
+      casaHora: '18:00',
+      casaLat,
+      casaLng
+    });
+  }
+  return out;
+}
+
+function advPickInitialSelected(items) {
+  if (!items || !items.length) return '';
+  const hoy = advLocalIsoDate(0);
+  const next = items.find((x) => String(x.fecha || '') >= hoy);
+  return (next || items[0]).id;
+}
+
+let advItems = advDefaultTemplate();
+let advSelectedId = advPickInitialSelected(advItems);
+let advEditing = null;
+let advPickMode = null; /* 'ref' | 'casa' | 'stop-N' | null */
+let advBaseLayer = 'calles'; /* 'calles' | 'satelite' */
+let advSaving = false;
+let advMap = null;
+let advTileLayer = null;
+let advRouteGroup = null;
+let advRouteReqId = 0;
+const advRouteCache = new Map();
+
+function advIsValidDuacaCoord(lat, lng) {
+  return Number.isFinite(lat) && Number.isFinite(lng) &&
+    lat >= 9.9 && lat <= 10.6 && lng >= -69.6 && lng <= -68.8;
+}
+
+function advParseCoords(raw) {
+  if (!raw) return null;
+  const s = String(raw).trim();
+  const patterns = [
+    /@(-?\d+\.\d+),(-?\d+\.\d+)/,
+    /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/,
+    /[?&](?:q|ll)=(-?\d+\.\d+),(-?\d+\.\d+)/,
+    /^\s*(-?\d+\.\d+)\s*[,;\s]\s*(-?\d+\.\d+)\s*$/
+  ];
+  for (const re of patterns) {
+    const m = s.match(re);
+    if (m) {
+      const lat = parseFloat(m[1]), lng = parseFloat(m[2]);
+      if (Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180) {
+        return { lat: +lat.toFixed(6), lng: +lng.toFixed(6) };
+      }
+    }
+  }
+  return null;
+}
+
+function advFmtFecha(fecha) {
+  if (!fecha) return '';
+  const m = String(fecha).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return String(fecha);
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12, 0, 0);
+  if (isNaN(d.getTime())) return String(fecha);
+  try {
+    const txt = d.toLocaleDateString('es-VE', { weekday: 'long', day: 'numeric', month: 'long' });
+    return txt.charAt(0).toUpperCase() + txt.slice(1);
+  } catch (e) {
+    return fecha;
+  }
+}
+
+function advFmtHora(hora) {
+  if (!hora) return '';
+  const m = String(hora).match(/^(\d{1,2}):(\d{2})$/);
+  if (!m) return String(hora);
+  let h = Number(m[1]);
+  const min = m[2];
+  const suf = h >= 12 ? 'p. m.' : 'a. m.';
+  if (h === 0) h = 12;
+  else if (h > 12) h -= 12;
+  return `${h}:${min} ${suf}`;
+}
+
+function advCollectStops(item) {
+  const pts = [];
+  if (item && advIsValidDuacaCoord(Number(item.refLat), Number(item.refLng))) {
+    pts.push({
+      kind: 'ref',
+      label: '1',
+      nombre: item.refNombre || 'Punto de referencia',
+      hora: item.refHora || '',
+      lat: Number(item.refLat),
+      lng: Number(item.refLng)
+    });
+  }
+  if (item && Array.isArray(item.paradas)) {
+    item.paradas.forEach((p, i) => {
+      if (p && advIsValidDuacaCoord(Number(p.lat), Number(p.lng))) {
+        pts.push({
+          kind: 'stop',
+          label: String(pts.length + 1),
+          nombre: p.nombre || ('Parada ' + (i + 1)),
+          hora: p.hora || '',
+          lat: Number(p.lat),
+          lng: Number(p.lng)
+        });
+      }
+    });
+  }
+  if (item && advIsValidDuacaCoord(Number(item.casaLat), Number(item.casaLng))) {
+    pts.push({
+      kind: 'casa',
+      label: '★',
+      nombre: item.casaNombre || 'Casa de la Posada',
+      hora: item.casaHora || '',
+      lat: Number(item.casaLat),
+      lng: Number(item.casaLng)
+    });
+  }
+  return pts;
+}
+
+function advGoogleMapsUrl(item, fromMyLocation = false) {
+  if (!item) return '#';
+  const dLat = Number(item.casaLat), dLng = Number(item.casaLng);
+  if (!Number.isFinite(dLat) || !Number.isFinite(dLng)) return '#';
+  const params = new URLSearchParams({
+    api: '1',
+    destination: `${dLat},${dLng}`,
+    travelmode: 'walking'
+  });
+  if (!fromMyLocation && Number.isFinite(Number(item.refLat)) && Number.isFinite(Number(item.refLng))) {
+    params.set('origin', `${Number(item.refLat)},${Number(item.refLng)}`);
+    if (Array.isArray(item.paradas) && item.paradas.length) {
+      const wps = item.paradas
+        .filter((p) => Number.isFinite(Number(p.lat)) && Number.isFinite(Number(p.lng)))
+        .map((p) => `${Number(p.lat)},${Number(p.lng)}`);
+      if (wps.length) params.set('waypoints', wps.join('|'));
+    }
+  }
+  return 'https://www.google.com/maps/dir/?' + params.toString();
+}
+
+function advGoogleEarthUrl(item) {
+  if (!item) return '#';
+  const lat = Number(item.casaLat), lng = Number(item.casaLng);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return '#';
+  return `https://earth.google.com/web/search/${lat},${lng}`;
+}
+
+function advSetBaseLayer(kind) {
+  advBaseLayer = kind === 'satelite' ? 'satelite' : 'calles';
+  if (!advMap || typeof L === 'undefined') return;
+  if (advTileLayer) { advMap.removeLayer(advTileLayer); advTileLayer = null; }
+  const url = advBaseLayer === 'satelite'
+    ? 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
+    : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+  const attr = advBaseLayer === 'satelite' ? 'Esri World Imagery · Duaca' : '© OpenStreetMap · Duaca';
+  advTileLayer = L.tileLayer(url, { maxZoom: 19, minZoom: 14, attribution: attr }).addTo(advMap);
+}
+
+function advCalcPathMeters(points) {
+  if (!Array.isArray(points) || points.length < 2) return 0;
+  let total = 0;
+  const R = 6371000;
+  for (let i = 1; i < points.length; i++) {
+    const p1 = points[i - 1], p2 = points[i];
+    const lat1 = Number(p1.lat), lng1 = Number(p1.lng);
+    const lat2 = Number(p2.lat), lng2 = Number(p2.lng);
+    if (!Number.isFinite(lat1) || !Number.isFinite(lng1) || !Number.isFinite(lat2) || !Number.isFinite(lng2)) continue;
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLng = (lng2 - lng1) * Math.PI / 180;
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * (Math.sin(dLng / 2) ** 2);
+    total += R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+  return total;
+}
+
+function advEnsureMap() {
+  const box = $('#adv-map-box');
+  if (!box || typeof L === 'undefined') return null;
+  if (advMap && advMap.getContainer() !== box) {
+    try { advMap.remove(); } catch (e) {}
+    advMap = null;
+    advTileLayer = null;
+    advRouteGroup = null;
+  }
+  if (!advMap) {
+    advMap = L.map(box, {
+      center: DUACA_CENTER,
+      zoom: 15,
+      minZoom: 14,
+      maxZoom: 19,
+      maxBounds: DUACA_BOUNDS,
+      maxBoundsViscosity: 1.0,
+      zoomControl: true
+    });
+    advSetBaseLayer(advBaseLayer);
+    advRouteGroup = L.layerGroup().addTo(advMap);
+    advMap.on('click', (ev) => {
+      if (!advPickMode || !advEditing) return;
+      advSyncEditingFromInputs();
+      const lat = +ev.latlng.lat.toFixed(6);
+      const lng = +ev.latlng.lng.toFixed(6);
+      if (advPickMode === 'ruta') {
+        if (!Array.isArray(advEditing.rutaManual)) advEditing.rutaManual = [];
+        advEditing.rutaManual.push({ lat, lng });
+        advDrawRoute(advEditing, false);
+        const cntEl = $('#adv-ruta-banner-count');
+        if (cntEl) cntEl.textContent = String(advEditing.rutaManual.length);
+        const infoEl = $('#adv-ruta-editor-info');
+        if (infoEl) {
+          const m = Math.round(advCalcPathMeters(advEditing.rutaManual));
+          infoEl.textContent = `Recorrido manual: ${advEditing.rutaManual.length} puntos · ${m} m`;
+        }
+        return;
+      }
+      if (advPickMode === 'ref') {
+        advEditing.refLat = lat;
+        advEditing.refLng = lng;
+      } else if (advPickMode === 'casa') {
+        advEditing.casaLat = lat;
+        advEditing.casaLng = lng;
+      } else if (advPickMode.startsWith('stop-')) {
+        const idx = Number(advPickMode.slice(5));
+        if (Array.isArray(advEditing.paradas) && advEditing.paradas[idx]) {
+          advEditing.paradas[idx].lat = lat;
+          advEditing.paradas[idx].lng = lng;
+        }
+      }
+      advPickMode = null;
+      showToast('Ubicación marcada en Duaca.');
+      renderAdvientoView();
+    });
+  }
+  requestAnimationFrame(() => { if (advMap) advMap.invalidateSize(); });
+  return advMap;
+}
+
+function advDrawRoute(item, fit = true) {
+  const map = advEnsureMap();
+  if (!map || !advRouteGroup) return;
+  advRouteGroup.clearLayers();
+  const pts = advCollectStops(item);
+  const manual = Array.isArray(item && item.rutaManual)
+    ? item.rutaManual.filter((p) => p && advIsValidDuacaCoord(Number(p.lat), Number(p.lng)))
+    : [];
+  const metaEl = $('#adv-route-meta');
+  if (!pts.length && !manual.length) {
+    map.setView(DUACA_CENTER, 15);
+    if (metaEl) metaEl.textContent = 'Sin coordenadas definidas todavía en Duaca.';
+    return;
+  }
+
+  if (advEditing && advEditing.id === (item && item.id) && manual.length) {
+    const ptIcon = L.divIcon({ className: '', html: '<div class="adv-pin ruta-pt"></div>', iconSize: [14, 14], iconAnchor: [7, 7] });
+    manual.forEach((p, idx) => {
+      L.marker([Number(p.lat), Number(p.lng)], { icon: ptIcon })
+        .bindPopup(`<b>Punto ${idx + 1} del recorrido</b>`)
+        .addTo(advRouteGroup);
+    });
+  }
+
+  pts.forEach((p, idx) => {
+    const cls = p.kind === 'casa' ? 'casa' : (p.kind === 'stop' ? 'stop' : 'ref');
+    const size = p.kind === 'casa' ? 34 : 30;
+    const icon = L.divIcon({
+      className: '',
+      html: `<div class="adv-pin ${cls}">${esc(p.label)}</div>`,
+      iconSize: [size, size],
+      iconAnchor: [size / 2, size / 2]
+    });
+    const rol = p.kind === 'ref' ? 'Punto de referencia' : (p.kind === 'casa' ? 'Casa de la Posada' : `Parada ${idx}`);
+    const horaHtml = p.hora ? `<br><b>Llegada:</b> ${esc(advFmtHora(p.hora))}` : '';
+    L.marker([p.lat, p.lng], { icon })
+      .bindPopup(`<b>${esc(p.nombre)}</b><br><small>${esc(rol)}</small>${horaHtml}`)
+      .addTo(advRouteGroup);
+  });
+
+  if (fit) {
+    const allCoords = pts.map((p) => [p.lat, p.lng]).concat(manual.map((m) => [Number(m.lat), Number(m.lng)]));
+    if (allCoords.length === 1) {
+      map.setView(allCoords[0], 16);
+    } else if (allCoords.length > 1) {
+      const b = L.latLngBounds(allCoords);
+      map.fitBounds(b.pad(0.24), { maxZoom: 17 });
+    }
+  }
+
+  if (manual.length >= 2) {
+    const latlngs = manual.map((m) => [Number(m.lat), Number(m.lng)]);
+    L.polyline(latlngs, { color: '#2452C8', weight: 5.5, opacity: 0.92 }).addTo(advRouteGroup);
+    const distMeters = advCalcPathMeters(manual);
+    if (metaEl) {
+      const distTxt = distMeters >= 1000 ? `${(distMeters / 1000).toFixed(2)} km` : `${Math.round(distMeters)} m`;
+      const mins = Math.max(1, Math.round((distMeters / 1.25) / 60));
+      metaEl.textContent = `Recorrido calle por calle · ${distTxt} · ~${mins} min caminando`;
+    }
+    return;
+  }
+
+  if (pts.length < 2) {
+    if (metaEl) metaEl.textContent = 'Agrega punto de referencia y casa para trazar la ruta.';
+    return;
+  }
+
+  const coordsKey = pts.map((p) => `${p.lng.toFixed(5)},${p.lat.toFixed(5)}`).join(';');
+  const applyLine = (latlngs, dashed, distMeters, durSec) => {
+    if (!advRouteGroup) return;
+    L.polyline(latlngs, {
+      color: '#2452C8',
+      weight: 5,
+      opacity: dashed ? 0.72 : 0.9,
+      dashArray: dashed ? '8 8' : null
+    }).addTo(advRouteGroup);
+    if (metaEl) {
+      if (distMeters != null) {
+        const distTxt = distMeters >= 1000 ? `${(distMeters / 1000).toFixed(2)} km` : `${Math.round(distMeters)} m`;
+        const mins = Math.max(1, Math.round((durSec || (distMeters / 1.25)) / 60));
+        metaEl.textContent = `Ruta peatonal en Duaca · ${distTxt} · ~${mins} min caminando`;
+      } else {
+        metaEl.textContent = 'Recorrido directo en Duaca (sin cálculo de calles en línea).';
+      }
+    }
+  };
+
+  if (advRouteCache.has(coordsKey)) {
+    const cached = advRouteCache.get(coordsKey);
+    applyLine(cached.latlngs, false, cached.distance, cached.duration);
+    return;
+  }
+
+  const reqId = ++advRouteReqId;
+  if (metaEl) metaEl.textContent = 'Calculando ruta por las calles de Duaca...';
+  const fallbackPts = pts.map((p) => [p.lat, p.lng]);
+
+  fetch(`https://router.project-osrm.org/route/v1/foot/${coordsKey}?overview=full&geometries=geojson`)
+    .then((r) => (r.ok ? r.json() : null))
+    .then((data) => {
+      if (reqId !== advRouteReqId) return;
+      const route = data && data.routes && data.routes[0];
+      if (route && route.geometry && Array.isArray(route.geometry.coordinates)) {
+        const latlngs = route.geometry.coordinates.map(([lng, lat]) => [lat, lng]);
+        advRouteCache.set(coordsKey, { latlngs, distance: route.distance, duration: route.duration });
+        applyLine(latlngs, false, route.distance, route.duration);
+      } else {
+        applyLine(fallbackPts, true, null, null);
+      }
+    })
+    .catch(() => {
+      if (reqId !== advRouteReqId) return;
+      applyLine(fallbackPts, true, null, null);
+    });
+}
+
+const ADV_PETICION_PARES = [
+  {
+    num: 1,
+    afuera: '1. En el nombre del cielo,\nos pido posada,\npues no puede andar\nmi esposa amada.',
+    adentro: '1. Aquí no es mesón,\nsigan adelante,\nyo no puedo abrir\nno sea algún tunante.'
+  },
+  {
+    num: 2,
+    afuera: '2. Venimos rendidos\ndesde Nazaret;\nyo soy carpintero\nde nombre José.',
+    adentro: '2. No me importa el nombre,\ndéjenme dormir,\npues ya les he dicho\nque no voy a abrir.'
+  },
+  {
+    num: 3,
+    afuera: '3. Posada te pide,\namado casero,\npor solo una noche,\nla Reina del Cielo.',
+    adentro: '3. Pues si es una reina\nquien lo solicita,\n¿cómo es que de noche\nanda tan solita?'
+  },
+  {
+    num: 4,
+    afuera: '4. Mi esposa es María,\nes Reina del Cielo\ny Madre va a ser\ndel Divino Verbo.',
+    adentro: '4. ¿Eres tú, José?\n¿Tu esposa es María?\nEntren peregrinos,\nno los conocía.'
+  },
+  {
+    num: 5,
+    afuera: '5. Dios pague, Señores,\nsu gran caridad\ny los colme el cielo\nde felicidad.',
+    adentro: '5. Dichosa la casa\nque alberga este día\na la Virgen Pura,\nla hermosa María.'
+  }
+];
+
+const ADV_TUN_TUN_CORO = 'Tun, tun. ¿Quién es?\nGente de paz,\nábranos la puerta que ya es Navidad. (Bis)';
+
+const ADV_POSADAS_GUION = [
+  { titulo: 'Entrada', texto: 'En el nombre del Padre y del Hijo y del Espíritu Santo. Amén.\nHermanos, estamos aquí reunidos esta noche para recordar el camino de María y José a Belén. Así como Dios preparó al pueblo de Israel para recibir al Salvador, hoy nos preparamos para celebrar la Navidad, fiesta de la venida de Dios entre nosotros.' },
+  { titulo: 'Rito Penitencial', texto: 'Hermanos, pidámosle perdón a Dios por nuestros pecados, especialmente cuando hemos sido egoístas y no atendemos con caridad las necesidades de los demás. Digamos todos: Yo confieso ante Dios todopoderoso...' },
+  { titulo: 'Liturgia de la Palabra y Oración Universal', texto: 'Se proclama la Lectura, la Reflexión y las Peticiones correspondientes a la Posada asignada para este día.' },
+  { titulo: 'Santo Rosario y Antífona (Bajo tu amparo)', texto: 'Reunidos en la casa anfitriona (sin procesión), se reza el misterio del Santo Rosario y las Letanías, y antes de la oración final se dice:\nBajo tu amparo nos acogemos, Santa Madre de Dios. No deseches las súplicas que te dirigimos en nuestras necesidades; antes bien, líbranos de todos los peligros, oh Virgen gloriosa y bendita. Ruega por nosotros, Santa Madre de Dios, para que merezcamos alcanzar las gracias prometidas por Jesucristo.' },
+  { titulo: 'Oración Final', texto: 'Oremos. Infunde tu gracia en nuestros corazones, para que habiendo conocido por el anuncio del ángel la encarnación de tu Hijo, seamos llevados, por su Pasión y su muerte, a la gloria de la resurrección. Por Cristo Nuestro Señor. Amén.' }
+];
+
+const ADV_POSADAS_HISTORIA = {
+  historia: 'En el siglo XVI los primeros misioneros en México enseñaron los misterios de la fe con representaciones teatrales llamadas "jornadas" —atribuidas a Fray Diego de Soria en el convento de Acolman— para recordar el peregrinar de José y María desde Nazaret hasta Belén. Con la costumbre franciscana de llevar las imágenes, la celebración pasó de los templos a los hogares y se unió al canto popular, arraigándose en el pueblo con el nombre de Posadas.',
+  queSon: 'Las Posadas conforman una novena de preparación para la Navidad. Se rezan el Santo Rosario, las lecturas y la petición de posada antes de abrir las puertas del hogar para compartir en comunidad (en nuestra comunidad JUMA Duaca nos reunimos directamente en el punto de encuentro y la casa anfitriona, sin realizar procesión).'
+};
+
+const ADV_POSADAS_LITURGIA = [
+  null,
+  {
+    num: 1,
+    nombre: 'Primera Posada',
+    lectura: 'Lucas 1, 26-33',
+    autor: 'San Cirilo de Jerusalén',
+    reflexion: 'Se nos anuncian dos venidas de Cristo: la primera en humildad y pobreza, envuelto en pañales en un pesebre y entregándose en la cruz; la segunda, llena de poder y gloria. No nos quedemos solo mirando al pasado, sino esperemos despiertos al Señor que viene a nuestro encuentro aclamándolo con fe.',
+    oracion: 'Oremos:\n• Para que recorriendo junto a María y José el camino a Belén abramos sin miedo nuestro corazón a Cristo. — Ven Señor, no tardes.\n• Para que sepamos recibir a Cristo en esta Navidad. — Ven Señor, no tardes.\n• Para que por medio de los Sacramentos y la vida de gracia preparemos nuestro corazón para recibir a Cristo. — Ven Señor, no tardes.'
+  },
+  {
+    num: 2,
+    nombre: 'Segunda Posada',
+    lectura: 'Lucas 1, 34-38',
+    autor: 'San Juan Pablo II',
+    reflexion: 'María vivió una fidelidad amorosa buscando comprender el designio de Dios en su vida y en la historia. Su pregunta al ángel refleja esa búsqueda humilde, paciente y generosa del corazón humano que solo encuentra plena respuesta en el Señor.',
+    oracion: 'Oremos:\n• Para que, al igual que María, tengamos un alma llena de gracia para escuchar el llamado de Dios. — Te rogamos Señor.\n• Para que por medio de la oración, como lo hacía María, descubramos nuestra vocación. — Te rogamos Señor.\n• Para que sepamos imitar la fidelidad de María a la voluntad de Dios. — Te rogamos Señor.'
+  },
+  {
+    num: 3,
+    nombre: 'Tercera Posada',
+    lectura: 'Mateo 1, 18-21',
+    autor: 'San Atanasio',
+    reflexion: 'El Verbo eterno de Dios, incorpóreo e invisible, se compadeció de nuestra debilidad y tomó en el seno de la Virgen un cuerpo humano como el nuestro. Así convirtió nuestra propia naturaleza en templo suyo para vencer la muerte y ofrecernos salvación por amor.',
+    oracion: 'Oremos:\n• Para que el nacimiento de Cristo sirva para renovar nuestra alma. — Te rogamos Señor.\n• Para que por medio de nuestros actos diarios demos testimonio de la presencia de Dios entre nosotros. — Te rogamos Señor.\n• Para que, al igual que José y María, sepamos llevar a Cristo a todas las almas. — Te rogamos Señor.'
+  },
+  {
+    num: 4,
+    nombre: 'Cuarta Posada',
+    lectura: 'Lucas 1, 39-45',
+    autor: 'San Pablo VI',
+    reflexion: 'La belleza interior de María brota de su pureza e integridad y de su unión íntima con Dios: como un espejo limpio que refleja el cielo, ella nos muestra la dignidad para la cual fue creado el ser humano y su vínculo único con el misterio de la salvación.',
+    oracion: 'Oremos:\n• Para que hagamos nuestras las virtudes de la Santísima Virgen. — Escúchanos Señor.\n• Para que, al igual que María, seamos caritativos con quienes nos rodean. — Escúchanos Señor.\n• Para que, como Juan el Bautista, saltemos de gozo por la presencia del Señor entre nosotros. — Escúchanos Señor.'
+  },
+  {
+    num: 5,
+    nombre: 'Quinta Posada',
+    lectura: 'Mateo 1, 22-25',
+    autor: 'San Bernardino de Siena',
+    reflexion: 'San José ocupa un lugar providencial en la entrada de Cristo en el mundo: él culmina las promesas del Antiguo Testamento al acoger, cuidar y custodiar personalmente al Hijo de Dios con respeto, obediencia y amor de padre.',
+    oracion: 'Oremos:\n• Para que imitemos a San José como siervos dóciles de Dios. — Padre escúchanos.\n• Para que, como San José, nuestros actos cotidianos sirvan al plan de salvación de Dios. — Padre escúchanos.\n• Para que aprendamos de San José a cuidar con responsabilidad a nuestras familias. — Padre escúchanos.'
+  },
+  {
+    num: 6,
+    nombre: 'Sexta Posada',
+    lectura: 'Lucas 2, 1-7',
+    autor: 'San Agustín',
+    reflexion: 'Despierta, tú que duermes, porque por ti Dios se hizo hombre y viene a iluminarte con su luz. Sin su nacimiento en nuestra historia y su entrega salvadora estaríamos perdidos; Él asumió nuestra condición humana para rescatarnos por pura misericordia.',
+    oracion: 'Oremos:\n• Para que no seamos indiferentes al nacimiento de Cristo. — Señor, escucha nuestra oración.\n• Para que el nacimiento de Cristo transforme nuestras vidas. — Señor, escucha nuestra oración.\n• Para que por nuestro testimonio el mundo sepa que Cristo ha nacido entre nosotros. — Señor, escucha nuestra oración.'
+  },
+  {
+    num: 7,
+    nombre: 'Séptima Posada',
+    lectura: 'Lucas 2, 8-18',
+    autor: 'San Pablo VI',
+    reflexion: 'Como los pastores que fueron a Belén tras el anuncio del ángel y anunciaron con alegría lo que habían visto, también nosotros somos llamados a meditar como María en el corazón la Buena Nueva de la Navidad y compartirla con sencillez.',
+    oracion: 'Oremos:\n• Para que seamos humildes como los pastores. — Te rogamos Señor.\n• Para que, al igual que los pastores, seamos testigos del nacimiento de Cristo. — Te rogamos Señor.\n• Para que, así como los pastores manifestaron el nacimiento de Cristo, llevemos la Buena Nueva a todos los rincones. — Te rogamos Señor.'
+  },
+  {
+    num: 8,
+    nombre: 'Octava Posada',
+    lectura: 'Mateo 2, 1-12',
+    autor: 'A. Pronzato',
+    reflexion: 'Los Magos dejan la seguridad del palacio y confían en el signo de la estrella, que los conduce a una casa modesta y sencilla donde encuentran al Niño con María. Solo la fe nos permite ver la grandeza infinita de Dios escondida en lo pequeño y adorarlo.',
+    oracion: 'Oremos:\n• Para que nuestros corazones estén abiertos a recibir los signos que manifiestan la voluntad de Dios. — Ven Señor no tardes.\n• Para que, al igual que los Reyes Magos, sigamos la luz que nos lleva a Cristo. — Ven Señor no tardes.\n• Para que al final del camino de nuestras vidas lleguemos a adorar a Nuestro Señor Jesucristo. — Ven Señor no tardes.'
+  },
+  {
+    num: 9,
+    nombre: 'Novena Posada',
+    lectura: 'Juan 1, 1-12',
+    autor: 'San Pablo VI',
+    reflexion: 'Cristo ya ha venido: la espera antigua se vuelve celebración viva y liturgia en la Navidad. La Luz verdadera vino al mundo y, frente al misterio de quienes aún no la acogen, estamos llamados a recibirlo de corazón y ser hijos de Dios.',
+    oracion: 'Oremos:\n• Para que en la pequeñez sepamos ver la grandeza del Señor. — Escúchanos Padre.\n• Para que recibamos a Cristo en nuestros corazones en esta Navidad. — Escúchanos Señor.\n• Para que la luz de Cristo ilumine siempre nuestras vidas y seamos testigos de su presencia. — Escúchanos Padre.'
+  }
+];
+
+function advResolvePosadaNum(item) {
+  if (!item) return 0;
+  if (item.posadaNum !== undefined && item.posadaNum !== null && item.posadaNum !== '') {
+    const n = Number(item.posadaNum);
+    return Number.isFinite(n) && n >= 0 && n <= 9 ? n : 0;
+  }
+  const m = String(item.fecha || '').match(/^\d{4}-12-(\d{2})$/);
+  if (m) {
+    const day = Number(m[1]);
+    if (day >= 15 && day <= 23) return day - 14;
+  }
+  return 0;
+}
+
+function advSortedItems() {
+  return [...advItems].sort((a, b) => String(a.fecha || '').localeCompare(String(b.fecha || '')));
+}
+
+function advSyncEditingFromInputs() {
+  if (!advEditing) return;
+  const g = (id) => { const el = $('#' + id); return el ? el.value : undefined; };
+  const dia = g('adv-f-dia'); if (dia !== undefined) advEditing.dia = dia.trim();
+  const fecha = g('adv-f-fecha'); if (fecha !== undefined) advEditing.fecha = fecha.trim();
+  const posNum = g('adv-f-posada-num'); if (posNum !== undefined) advEditing.posadaNum = Number(posNum) || 0;
+  const titulo = g('adv-f-titulo'); if (titulo !== undefined) advEditing.titulo = titulo.trim();
+  const nota = g('adv-f-nota'); if (nota !== undefined) advEditing.nota = nota.trim();
+  const refN = g('adv-f-ref-nombre'); if (refN !== undefined) advEditing.refNombre = refN.trim();
+  const refH = g('adv-f-ref-hora'); if (refH !== undefined) advEditing.refHora = refH.trim();
+  const refC = g('adv-f-ref-coord');
+  if (refC !== undefined) {
+    const p = advParseCoords(refC);
+    if (p) { advEditing.refLat = p.lat; advEditing.refLng = p.lng; }
+  }
+  const casaN = g('adv-f-casa-nombre'); if (casaN !== undefined) advEditing.casaNombre = casaN.trim();
+  const casaH = g('adv-f-casa-hora'); if (casaH !== undefined) advEditing.casaHora = casaH.trim();
+  const casaC = g('adv-f-casa-coord');
+  if (casaC !== undefined) {
+    const p = advParseCoords(casaC);
+    if (p) { advEditing.casaLat = p.lat; advEditing.casaLng = p.lng; }
+  }
+  if (Array.isArray(advEditing.paradas)) {
+    advEditing.paradas.forEach((st, idx) => {
+      const sn = g(`adv-f-stop-n-${idx}`); if (sn !== undefined) st.nombre = sn.trim();
+      const sh = g(`adv-f-stop-h-${idx}`); if (sh !== undefined) st.hora = sh.trim();
+      const sc = g(`adv-f-stop-c-${idx}`);
+      if (sc !== undefined) {
+        const p = advParseCoords(sc);
+        if (p) { st.lat = p.lat; st.lng = p.lng; }
+      }
+    });
+  }
+}
+
+async function advSaveAllToFirestore(nextItems, msg) {
+  if (!coordUI()) return false;
+  if (!fb.db) { showToast('Sin conexión a Firebase.'); return false; }
+  advSaving = true;
+  renderAdvientoView();
+  try {
+    await fb.setDoc(fb.doc(fb.db, 'site', 'adviento'), {
+      items: nextItems,
+      actualizado: new Date().toISOString()
+    }, { merge: true });
+    advItems = nextItems;
+    showToast(msg || 'Posadas guardadas en vivo.');
+    return true;
+  } catch (err) {
+    showToast('No se pudo guardar Adviento. Revisa tu conexión.');
+    return false;
+  } finally {
+    advSaving = false;
+    renderAdvientoView();
+  }
+}
+
+function advPosadaSelectOptions(selectedNum) {
+  const cur = Number(selectedNum) || 0;
+  let opts = `<option value="0" ${cur === 0 ? 'selected' : ''}>Actividad general (sin liturgia de posada)</option>`;
+  for (let i = 1; i <= 9; i++) {
+    const lit = ADV_POSADAS_LITURGIA[i];
+    opts += `<option value="${i}" ${cur === i ? 'selected' : ''}>${esc(lit.nombre)} (${esc(lit.lectura)})</option>`;
+  }
+  return opts;
+}
+
+function advRenderPosadaGuia(active) {
+  const pNum = advResolvePosadaNum(active);
+  const lit = pNum > 0 ? ADV_POSADAS_LITURGIA[pNum] : null;
+  const coordSelect = coordUI() && !advEditing ? `
+    <div style="display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:14px;background:#EEF4FF;border:1px solid #BFDBFE">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <label for="adv-quick-posada" style="font-size:13px;font-weight:800;color:var(--navy)">Posada de este día:</label>
+        <select id="adv-quick-posada" data-adv-quick-posada="${esc(active.id)}" style="flex:1;min-width:210px;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:#fff;font:inherit;font-size:13.5px;font-weight:600">
+          ${advPosadaSelectOptions(pNum)}
+        </select>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <label for="adv-quick-casa" style="font-size:13px;font-weight:800;color:var(--navy)">Casa anfitriona:</label>
+        <input id="adv-quick-casa" type="text" value="${esc(active.casaNombre || '')}" placeholder="Ej. Casa de Valeria" style="flex:1;min-width:190px;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:#fff;font:inherit;font-size:13.5px">
+        <button type="button" class="btn btn-primary btn-sm" data-adv-quick-casa-save="${esc(active.id)}">Guardar casa</button>
+      </div>
+    </div>` : '';
+
+  const pairsHtml = ADV_PETICION_PARES.map((p) => `
+    <div class="adv-turn-pair">
+      <div class="adv-bubble afuera"><span class="adv-speaker">Afuera</span>\n${esc(p.afuera)}</div>
+      <div class="adv-bubble adentro"><span class="adv-speaker">Adentro</span>\n${esc(p.adentro)}</div>
+    </div>`).join('');
+
+  const guionHtml = ADV_POSADAS_GUION.map((g, i) => `
+    <div style="padding:10px 12px;border-radius:12px;background:var(--paper);border:1px solid var(--line)">
+      <strong style="color:var(--royal);font-size:14px">${i + 1}. ${esc(g.titulo)}</strong>
+      <p style="margin:4px 0 0;font-size:14px;line-height:1.55;white-space:pre-line;color:var(--ink)">${esc(g.texto)}</p>
+    </div>`).join('');
+
+  const litHtml = lit ? `
+    <div class="adv-reading">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+        <span class="adv-day">${esc(lit.nombre)}</span>
+        <strong style="color:var(--royal);font-size:14px">📖 Lectura: ${esc(lit.lectura)}</strong>
+      </div>
+      <h4 style="margin:6px 0 4px;color:var(--navy);font-size:14.5px">Reflexión (${esc(lit.autor)})</h4>
+      <p style="margin:0 0 12px;color:var(--ink)">${esc(lit.reflexion)}</p>
+      <h4 style="margin:8px 0 4px;color:var(--navy);font-size:14.5px">Oración Universal</h4>
+      <p style="margin:0;white-space:pre-line;color:var(--ink)">${esc(lit.oracion)}</p>
+    </div>` : `
+    <div class="adv-reading">
+      <p style="margin:0;color:var(--muted)">Este día está marcado como actividad general de diciembre. Si deseas rezar una de las Posadas este día, selecciona cuál en el editor o en el selector de coordinador.</p>
+    </div>`;
+
+  return `<section class="adv-lit-card" aria-label="Celebración de la Posada">
+    <div>
+      <span class="adv-day">${lit ? esc(lit.nombre) : 'Adviento en Duaca'}</span>
+      <h2 style="margin:6px 0 2px;font-size:19px;color:var(--navy)">Lo que se hace en esta Posada</h2>
+      <small style="color:var(--muted)">Las canciones fijas, la historia y el guión se mantienen todos los días; solo cambian la lectura, reflexión y oración universal de cada posada.</small>
+    </div>
+    ${coordSelect}
+    ${litHtml}
+    <details class="adv-det" open>
+      <summary>🎵 Canción inicial: Petición de Posada (Afuera y Adentro + Coro Tun, Tun)</summary>
+      <div class="adv-dialogue">
+        ${pairsHtml}
+        <div class="adv-coro-box">
+          <strong style="display:block;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px">Canto final todos los días · Solo el coro (Tun, Tun)</strong>
+          <div style="font-size:15px;font-weight:700;white-space:pre-line">${esc(ADV_TUN_TUN_CORO)}</div>
+        </div>
+        <small style="color:var(--muted)">Terminada la petición de Posada, una vez admitidos los peregrinos, se continúa con la convivencia fraterna.</small>
+      </div>
+    </details>
+    <details class="adv-det">
+      <summary>🙏 Guión para pedir posadas todos los días</summary>
+      <div style="display:flex;flex-direction:column;gap:8px">${guionHtml}</div>
+    </details>
+    <details class="adv-det">
+      <summary>📜 Historia de las Posadas y ¿Qué son y cómo se celebran?</summary>
+      <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.6;color:var(--ink)">
+        <div><strong>Historia de las Posadas:</strong><p style="margin:4px 0 0">${esc(ADV_POSADAS_HISTORIA.historia)}</p></div>
+        <div><strong>¿Qué son las posadas y cómo se celebran?:</strong><p style="margin:4px 0 0">${esc(ADV_POSADAS_HISTORIA.queSon)}</p></div>
+      </div>
+    </details>
+  </section>`;
+}
+
+function advRenderEditorPanel() {
+  const e = advEditing;
+  const pNum = advResolvePosadaNum(e);
+  const placeOpts = `<option value="">Elegir lugar conocido de Duaca…</option>` +
+    DUACA_LUGARES.map((l) => `<option value="${esc(l.id)}">${esc(l.nombre)}</option>`).join('');
+  const refCoordTxt = (Number.isFinite(Number(e.refLat)) && Number.isFinite(Number(e.refLng)))
+    ? `${e.refLat}, ${e.refLng}` : '';
+  const casaCoordTxt = (Number.isFinite(Number(e.casaLat)) && Number.isFinite(Number(e.casaLng)))
+    ? `${e.casaLat}, ${e.casaLng}` : '';
+  const stopsHtml = (e.paradas || []).map((st, idx) => {
+    const sc = (Number.isFinite(Number(st.lat)) && Number.isFinite(Number(st.lng))) ? `${st.lat}, ${st.lng}` : '';
+    return `<div class="enc-builder-q" style="gap:8px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <strong style="font-size:13px">Parada intermedia ${idx + 1}</strong>
+        <button type="button" class="btn btn-ghost btn-sm" data-adv-del-stop="${idx}">Quitar</button>
+      </div>
+      <div class="field-row" style="gap:8px">
+        <input id="adv-f-stop-n-${idx}" type="text" value="${esc(st.nombre || '')}" placeholder="Lugar de parada" style="flex:2">
+        <input id="adv-f-stop-h-${idx}" type="time" value="${esc(st.hora || '')}" style="flex:1">
+      </div>
+      <div class="field-row" style="gap:8px">
+        <input id="adv-f-stop-c-${idx}" type="text" value="${esc(sc)}" placeholder="Coordenadas o enlace Google Maps" style="flex:1">
+        <button type="button" class="btn btn-ghost btn-sm" data-adv-pick="stop-${idx}">${advPickMode === 'stop-' + idx ? 'Tocando mapa…' : 'Tocar en mapa'}</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  return `<div class="enc-q-card" style="margin-top:16px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+      <h3 style="margin:0;color:var(--navy)">${advItems.some((x) => x.id === e.id) ? 'Editar posada' : 'Nueva posada'}</h3>
+      <button type="button" class="btn btn-ghost btn-sm" data-adv-cancel-edit>Cancelar</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="field-row" style="gap:10px">
+        <div class="field" style="flex:1"><label>Día / etiqueta</label><input id="adv-f-dia" type="text" value="${esc(e.dia || '')}" placeholder="Ej. 15 dic · 1ª Posada"></div>
+        <div class="field" style="flex:1"><label>Fecha</label><input id="adv-f-fecha" type="date" value="${esc(e.fecha || '')}"></div>
+      </div>
+      <div class="field"><label>Posada asignada para este día (Lectura, Reflexión y Oración)</label><select id="adv-f-posada-num">${advPosadaSelectOptions(pNum)}</select></div>
+      <div class="field"><label>Nombre de la actividad / sector</label><input id="adv-f-titulo" type="text" value="${esc(e.titulo || '')}" placeholder="Ej. Posada en Urb. Menca de Leoni"></div>
+      <div class="field"><label>Indicaciones o notas</label><textarea id="adv-f-nota" rows="2" placeholder="Anfitrión, qué llevar, detalles…">${esc(e.nota || '')}</textarea></div>
+
+      <div class="enc-builder-q">
+        <strong style="color:var(--royal)">1. Punto de referencia (salida)</strong>
+        <select data-adv-preset="ref">${placeOpts}</select>
+        <div class="field-row" style="gap:8px">
+          <div class="field" style="flex:2"><label>Nombre del punto</label><input id="adv-f-ref-nombre" type="text" value="${esc(e.refNombre || '')}" placeholder="Ej. Plaza Bolívar de Duaca"></div>
+          <div class="field" style="flex:1"><label>Hora de llegada</label><input id="adv-f-ref-hora" type="time" value="${esc(e.refHora || '')}"></div>
+        </div>
+        <div class="field-row" style="gap:8px;align-items:flex-end">
+          <div class="field" style="flex:1"><label>Coordenadas o enlace Google Maps</label><input id="adv-f-ref-coord" type="text" value="${esc(refCoordTxt)}" placeholder="10.28358, -69.16178"></div>
+          <button type="button" class="btn ${advPickMode === 'ref' ? 'btn-primary' : 'btn-ghost'} btn-sm" data-adv-pick="ref">${advPickMode === 'ref' ? 'Toca el mapa…' : 'Elegir en mapa'}</button>
+        </div>
+      </div>
+
+      ${stopsHtml}
+      <div>
+        <button type="button" class="btn btn-ghost btn-sm" data-adv-add-stop>+ Agregar punto intermedio en la ruta</button>
+      </div>
+
+      <div class="enc-builder-q">
+        <strong style="color:#15803D">2. Casa o sitio de la actividad (llegada)</strong>
+        <select data-adv-preset="casa">${placeOpts}</select>
+        <div class="field-row" style="gap:8px">
+          <div class="field" style="flex:2"><label>Nombre de la casa / familia</label><input id="adv-f-casa-nombre" type="text" value="${esc(e.casaNombre || '')}" placeholder="Ej. Casa de Valeria"></div>
+          <div class="field" style="flex:1"><label>Hora de llegada</label><input id="adv-f-casa-hora" type="time" value="${esc(e.casaHora || '')}"></div>
+        </div>
+        <div class="field-row" style="gap:8px;align-items:flex-end">
+          <div class="field" style="flex:1"><label>Coordenadas o enlace Google Maps</label><input id="adv-f-casa-coord" type="text" value="${esc(casaCoordTxt)}" placeholder="Pega enlace de Maps o toca el mapa"></div>
+          <button type="button" class="btn ${advPickMode === 'casa' ? 'btn-primary' : 'btn-ghost'} btn-sm" data-adv-pick="casa">${advPickMode === 'casa' ? 'Toca el mapa…' : 'Elegir en mapa'}</button>
+        </div>
+      </div>
+
+      <div class="enc-builder-q">
+        <strong style="color:var(--navy)">3. Recorrido calle por calle (trazado manual en el mapa)</strong>
+        <small id="adv-ruta-editor-info" style="color:var(--muted)">${Array.isArray(e.rutaManual) && e.rutaManual.length >= 2 ? `Recorrido manual: ${e.rutaManual.length} puntos · ${Math.round(advCalcPathMeters(e.rutaManual))} m` : 'Opcional: si lo dejas vacío se usa la ruta automática. Pulsa "Trazar calle por calle" y toca esquina por esquina en el mapa.'}</small>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn ${advPickMode === 'ruta' ? 'btn-primary' : 'btn-ghost'} btn-sm" data-adv-pick="ruta">${advPickMode === 'ruta' ? 'Trazando en el mapa…' : 'Trazar calle por calle'}</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-adv-ruta-undo ${!(e.rutaManual && e.rutaManual.length) ? 'disabled' : ''}>Deshacer punto</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-adv-ruta-finish>Cerrar en la casa</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-adv-ruta-clear ${!(e.rutaManual && e.rutaManual.length) ? 'disabled' : ''}>Limpiar trazo</button>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end">
+        ${advItems.some((x) => x.id === e.id) ? `<button type="button" class="btn btn-ghost btn-sm" style="color:#DC2626" data-adv-del="${esc(e.id)}">Eliminar posada</button>` : ''}
+        <button type="button" class="btn btn-primary" data-adv-save ${advSaving ? 'disabled' : ''}>${advSaving ? 'Guardando…' : 'Guardar posada'}</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderAdvientoView() {
+  const root = $('#view-adviento');
+  if (!root) return;
+  const items = advSortedItems();
+  const hoyIso = advLocalIsoDate(0);
+  const mananaIso = advLocalIsoDate(1);
+  if (!advSelectedId || !items.some((x) => x.id === advSelectedId)) {
+    advSelectedId = advPickInitialSelected(items);
+  }
+  const activeRaw = items.find((x) => x.id === advSelectedId) || items[0] || null;
+  const active = advEditing || activeRaw;
+
+  const coordBar = coordUI() ? `
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+      <button type="button" class="btn btn-primary btn-sm" data-adv-new>+ Nueva actividad / posada</button>
+      <button type="button" class="btn btn-ghost btn-sm" data-adv-reset-tpl>Cargar todo diciembre (15–31 dic)</button>
+    </div>` : '';
+
+  const listHtml = items.length ? items.map((it) => {
+    const isSel = activeRaw && it.id === activeRaw.id && !advEditing;
+    const relTag = it.fecha === hoyIso
+      ? '<span class="adv-time-tag" style="background:#DCFCE7;color:#166534">Hoy</span>'
+      : (it.fecha === mananaIso ? '<span class="adv-time-tag" style="background:#DBEAFE;color:#1E40AF">Mañana</span>' : '');
+    const pNum = advResolvePosadaNum(it);
+    return `<button type="button" class="adv-item ${isSel ? 'active' : ''}" data-adv-sel="${esc(it.id)}">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          <span class="adv-day">${esc(it.dia || 'Posada')}</span>
+          ${relTag}
+        </div>
+        ${it.refHora ? `<span class="adv-time-tag">Salida ${esc(advFmtHora(it.refHora))}</span>` : ''}
+      </div>
+      <strong style="font-size:15.5px;color:var(--navy);line-height:1.3">${esc(it.titulo || 'Posada')}</strong>
+      <div style="font-size:13.5px;font-weight:700;color:#15803D">🏠 ${esc(it.casaNombre || 'Casa por confirmar')}</div>
+      <div style="font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;gap:2px">
+        <span>📅 ${esc(advFmtFecha(it.fecha))}${pNum ? ` · ${pNum}ª Posada` : ''}</span>
+        <span>📍 Punto ref.: ${esc(it.refNombre || 'Referencia')}</span>
+      </div>
+    </button>`;
+  }).join('') : `<div class="enc-q-card"><p style="margin:0;color:var(--muted)">Aún no hay posadas publicadas.</p></div>`;
+
+  let detailHtml = '';
+  if (active) {
+    const stops = advCollectStops(active);
+    const gmRoute = advGoogleMapsUrl(active, false);
+    const gmLive = advGoogleMapsUrl(active, true);
+    const geUrl = advGoogleEarthUrl(active);
+    const pickLabel = advPickMode === 'ref' ? 'el punto de referencia'
+      : (advPickMode === 'casa' ? 'la casa de la posada' : 'la parada intermedia');
+
+    const timelineHtml = stops.length ? `<div class="adv-timeline">
+      ${stops.map((st, idx) => {
+        const cls = st.kind === 'casa' ? 'casa' : (st.kind === 'stop' ? 'stop' : '');
+        const tag = st.kind === 'ref' ? 'Punto de referencia'
+          : (st.kind === 'casa' ? 'Casa / sitio de la actividad' : `Parada intermedia ${idx}`);
+        return `<div class="adv-step ${cls}">
+          <div class="adv-step-dot">${esc(st.label)}</div>
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <strong style="color:var(--navy);font-size:15px">${esc(st.nombre)}</strong>
+              ${st.hora ? `<span class="adv-time-tag">🕒 Llegada ${esc(advFmtHora(st.hora))}</span>` : ''}
+            </div>
+            <small style="color:var(--muted)">${esc(tag)} · ${st.lat.toFixed(5)}, ${st.lng.toFixed(5)}</small>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>` : '<p class="muted">Agrega coordenadas del punto de referencia y de la casa para ver los horarios y la ruta.</p>';
+
+    detailHtml = `
+      <div class="adv-map-card">
+        <div class="adv-map-bar">
+          <div>
+            <span class="adv-day">${esc(active.dia || 'Adviento')}</span>
+            <h2 style="margin:4px 0 2px;font-size:19px;color:var(--navy)">${esc(active.titulo || 'Posada')}</h2>
+            <small id="adv-route-meta" style="color:var(--muted)">Duaca · Mapa interactivo exclusivo del pueblo</small>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+            <button type="button" class="btn btn-sm ${advBaseLayer === 'calles' ? 'btn-primary' : 'btn-ghost'}" data-adv-layer="calles">Calles</button>
+            <button type="button" class="btn btn-sm ${advBaseLayer === 'satelite' ? 'btn-primary' : 'btn-ghost'}" data-adv-layer="satelite">Satélite</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-adv-center>Centrar</button>
+            ${coordUI() && !advEditing ? `<button type="button" class="btn btn-ghost btn-sm" data-adv-edit="${esc(active.id)}">Editar</button><button type="button" class="btn btn-ghost btn-sm" data-adv-dup="${esc(active.id)}">Duplicar</button>` : ''}
+          </div>
+        </div>
+        <div class="adv-map-box ${advPickMode ? 'picking' : ''}" id="adv-map-box">
+          ${advPickMode === 'ruta' ? `<div class="adv-pick-banner">
+            <span>Toca las calles/esquinas en Duaca (<b id="adv-ruta-banner-count">${Array.isArray(active.rutaManual) ? active.rutaManual.length : 0}</b> ptos)</span>
+            <button type="button" class="btn btn-ghost btn-sm" style="background:#fff;color:var(--navy);padding:2px 8px" data-adv-ruta-undo>Deshacer</button>
+            <button type="button" class="btn btn-primary btn-sm" style="padding:2px 10px" data-adv-pick-cancel>Listo</button>
+          </div>` : (advPickMode ? `<div class="adv-pick-banner">
+            <span>Toca en el mapa de Duaca para marcar ${esc(pickLabel)}</span>
+            <button type="button" class="btn btn-ghost btn-sm" style="background:#fff;color:var(--navy);padding:2px 8px" data-adv-pick-cancel>Cancelar</button>
+          </div>` : '')}
+        </div>
+        <div style="padding:16px 18px">
+          ${active.fecha ? `<div style="font-weight:700;color:var(--royal);margin-bottom:4px">📅 ${esc(advFmtFecha(active.fecha))}</div>` : ''}
+          ${active.nota ? `<p style="margin:0 0 12px;color:var(--muted);font-size:14px">${esc(active.nota)}</p>` : ''}
+          <h3 style="margin:8px 0 4px;font-size:15px;color:var(--navy)">Horario de llegada y recorrido</h3>
+          ${timelineHtml}
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">
+            <a class="btn btn-primary btn-sm" href="${esc(gmRoute)}" target="_blank" rel="noopener">Abrir ruta en Google Maps</a>
+            <a class="btn btn-ghost btn-sm" href="${esc(gmLive)}" target="_blank" rel="noopener">Cómo llegar desde mi ubicación</a>
+            <a class="btn btn-ghost btn-sm" href="${esc(geUrl)}" target="_blank" rel="noopener">Ver en Google Earth</a>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  root.innerHTML = `
+    <div class="adv-wrap">
+      <div class="page-head" style="margin-bottom:20px">
+        <div class="crumb"><button type="button" data-view-target="inicio">Inicio</button> / <span>Adviento y Posadas</span></div>
+        <h1>Adviento y Posadas en Duaca</h1>
+        <p class="lead">Toca una posada para ver la fecha, los horarios de llegada en el punto de referencia y la ruta interactiva dentro de Duaca.</p>
+        ${coordBar}
+      </div>
+      <div class="adv-grid">
+        <div class="adv-list">${listHtml}</div>
+        <div>
+          ${detailHtml}
+          ${active ? advRenderPosadaGuia(active) : ''}
+          ${advEditing && coordUI() ? advRenderEditorPanel() : ''}
+        </div>
+      </div>
+    </div>`;
+
+  if (active) advDrawRoute(active, !advPickMode);
+}
+
+document.addEventListener('change', async (e) => {
+  const quickPosEl = e.target.closest('[data-adv-quick-posada]');
+  if (quickPosEl && coordUI() && !advSaving) {
+    const id = quickPosEl.dataset.advQuickPosada;
+    const pNum = Number(quickPosEl.value) || 0;
+    const next = clone(advItems);
+    const idx = next.findIndex((x) => x.id === id);
+    if (idx >= 0) {
+      next[idx].posadaNum = pNum;
+      await advSaveAllToFirestore(next, pNum ? `Asignada la ${pNum}ª Posada a este día.` : 'Día actualizado sin liturgia de posada.');
+    }
+    return;
+  }
+  const presetEl = e.target.closest('[data-adv-preset]');
+  if (presetEl && advEditing) {
+    const place = DUACA_LUGARES.find((l) => l.id === presetEl.value);
+    if (!place) return;
+    advSyncEditingFromInputs();
+    if (presetEl.dataset.advPreset === 'ref') {
+      advEditing.refNombre = place.nombre;
+      advEditing.refLat = place.lat;
+      advEditing.refLng = place.lng;
+    } else if (presetEl.dataset.advPreset === 'casa') {
+      advEditing.casaNombre = place.nombre;
+      advEditing.casaLat = place.lat;
+      advEditing.casaLng = place.lng;
+    }
+    renderAdvientoView();
+    return;
+  }
+  const coordIn = e.target.closest('#adv-f-ref-coord, #adv-f-casa-coord, [id^="adv-f-stop-c-"]');
+  if (coordIn && advEditing) {
+    const parsed = advParseCoords(coordIn.value);
+    if (parsed) {
+      advSyncEditingFromInputs();
+      advDrawRoute(advEditing, true);
+    }
+  }
+});
+
+document.addEventListener('click', async (e) => {
+  const quickCasaBtn = e.target.closest('[data-adv-quick-casa-save]');
+  if (quickCasaBtn && coordUI() && !advSaving) {
+    e.preventDefault();
+    const id = quickCasaBtn.dataset.advQuickCasaSave;
+    const inp = $('#adv-quick-casa');
+    const casa = inp ? inp.value.trim() : '';
+    if (!casa) { showToast('Escribe el nombre de la casa o lugar.'); return; }
+    const next = clone(advItems);
+    const idx = next.findIndex((x) => x.id === id);
+    if (idx >= 0) {
+      next[idx].casaNombre = casa;
+      await advSaveAllToFirestore(next, `Casa actualizada a "${casa}".`);
+    }
+    return;
+  }
+  const sel = e.target.closest('[data-adv-sel]');
+  if (sel) {
+    e.preventDefault();
+    advEditing = null;
+    advPickMode = null;
+    advSelectedId = sel.dataset.advSel;
+    renderAdvientoView();
+    const mapCard = $('#view-adviento .adv-map-card');
+    if (mapCard && window.innerWidth <= 900) {
+      mapCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    return;
+  }
+
+  const layerBtn = e.target.closest('[data-adv-layer]');
+  if (layerBtn) {
+    e.preventDefault();
+    advSetBaseLayer(layerBtn.dataset.advLayer);
+    $$('[data-adv-layer]').forEach((b) => {
+      b.classList.toggle('btn-primary', b.dataset.advLayer === advBaseLayer);
+      b.classList.toggle('btn-ghost', b.dataset.advLayer !== advBaseLayer);
+    });
+    return;
+  }
+
+  if (e.target.closest('[data-adv-center]')) {
+    e.preventDefault();
+    const active = advEditing || advSortedItems().find((x) => x.id === advSelectedId);
+    if (active) advDrawRoute(active, true);
+    return;
+  }
+
+  if (e.target.closest('[data-adv-new]')) {
+    e.preventDefault();
+    if (!coordUI()) return;
+    advPickMode = null;
+    const usedDates = new Set(advItems.map((x) => x.fecha));
+    const anio = new Date().getMonth() === 11 ? new Date().getFullYear() : 2026;
+    let fechaLibre = advLocalIsoDate(1);
+    for (let d = 15; d <= 31; d++) {
+      const f = `${anio}-12-${String(d).padStart(2, '0')}`;
+      if (!usedDates.has(f)) { fechaLibre = f; break; }
+    }
+    const diaNum = Number(fechaLibre.slice(-2)) || (advItems.length + 1);
+    advEditing = {
+      id: 'posada-' + Date.now(),
+      dia: `${diaNum} dic · Posada`,
+      fecha: fechaLibre,
+      posadaNum: (diaNum >= 15 && diaNum <= 23) ? (diaNum - 14) : 1,
+      titulo: '',
+      nota: '',
+      refNombre: 'Plaza Bolívar de Duaca',
+      refHora: '17:30',
+      refLat: 10.28358,
+      refLng: -69.16178,
+      paradas: [],
+      casaNombre: '',
+      casaHora: '18:00',
+      casaLat: 10.28644,
+      casaLng: -69.16148
+    };
+    renderAdvientoView();
+    return;
+  }
+
+  const editBtn = e.target.closest('[data-adv-edit]');
+  if (editBtn) {
+    e.preventDefault();
+    if (!coordUI()) return;
+    const found = advItems.find((x) => x.id === editBtn.dataset.advEdit);
+    if (!found) return;
+    advPickMode = null;
+    advEditing = clone(found);
+    if (!Array.isArray(advEditing.paradas)) advEditing.paradas = [];
+    renderAdvientoView();
+    return;
+  }
+
+  const dupBtn = e.target.closest('[data-adv-dup]');
+  if (dupBtn) {
+    e.preventDefault();
+    if (!coordUI()) return;
+    const found = advItems.find((x) => x.id === dupBtn.dataset.advDup);
+    if (!found) return;
+    advPickMode = null;
+    advEditing = clone(found);
+    advEditing.id = 'posada-' + Date.now();
+    advEditing.titulo = (advEditing.titulo || 'Posada') + ' (copia)';
+    if (!Array.isArray(advEditing.paradas)) advEditing.paradas = [];
+    renderAdvientoView();
+    return;
+  }
+
+  if (e.target.closest('[data-adv-cancel-edit]')) {
+    e.preventDefault();
+    advEditing = null;
+    advPickMode = null;
+    renderAdvientoView();
+    return;
+  }
+
+  const pickBtn = e.target.closest('[data-adv-pick]');
+  if (pickBtn && advEditing) {
+    e.preventDefault();
+    advSyncEditingFromInputs();
+    const target = pickBtn.dataset.advPick;
+    advPickMode = advPickMode === target ? null : target;
+    if (advPickMode === 'ruta') {
+      if (!Array.isArray(advEditing.rutaManual)) advEditing.rutaManual = [];
+      if (!advEditing.rutaManual.length && advIsValidDuacaCoord(Number(advEditing.refLat), Number(advEditing.refLng))) {
+        advEditing.rutaManual.push({ lat: Number(advEditing.refLat), lng: Number(advEditing.refLng) });
+      }
+      const mapCard = $('#view-adviento .adv-map-card');
+      if (mapCard) mapCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    renderAdvientoView();
+    return;
+  }
+
+  if (e.target.closest('[data-adv-ruta-undo]') && advEditing) {
+    e.preventDefault();
+    advSyncEditingFromInputs();
+    if (Array.isArray(advEditing.rutaManual) && advEditing.rutaManual.length) {
+      advEditing.rutaManual.pop();
+    }
+    renderAdvientoView();
+    return;
+  }
+
+  if (e.target.closest('[data-adv-ruta-finish]') && advEditing) {
+    e.preventDefault();
+    advSyncEditingFromInputs();
+    if (!Array.isArray(advEditing.rutaManual)) advEditing.rutaManual = [];
+    if (advIsValidDuacaCoord(Number(advEditing.casaLat), Number(advEditing.casaLng))) {
+      advEditing.rutaManual.push({ lat: Number(advEditing.casaLat), lng: Number(advEditing.casaLng) });
+      advPickMode = null;
+      showToast('Recorrido cerrado en la casa.');
+    } else {
+      showToast('Primero define las coordenadas de la casa.');
+    }
+    renderAdvientoView();
+    return;
+  }
+
+  if (e.target.closest('[data-adv-ruta-clear]') && advEditing) {
+    e.preventDefault();
+    advSyncEditingFromInputs();
+    advEditing.rutaManual = [];
+    if (advPickMode === 'ruta') advPickMode = null;
+    showToast('Trazo manual limpiado.');
+    renderAdvientoView();
+    return;
+  }
+
+  if (e.target.closest('[data-adv-pick-cancel]')) {
+    e.preventDefault();
+    advPickMode = null;
+    renderAdvientoView();
+    return;
+  }
+
+  if (e.target.closest('[data-adv-add-stop]') && advEditing) {
+    e.preventDefault();
+    advSyncEditingFromInputs();
+    if (!Array.isArray(advEditing.paradas)) advEditing.paradas = [];
+    advEditing.paradas.push({ nombre: 'Punto de encuentro', hora: '17:45', lat: 10.2845, lng: -69.1612 });
+    renderAdvientoView();
+    return;
+  }
+
+  const delStopBtn = e.target.closest('[data-adv-del-stop]');
+  if (delStopBtn && advEditing) {
+    e.preventDefault();
+    advSyncEditingFromInputs();
+    const idx = Number(delStopBtn.dataset.advDelStop);
+    if (Array.isArray(advEditing.paradas)) advEditing.paradas.splice(idx, 1);
+    if (advPickMode === 'stop-' + idx) advPickMode = null;
+    renderAdvientoView();
+    return;
+  }
+
+  if (e.target.closest('[data-adv-save]') && advEditing) {
+    e.preventDefault();
+    if (!coordUI() || advSaving) return;
+    advSyncEditingFromInputs();
+    if (!advEditing.titulo) { showToast('Escribe el nombre de la posada.'); return; }
+    const next = clone(advItems);
+    const idx = next.findIndex((x) => x.id === advEditing.id);
+    const savedId = advEditing.id;
+    const itemToSave = clone(advEditing);
+    if (idx >= 0) next[idx] = itemToSave; else next.push(itemToSave);
+    advEditing = null;
+    advPickMode = null;
+    advSelectedId = savedId;
+    await advSaveAllToFirestore(next, 'Posada guardada en vivo.');
+    return;
+  }
+
+  const delBtn = e.target.closest('[data-adv-del]');
+  if (delBtn) {
+    e.preventDefault();
+    if (!coordUI() || advSaving) return;
+    const next = advItems.filter((x) => x.id !== delBtn.dataset.advDel);
+    advEditing = null;
+    advPickMode = null;
+    advSelectedId = next[0] ? next[0].id : '';
+    await advSaveAllToFirestore(next, 'Posada eliminada.');
+    return;
+  }
+
+  if (e.target.closest('[data-adv-reset-tpl]')) {
+    e.preventDefault();
+    if (!coordUI() || advSaving) return;
+    const tpl = advDefaultTemplate();
+    advEditing = null;
+    advPickMode = null;
+    advSelectedId = advPickInitialSelected(tpl);
+    await advSaveAllToFirestore(tpl, 'Calendario de diciembre (15–31 dic) cargado en vivo.');
   }
 });
 

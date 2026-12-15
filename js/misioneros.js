@@ -10,12 +10,18 @@ export const TOPE_SESION_SEG = 3 * 3600;
 /* Bonificación máxima que puede dar un solo aviso de un juego sin registro propio */
 const TOPE_PARTIDA = 200;
 
-/* Curva exponencial: cada nivel exige bastante más que el anterior (≈10 h, 60 h y 300 h de juego) */
+/* Curva exponencial: 10 rangos progresivos cada vez más exigentes */
 export const NIVELES = [
   { id: 1, nombre: 'Misionero novato', desde: 0 },
   { id: 2, nombre: 'Misionero fiel', desde: 1000 },
   { id: 3, nombre: 'Misionero entregado', desde: 6000 },
   { id: 4, nombre: 'Misionero de la Consolata', desde: 30000 },
+  { id: 5, nombre: 'Testigo del Evangelio', desde: 75000 },
+  { id: 6, nombre: 'Discípulo en salida', desde: 150000 },
+  { id: 7, nombre: 'Heraldo de esperanza', desde: 300000 },
+  { id: 8, nombre: 'Pilar de la misión', desde: 600000 },
+  { id: 9, nombre: 'Embajador de Cristo', desde: 1000000 },
+  { id: 10, nombre: 'Apóstol de la Consolata', desde: 1800000 },
 ];
 
 /* Juegos que dan bonificación. «tope» limita lo que suma un solo aviso del juego. */
