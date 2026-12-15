@@ -3529,18 +3529,12 @@ function listaRankingMiembros(modo) {
     .filter((x) => (modo === 'huir' ? x.huir > 0 : !x.sinCuenta || x.ptsMis > 0))
     .sort((a, b) => (b[key] - a[key]) || a.nombre.localeCompare(b.nombre, 'es'));
 }
-function renderComparativaHtml() {
-  if (!currentUser) {
-    return `<section class="rank-box" aria-label="Comparativa y rankings">
-      <div class="rank-head"><h2>🏆 Comparativa misionera</h2></div>
-      <p class="body" style="margin:0 0 12px">Inicia sesión para ver quién va de primero en puntos misioneros y aparecer en el ranking de <b>Huyendo del pecado</b>.</p>
-      <button type="button" class="btn btn-primary btn-sm" data-open-auth>Entrar para participar</button>
-    </section>`;
-  }
+function openRankingModal() {
+  if (!currentUser) { openAuthModal(); return; }
   const esHuir = rankingJuegoTab === 'huir';
   const lista = listaRankingMiembros(rankingJuegoTab);
   const tope = Math.max(1, lista.length ? (esHuir ? lista[0].huir : lista[0].ptsMis) : 1);
-  const lim = rankingMostrarTodos ? lista.length : 10;
+  const lim = rankingMostrarTodos ? lista.length : 15;
   const visibles = lista.slice(0, lim);
   const miPos = lista.findIndex((x) => x.mio);
   const medalla = (i) => (i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}`);
@@ -3554,30 +3548,30 @@ function renderComparativaHtml() {
       <div class="rank-meta"><b>${esc(x.nombre)}${x.mio ? ' (Tú)' : ''}</b><small>${esc(sub)}</small><div class="rank-bar"><i style="width:${pct}%"></i></div></div>
       <div class="rank-val">${val.toLocaleString('es-VE')}<small>${esHuir ? 'pts' : 'pts mis.'}</small></div>
     </div>`;
-  }).join('') : `<p class="body" style="margin:6px 0">${esHuir ? 'Aún nadie ha registrado récord en Huyendo del pecado. ¡Juega una partida para estrenar la tabla!' : 'Todavía no hay puntos misioneros registrados.'}</p>`;
+  }).join('') : `<p class="body" style="padding:18px;text-align:center">${esHuir ? 'Aún nadie ha registrado récord en Huyendo del pecado.' : 'Todavía no hay puntos misioneros registrados.'}</p>`;
   const miTexto = miPos >= 0 ? `Tu puesto actual: #${miPos + 1} de ${lista.length}` : (esHuir ? 'Juega una partida para entrar al top' : '');
-  return `<section class="rank-box" id="comparativa-juegos" aria-label="Comparativa y rankings">
-    <div class="rank-head">
-      <h2>🏆 ${esHuir ? 'Ranking · Huyendo del pecado' : 'Comparativa de puntos misioneros'}</h2>
-      <div class="rank-tabs" role="tablist">
-        <button type="button" class="rank-tab${!esHuir ? ' on' : ''}" data-rank-tab="misioneros" aria-selected="${!esHuir}">★ Puntos misioneros</button>
-        <button type="button" class="rank-tab${esHuir ? ' on' : ''}" data-rank-tab="huir" aria-selected="${esHuir}">🛷 Top Huyendo del pecado</button>
+  openModal(`<div class="overlay overlay-sheet" role="dialog" aria-modal="true" aria-labelledby="rk-t">
+    <div class="sheet sheet-auto" style="max-width:540px">
+      <div class="chat-top notif-head">
+        <div><b id="rk-t" style="font-size:19px;display:block">🏆 Ranking de puntos</b><small style="font-size:12.5px">${esc(miTexto || 'Comparativa en vivo de JUMA')}</small></div>
+        <button type="button" class="x-btn" data-close aria-label="Cerrar">${ic('x')}</button>
       </div>
-    </div>
-    <div class="rank-list">${filas}</div>
-    <div class="rank-foot">
-      <span>${esc(miTexto)}${esHuir ? ' · Más rankings por juego próximamente' : ''}</span>
-      ${lista.length > 10 ? `<button type="button" class="btn btn-soft btn-sm" data-rank-todos>${rankingMostrarTodos ? 'Ver top 10' : `Ver todos (${lista.length})`}</button>` : ''}
-    </div>
-  </section>`;
+      <div style="padding:14px 16px 20px">
+        <div class="rank-tabs" role="tablist" style="width:100%;margin-bottom:14px">
+          <button type="button" class="rank-tab${!esHuir ? ' on' : ''}" style="flex:1" data-rank-tab="misioneros" aria-selected="${!esHuir}">★ Puntos misioneros</button>
+          <button type="button" class="rank-tab${esHuir ? ' on' : ''}" style="flex:1" data-rank-tab="huir" aria-selected="${esHuir}">🛷 Huyendo del pecado</button>
+        </div>
+        <div class="rank-list" style="max-height:54vh;overflow:auto;padding-right:2px">${filas}</div>
+        ${lista.length > 15 ? `<div class="rank-foot"><span></span><button type="button" class="btn btn-soft btn-sm" data-rank-todos>${rankingMostrarTodos ? 'Ver top 15' : `Ver todos (${lista.length})`}</button></div>` : ''}
+      </div>
+    </div></div>`, 'ranking');
 }
 function renderJuegosView() {
   const el = $('#view-juegos'); if (!el) return;
   el.innerHTML = `<div class="wrap lib-wrap">
     <p class="eyebrow">Juegos JUMA</p>
     <h1 class="h-display h-lg">Juegos para compartir</h1>
-    <p class="body" style="max-width:56ch;margin:10px 0 22px">Juega, aprende de la fe y de la misión, sube tus rangos misioneros y compite sanamente con el grupo.</p>
-    ${renderComparativaHtml()}
+    <p class="body" style="max-width:56ch;margin:10px 0 28px">Juega, aprende de la fe y de la misión, y suma puntos misioneros que aparecen en tu perfil.</p>
     <div class="lib-grid">
       <article class="lib-card">
         <div class="lib-cover con-img" style="--bk:#1F4FB0;background-image:url(juegos/portadas/camino.jpg)" role="img" aria-label="Portada de Camino del misionero"><b>Camino del misionero</b></div>
@@ -3616,8 +3610,8 @@ function renderJuegosView() {
       </article>
       <article class="lib-card">
         <div class="lib-cover con-img" style="--bk:#3B2A5E;background-image:url(juegos/portadas/huyendo.jpg)" role="img" aria-label="Portada de Huyendo del pecado"><b>Huyendo del pecado</b></div>
-        <div class="lib-info"><h2>Huyendo del pecado</h2><small>Edición Navidad · 6 corredores · patinetas · Ranking</small><p>Corre bajo la nieve con los santos y Santa Claus, huye del Grinch, compra patinetas y compite en el top.</p>
-        <div class="lib-actions"><button type="button" class="btn btn-primary btn-sm" data-jugar-juego="juegos/huyendo-del-pecado.html">${ic('gamepad')}Jugar</button><button type="button" class="btn btn-soft btn-sm" data-ver-ranking-huir>🏆 Ver top</button></div></div>
+        <div class="lib-info"><h2>Huyendo del pecado</h2><small>Edición Navidad · 6 corredores · patinetas · ¡Nuevo!</small><p>Corre bajo la nieve con los santos y Santa Claus, huye del Grinch, compra patinetas y recoge la gracia.</p>
+        <button type="button" class="btn btn-primary btn-sm" data-jugar-juego="juegos/huyendo-del-pecado.html">${ic('gamepad')}Jugar</button></div>
       </article>
       <article class="lib-card">
         <div class="lib-cover con-img" style="--bk:#17675C;background-image:url(juegos/portadas/rueda.jpg)" role="img" aria-label="Portada de Rueda y pinta"><b>Rueda y pinta</b></div>
@@ -3660,16 +3654,10 @@ function abrirJuego(url) {
 }
 document.addEventListener('click', (e) => {
   const j = e.target.closest('[data-jugar-juego]'); if (j) { abrirJuego(j.dataset.jugarJuego); return; }
+  if (e.target.closest('[data-open-ranking]')) { openRankingModal(); return; }
   const rt = e.target.closest('[data-rank-tab]');
-  if (rt) { rankingJuegoTab = rt.dataset.rankTab; rankingMostrarTodos = false; renderJuegosView(); return; }
-  if (e.target.closest('[data-rank-todos]')) { rankingMostrarTodos = !rankingMostrarTodos; renderJuegosView(); return; }
-  if (e.target.closest('[data-ver-ranking-huir]')) {
-    rankingJuegoTab = 'huir'; renderJuegosView();
-    const box = document.getElementById('comparativa-juegos');
-    if (box) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    return;
-  }
-  if (e.target.closest('#view-juegos [data-open-auth]')) { openAuthModal(); }
+  if (rt) { rankingJuegoTab = rt.dataset.rankTab; rankingMostrarTodos = false; openRankingModal(); return; }
+  if (e.target.closest('[data-rank-todos]')) { rankingMostrarTodos = !rankingMostrarTodos; openRankingModal(); return; }
 });
 /* El juego envía sus puntos misioneros y su puntaje récord; se guardan en miembros/{uid} */
 window.addEventListener('message', (e) => {
@@ -3687,7 +3675,10 @@ function barraMisionerHtml() {
   return `<section class="mis-card" aria-label="Puntos misioneros">
     <div class="mis-top"><b class="mis-nivel" id="mis-nivel">${esc(e.nivel.nombre)}</b><span class="mis-pts"><b id="mis-pts">${e.pts.toLocaleString('es-VE')}</b> pts</span></div>
     <div class="mis-bar" role="progressbar" aria-label="Avance al siguiente nivel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(e.nivel.progreso * 100)}"><i id="mis-fill" style="width:${(e.nivel.progreso * 100).toFixed(1)}%"></i></div>
-    <small id="mis-next">${textoMisionero(e)}</small>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:4px">
+      <small id="mis-next">${textoMisionero(e)}</small>
+      <button type="button" class="btn btn-soft btn-sm" style="min-height:30px;padding:0 10px;font-size:12px" data-open-ranking>🏆 Ver ranking de puntos</button>
+    </div>
   </section>`;
 }
 function textoMisionero(e) {
@@ -3720,7 +3711,7 @@ function guardarPuntosMisioneros(total, forzar) {
     .then(() => { try { if (localStorage.getItem(CLAVE_PEND(uid)) === String(total)) localStorage.removeItem(CLAVE_PEND(uid)); } catch (e) {} })
     .catch(() => { ultimoEnvioPuntos = -1; });
   const yo = (miembros || []).find((x) => x && x.uid === uid);
-  if (yo) { yo.puntosMisioneros = Math.max(Number(yo.puntosMisioneros) || 0, total); if (currentSection === 'juegos') renderJuegosView(); }
+  if (yo) { yo.puntosMisioneros = Math.max(Number(yo.puntosMisioneros) || 0, total); if (modalKey === 'ranking') openRankingModal(); }
 }
 function guardarPuntajeJuego(juegoId, mejor) {
   const pts = Math.floor(Number(mejor) || 0);
@@ -3733,7 +3724,7 @@ function guardarPuntajeJuego(juegoId, mejor) {
   const yo = (miembros || []).find((x) => x && x.uid === uid);
   if (yo) {
     yo.puntajesJuegos = Object.assign({}, yo.puntajesJuegos || {}, { [juegoId]: pts });
-    if (currentSection === 'juegos') renderJuegosView();
+    if (modalKey === 'ranking') openRankingModal();
   }
   if (!fb || !fb.setDoc || !fb.db || navigator.onLine === false) return;
   fb.setDoc(fb.doc(fb.db, 'miembros', uid), { puntajesJuegos: { [juegoId]: pts } }, { merge: true }).catch(() => {});
@@ -5228,8 +5219,8 @@ function iniciarEscuchasDeMiembro() {
       snap.forEach((docu) => arr.push(Object.assign({ uid: docu.id }, docu.data())));
       miembros = arr;
       if (modalKey === 'friends') openFriendsModal();
+      if (modalKey === 'ranking') openRankingModal();
       if (currentSection === 'comunidad') renderComunidadView();
-      if (currentSection === 'juegos') renderJuegosView();
       if (modalKey === 'chat' && chatChannel === 'dm' && !chatDmTarget) repaintChat();
       refreshBadges();
     }, () => {});
@@ -5373,7 +5364,10 @@ async function initFirebase() {
           const data = snap.data() || {};
           if (Array.isArray(data.items)) {
             advItems = data.items;
-            if (!advSelectedId && advItems.length) advSelectedId = advItems[0].id;
+            const sorted = advSortedItems();
+            if (!advSelectedId || !sorted.some((x) => x.id === advSelectedId)) {
+              advSelectedId = sorted[0] ? sorted[0].id : '';
+            }
             if (currentSection === 'adviento' && typeof advEditing !== 'undefined' && !advEditing && typeof renderAdvientoView === 'function') {
               renderAdvientoView();
             }
@@ -9948,15 +9942,14 @@ function advDefaultTemplate() {
 
 function advPickInitialSelected(items) {
   if (!items || !items.length) return '';
-  const hoy = advLocalIsoDate(0);
-  const next = items.find((x) => String(x.fecha || '') >= hoy);
-  return (next || items[0]).id;
+  return items[0].id;
 }
 
-let advItems = advDefaultTemplate();
-let advSelectedId = advPickInitialSelected(advItems);
+let advItems = [];
+let advSelectedId = '';
 let advEditing = null;
-let advPickMode = null; /* 'ref' | 'casa' | 'stop-N' | null */
+let advPickMode = null; /* 'ref' | 'casa' | null */
+let advMapOpen = false;
 let advBaseLayer = 'calles'; /* 'calles' | 'satelite' */
 let advSaving = false;
 let advMap = null;
@@ -9964,6 +9957,9 @@ let advTileLayer = null;
 let advRouteGroup = null;
 let advRouteReqId = 0;
 const advRouteCache = new Map();
+function advDestroyMap() {
+  if (advMap) { try { advMap.remove(); } catch (e) {} advMap = null; advTileLayer = null; advRouteGroup = null; }
+}
 
 function advIsValidDuacaCoord(lat, lng) {
   return Number.isFinite(lat) && Number.isFinite(lng) &&
@@ -10423,42 +10419,45 @@ function advResolvePosadaNum(item) {
 }
 
 function advSortedItems() {
-  return [...advItems].sort((a, b) => String(a.fecha || '').localeCompare(String(b.fecha || '')));
+  const ahora = new Date();
+  const hoy = advLocalIsoDate(0);
+  const hhmm = `${String(ahora.getHours()).padStart(2, '0')}:${String(ahora.getMinutes()).padStart(2, '0')}`;
+  const key = (x) => `${String(x.fecha || '9999-12-31')} ${String(x.refHora || x.casaHora || '23:59')}`;
+  const esProxima = (x) => {
+    const f = String(x.fecha || '');
+    if (!f) return true;
+    if (f > hoy) return true;
+    if (f < hoy) return false;
+    const hFin = String(x.casaHora || x.refHora || '23:59');
+    return hFin >= hhmm;
+  };
+  return [...advItems].sort((a, b) => {
+    const pa = esProxima(a), pb = esProxima(b);
+    if (pa !== pb) return pa ? -1 : 1;
+    return pa ? key(a).localeCompare(key(b)) : key(b).localeCompare(key(a));
+  });
 }
 
 function advSyncEditingFromInputs() {
   if (!advEditing) return;
   const g = (id) => { const el = $('#' + id); return el ? el.value : undefined; };
-  const dia = g('adv-f-dia'); if (dia !== undefined) advEditing.dia = dia.trim();
-  const fecha = g('adv-f-fecha'); if (fecha !== undefined) advEditing.fecha = fecha.trim();
+  const fecha = g('adv-f-fecha');
+  if (fecha !== undefined) {
+    advEditing.fecha = fecha.trim();
+    if (advEditing.fecha) {
+      const partes = advEditing.fecha.split('-');
+      const meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+      const d = Number(partes[2]), m = Number(partes[1]);
+      if (d && m) advEditing.dia = `${d} ${meses[m - 1] || ''}`.trim();
+    }
+  }
   const posNum = g('adv-f-posada-num'); if (posNum !== undefined) advEditing.posadaNum = Number(posNum) || 0;
   const titulo = g('adv-f-titulo'); if (titulo !== undefined) advEditing.titulo = titulo.trim();
   const nota = g('adv-f-nota'); if (nota !== undefined) advEditing.nota = nota.trim();
   const refN = g('adv-f-ref-nombre'); if (refN !== undefined) advEditing.refNombre = refN.trim();
   const refH = g('adv-f-ref-hora'); if (refH !== undefined) advEditing.refHora = refH.trim();
-  const refC = g('adv-f-ref-coord');
-  if (refC !== undefined) {
-    const p = advParseCoords(refC);
-    if (p) { advEditing.refLat = p.lat; advEditing.refLng = p.lng; }
-  }
   const casaN = g('adv-f-casa-nombre'); if (casaN !== undefined) advEditing.casaNombre = casaN.trim();
   const casaH = g('adv-f-casa-hora'); if (casaH !== undefined) advEditing.casaHora = casaH.trim();
-  const casaC = g('adv-f-casa-coord');
-  if (casaC !== undefined) {
-    const p = advParseCoords(casaC);
-    if (p) { advEditing.casaLat = p.lat; advEditing.casaLng = p.lng; }
-  }
-  if (Array.isArray(advEditing.paradas)) {
-    advEditing.paradas.forEach((st, idx) => {
-      const sn = g(`adv-f-stop-n-${idx}`); if (sn !== undefined) st.nombre = sn.trim();
-      const sh = g(`adv-f-stop-h-${idx}`); if (sh !== undefined) st.hora = sh.trim();
-      const sc = g(`adv-f-stop-c-${idx}`);
-      if (sc !== undefined) {
-        const p = advParseCoords(sc);
-        if (p) { st.lat = p.lat; st.lng = p.lng; }
-      }
-    });
-  }
 }
 
 async function advSaveAllToFirestore(nextItems, msg) {
@@ -10494,20 +10493,20 @@ function advPosadaSelectOptions(selectedNum) {
 }
 
 function advRenderPosadaGuia(active) {
-  const pNum = advResolvePosadaNum(active);
+  const pNum = active ? advResolvePosadaNum(active) : 0;
   const lit = pNum > 0 ? ADV_POSADAS_LITURGIA[pNum] : null;
-  const coordSelect = coordUI() && !advEditing ? `
-    <div style="display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:14px;background:#EEF4FF;border:1px solid #BFDBFE">
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+  const coordSelect = active && coordUI() && !advEditing ? `
+    <div style="display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:14px;background:#EEF4FF;border:1px solid #BFDBFE">
+      <div style="display:flex;flex-direction:column;gap:5px">
         <label for="adv-quick-posada" style="font-size:13px;font-weight:800;color:var(--navy)">Posada de este día:</label>
-        <select id="adv-quick-posada" data-adv-quick-posada="${esc(active.id)}" style="flex:1;min-width:210px;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:#fff;font:inherit;font-size:13.5px;font-weight:600">
+        <select id="adv-quick-posada" data-adv-quick-posada="${esc(active.id)}" style="width:100%;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:#fff;font:inherit;font-size:13.5px;font-weight:600">
           ${advPosadaSelectOptions(pNum)}
         </select>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-        <label for="adv-quick-casa" style="font-size:13px;font-weight:800;color:var(--navy)">Casa anfitriona:</label>
-        <input id="adv-quick-casa" type="text" value="${esc(active.casaNombre || '')}" placeholder="Ej. Casa de Valeria" style="flex:1;min-width:190px;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:#fff;font:inherit;font-size:13.5px">
-        <button type="button" class="btn btn-primary btn-sm" data-adv-quick-casa-save="${esc(active.id)}">Guardar casa</button>
+        <label for="adv-quick-casa" style="font-size:13px;font-weight:800;color:var(--navy);width:100%">Casa anfitriona:</label>
+        <input id="adv-quick-casa" type="text" value="${esc(active.casaNombre || '')}" placeholder="Ej. Casa de Valeria" style="flex:1 1 160px;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:#fff;font:inherit;font-size:13.5px">
+        <button type="button" class="btn btn-primary btn-sm" data-adv-quick-casa-save="${esc(active.id)}">Guardar</button>
       </div>
     </div>` : '';
 
@@ -10541,13 +10540,19 @@ function advRenderPosadaGuia(active) {
   return `<section class="adv-lit-card" aria-label="Celebración de la Posada">
     <div>
       <span class="adv-day">${lit ? esc(lit.nombre) : 'Adviento en Duaca'}</span>
-      <h2 style="margin:6px 0 2px;font-size:19px;color:var(--navy)">Lo que se hace en esta Posada</h2>
-      <small style="color:var(--muted)">Las canciones fijas, la historia y el guión se mantienen todos los días; solo cambian la lectura, reflexión y oración universal de cada posada.</small>
+      <h2 style="margin:6px 0 2px;font-size:19px;color:var(--navy)">Cómo se celebra la Posada</h2>
+      <small style="color:var(--muted)">Primero se recuerda la historia y el sentido de las Posadas, luego el canto y el guión de cada día, y finalmente la lectura y oración del día.</small>
     </div>
     ${coordSelect}
-    ${litHtml}
     <details class="adv-det" open>
-      <summary>🎵 Canción inicial: Petición de Posada (Afuera y Adentro + Coro Tun, Tun)</summary>
+      <summary>📜 1. Historia de las Posadas · ¿Qué son y cómo se celebran?</summary>
+      <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.6;color:var(--ink)">
+        <div><strong>Historia de las Posadas:</strong><p style="margin:4px 0 0">${esc(ADV_POSADAS_HISTORIA.historia)}</p></div>
+        <div><strong>¿Qué son las posadas y cómo se celebran?:</strong><p style="margin:4px 0 0">${esc(ADV_POSADAS_HISTORIA.queSon)}</p></div>
+      </div>
+    </details>
+    <details class="adv-det">
+      <summary>🎵 2. Canción inicial: Petición de Posada (Afuera y Adentro + Coro Tun, Tun)</summary>
       <div class="adv-dialogue">
         ${pairsHtml}
         <div class="adv-coro-box">
@@ -10558,15 +10563,12 @@ function advRenderPosadaGuia(active) {
       </div>
     </details>
     <details class="adv-det">
-      <summary>🙏 Guión para pedir posadas todos los días</summary>
+      <summary>🙏 3. Guión para pedir posadas todos los días</summary>
       <div style="display:flex;flex-direction:column;gap:8px">${guionHtml}</div>
     </details>
-    <details class="adv-det">
-      <summary>📜 Historia de las Posadas y ¿Qué son y cómo se celebran?</summary>
-      <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.6;color:var(--ink)">
-        <div><strong>Historia de las Posadas:</strong><p style="margin:4px 0 0">${esc(ADV_POSADAS_HISTORIA.historia)}</p></div>
-        <div><strong>¿Qué son las posadas y cómo se celebran?:</strong><p style="margin:4px 0 0">${esc(ADV_POSADAS_HISTORIA.queSon)}</p></div>
-      </div>
+    <details class="adv-det" open>
+      <summary>📖 4. ${lit ? `${esc(lit.nombre)} · Lectura, reflexión y oración` : 'Lectura del día'}</summary>
+      <div style="padding-top:4px">${litHtml}</div>
     </details>
   </section>`;
 }
@@ -10574,88 +10576,56 @@ function advRenderPosadaGuia(active) {
 function advRenderEditorPanel() {
   const e = advEditing;
   const pNum = advResolvePosadaNum(e);
-  const placeOpts = `<option value="">Elegir lugar conocido de Duaca…</option>` +
+  const tieneRef = advIsValidDuacaCoord(Number(e.refLat), Number(e.refLng));
+  const tieneCasa = advIsValidDuacaCoord(Number(e.casaLat), Number(e.casaLng));
+  const esExistente = advItems.some((x) => x.id === e.id);
+  const placeOpts = '<option value="">Usar sitio conocido de Duaca (opcional)…</option>' +
     DUACA_LUGARES.map((l) => `<option value="${esc(l.id)}">${esc(l.nombre)}</option>`).join('');
-  const refCoordTxt = (Number.isFinite(Number(e.refLat)) && Number.isFinite(Number(e.refLng)))
-    ? `${e.refLat}, ${e.refLng}` : '';
-  const casaCoordTxt = (Number.isFinite(Number(e.casaLat)) && Number.isFinite(Number(e.casaLng)))
-    ? `${e.casaLat}, ${e.casaLng}` : '';
-  const stopsHtml = (e.paradas || []).map((st, idx) => {
-    const sc = (Number.isFinite(Number(st.lat)) && Number.isFinite(Number(st.lng))) ? `${st.lat}, ${st.lng}` : '';
-    return `<div class="enc-builder-q" style="gap:8px">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-        <strong style="font-size:13px">Parada intermedia ${idx + 1}</strong>
-        <button type="button" class="btn btn-ghost btn-sm" data-adv-del-stop="${idx}">Quitar</button>
-      </div>
-      <div class="field-row" style="gap:8px">
-        <input id="adv-f-stop-n-${idx}" type="text" value="${esc(st.nombre || '')}" placeholder="Lugar de parada" style="flex:2">
-        <input id="adv-f-stop-h-${idx}" type="time" value="${esc(st.hora || '')}" style="flex:1">
-      </div>
-      <div class="field-row" style="gap:8px">
-        <input id="adv-f-stop-c-${idx}" type="text" value="${esc(sc)}" placeholder="Coordenadas o enlace Google Maps" style="flex:1">
-        <button type="button" class="btn btn-ghost btn-sm" data-adv-pick="stop-${idx}">${advPickMode === 'stop-' + idx ? 'Tocando mapa…' : 'Tocar en mapa'}</button>
-      </div>
-    </div>`;
-  }).join('');
 
-  return `<div class="enc-q-card" style="margin-top:16px">
+  return `<div class="enc-q-card" style="margin-bottom:16px">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
-      <h3 style="margin:0;color:var(--navy)">${advItems.some((x) => x.id === e.id) ? 'Editar posada' : 'Nueva posada'}</h3>
+      <h3 style="margin:0;color:var(--navy)">${esExistente ? 'Editar posada' : 'Añadir posada'}</h3>
       <button type="button" class="btn btn-ghost btn-sm" data-adv-cancel-edit>Cancelar</button>
     </div>
     <div style="display:flex;flex-direction:column;gap:12px">
       <div class="field-row" style="gap:10px">
-        <div class="field" style="flex:1"><label>Día / etiqueta</label><input id="adv-f-dia" type="text" value="${esc(e.dia || '')}" placeholder="Ej. 15 dic · 1ª Posada"></div>
-        <div class="field" style="flex:1"><label>Fecha</label><input id="adv-f-fecha" type="date" value="${esc(e.fecha || '')}"></div>
+        <div class="field" style="flex:1"><label>Fecha *</label><input id="adv-f-fecha" type="date" value="${esc(e.fecha || '')}"></div>
+        <div class="field" style="flex:1"><label>Hora de encuentro *</label><input id="adv-f-ref-hora" type="time" value="${esc(e.refHora || '')}"></div>
+        <div class="field" style="flex:1"><label>Hora en la casa</label><input id="adv-f-casa-hora" type="time" value="${esc(e.casaHora || '')}"></div>
       </div>
-      <div class="field"><label>Posada asignada para este día (Lectura, Reflexión y Oración)</label><select id="adv-f-posada-num">${advPosadaSelectOptions(pNum)}</select></div>
-      <div class="field"><label>Nombre de la actividad / sector</label><input id="adv-f-titulo" type="text" value="${esc(e.titulo || '')}" placeholder="Ej. Posada en Urb. Menca de Leoni"></div>
-      <div class="field"><label>Indicaciones o notas</label><textarea id="adv-f-nota" rows="2" placeholder="Anfitrión, qué llevar, detalles…">${esc(e.nota || '')}</textarea></div>
-
-      <div class="enc-builder-q">
-        <strong style="color:var(--royal)">1. Punto de referencia (salida)</strong>
-        <select data-adv-preset="ref">${placeOpts}</select>
-        <div class="field-row" style="gap:8px">
-          <div class="field" style="flex:2"><label>Nombre del punto</label><input id="adv-f-ref-nombre" type="text" value="${esc(e.refNombre || '')}" placeholder="Ej. Plaza Bolívar de Duaca"></div>
-          <div class="field" style="flex:1"><label>Hora de llegada</label><input id="adv-f-ref-hora" type="time" value="${esc(e.refHora || '')}"></div>
-        </div>
-        <div class="field-row" style="gap:8px;align-items:flex-end">
-          <div class="field" style="flex:1"><label>Coordenadas o enlace Google Maps</label><input id="adv-f-ref-coord" type="text" value="${esc(refCoordTxt)}" placeholder="10.28358, -69.16178"></div>
-          <button type="button" class="btn ${advPickMode === 'ref' ? 'btn-primary' : 'btn-ghost'} btn-sm" data-adv-pick="ref">${advPickMode === 'ref' ? 'Toca el mapa…' : 'Elegir en mapa'}</button>
-        </div>
+      <div class="field-row" style="gap:10px">
+        <div class="field" style="flex:1.2"><label>Nombre de la posada / actividad *</label><input id="adv-f-titulo" type="text" value="${esc(e.titulo || '')}" placeholder="Ej. 1ª Posada · Casa de Valeria"></div>
+        <div class="field" style="flex:1"><label>Lectura del día</label><select id="adv-f-posada-num">${advPosadaSelectOptions(pNum)}</select></div>
       </div>
-
-      ${stopsHtml}
-      <div>
-        <button type="button" class="btn btn-ghost btn-sm" data-adv-add-stop>+ Agregar punto intermedio en la ruta</button>
-      </div>
-
-      <div class="enc-builder-q">
-        <strong style="color:#15803D">2. Casa o sitio de la actividad (llegada)</strong>
-        <select data-adv-preset="casa">${placeOpts}</select>
-        <div class="field-row" style="gap:8px">
-          <div class="field" style="flex:2"><label>Nombre de la casa / familia</label><input id="adv-f-casa-nombre" type="text" value="${esc(e.casaNombre || '')}" placeholder="Ej. Casa de Valeria"></div>
-          <div class="field" style="flex:1"><label>Hora de llegada</label><input id="adv-f-casa-hora" type="time" value="${esc(e.casaHora || '')}"></div>
+      <div class="field-row" style="gap:10px">
+        <div class="field" style="flex:1">
+          <label>Punto de encuentro (salida)</label>
+          <input id="adv-f-ref-nombre" type="text" value="${esc(e.refNombre || '')}" placeholder="Ej. Plaza Bolívar de Duaca">
+          <select data-adv-preset="ref" style="margin-top:6px">${placeOpts}</select>
         </div>
-        <div class="field-row" style="gap:8px;align-items:flex-end">
-          <div class="field" style="flex:1"><label>Coordenadas o enlace Google Maps</label><input id="adv-f-casa-coord" type="text" value="${esc(casaCoordTxt)}" placeholder="Pega enlace de Maps o toca el mapa"></div>
-          <button type="button" class="btn ${advPickMode === 'casa' ? 'btn-primary' : 'btn-ghost'} btn-sm" data-adv-pick="casa">${advPickMode === 'casa' ? 'Toca el mapa…' : 'Elegir en mapa'}</button>
+        <div class="field" style="flex:1">
+          <label>Casa o lugar de llegada</label>
+          <input id="adv-f-casa-nombre" type="text" value="${esc(e.casaNombre || '')}" placeholder="Ej. Casa de Valeria">
+          <select data-adv-preset="casa" style="margin-top:6px">${placeOpts}</select>
         </div>
       </div>
-
-      <div class="enc-builder-q">
-        <strong style="color:var(--navy)">3. Recorrido calle por calle (trazado manual en el mapa)</strong>
-        <small id="adv-ruta-editor-info" style="color:var(--muted)">${Array.isArray(e.rutaManual) && e.rutaManual.length >= 2 ? `Recorrido manual: ${e.rutaManual.length} puntos · ${Math.round(advCalcPathMeters(e.rutaManual))} m` : 'Opcional: si lo dejas vacío se usa la ruta automática. Pulsa "Trazar calle por calle" y toca esquina por esquina en el mapa.'}</small>
+      <div style="padding:12px 14px;border-radius:14px;background:#F8FAFC;border:1px solid var(--line);display:flex;flex-direction:column;gap:8px">
+        <strong style="font-size:13.5px;color:var(--navy)">Ubicación en el mapa de Duaca (para el botón «Cómo llegar»)</strong>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button type="button" class="btn ${advPickMode === 'ruta' ? 'btn-primary' : 'btn-ghost'} btn-sm" data-adv-pick="ruta">${advPickMode === 'ruta' ? 'Trazando en el mapa…' : 'Trazar calle por calle'}</button>
-          <button type="button" class="btn btn-ghost btn-sm" data-adv-ruta-undo ${!(e.rutaManual && e.rutaManual.length) ? 'disabled' : ''}>Deshacer punto</button>
-          <button type="button" class="btn btn-ghost btn-sm" data-adv-ruta-finish>Cerrar en la casa</button>
-          <button type="button" class="btn btn-ghost btn-sm" data-adv-ruta-clear ${!(e.rutaManual && e.rutaManual.length) ? 'disabled' : ''}>Limpiar trazo</button>
+          <button type="button" class="btn ${advPickMode === 'ref' ? 'btn-primary' : 'btn-soft'} btn-sm" data-adv-pick="ref">
+            ${advPickMode === 'ref' ? '👆 Toca la salida en el mapa…' : (tieneRef ? '📍 Salida marcada (cambiar)' : '📍 Marcar salida en mapa')}
+          </button>
+          ${tieneRef ? '<button type="button" class="btn btn-ghost btn-sm" data-adv-clear-pin="ref" title="Quitar pin de salida">✕</button>' : ''}
+          <button type="button" class="btn ${advPickMode === 'casa' ? 'btn-primary' : 'btn-soft'} btn-sm" data-adv-pick="casa">
+            ${advPickMode === 'casa' ? '👆 Toca la casa en el mapa…' : (tieneCasa ? '🏠 Casa marcada (cambiar)' : '🏠 Marcar casa en mapa')}
+          </button>
+          ${tieneCasa ? '<button type="button" class="btn btn-ghost btn-sm" data-adv-clear-pin="casa" title="Quitar pin de casa">✕</button>' : ''}
         </div>
+        <small style="color:var(--muted)">Opcional: toca uno de los botones y luego señala directamente el punto sobre el mapa de Duaca.</small>
       </div>
-
+      <div class="field"><label>Indicaciones (opcional)</label><textarea id="adv-f-nota" rows="2" placeholder="Ej. Traer aguinaldos o compartir…">${esc(e.nota || '')}</textarea></div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end">
-        ${advItems.some((x) => x.id === e.id) ? `<button type="button" class="btn btn-ghost btn-sm" style="color:#DC2626" data-adv-del="${esc(e.id)}">Eliminar posada</button>` : ''}
+        ${esExistente ? `<button type="button" class="btn btn-ghost btn-sm" style="color:#DC2626" data-adv-del="${esc(e.id)}">🗑️ Eliminar</button>` : ''}
         <button type="button" class="btn btn-primary" data-adv-save ${advSaving ? 'disabled' : ''}>${advSaving ? 'Guardando…' : 'Guardar posada'}</button>
       </div>
     </div>
@@ -10673,99 +10643,99 @@ function renderAdvientoView() {
   }
   const activeRaw = items.find((x) => x.id === advSelectedId) || items[0] || null;
   const active = advEditing || activeRaw;
+  const showMap = !!(active && (advMapOpen || (advEditing && advPickMode)));
 
   const coordBar = coordUI() ? `
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
-      <button type="button" class="btn btn-primary btn-sm" data-adv-new>+ Nueva actividad / posada</button>
-      <button type="button" class="btn btn-ghost btn-sm" data-adv-reset-tpl>Cargar todo diciembre (15–31 dic)</button>
+      <button type="button" class="btn btn-primary btn-sm" data-adv-new>+ Añadir posada</button>
+      ${items.length > 0 ? `<button type="button" class="btn btn-ghost btn-sm" style="color:#DC2626" data-adv-clear-all>Vaciar lista</button>` : ''}
     </div>` : '';
 
   const listHtml = items.length ? items.map((it) => {
     const isSel = activeRaw && it.id === activeRaw.id && !advEditing;
-    const relTag = it.fecha === hoyIso
+    const f = String(it.fecha || '');
+    const relTag = f === hoyIso
       ? '<span class="adv-time-tag" style="background:#DCFCE7;color:#166534">Hoy</span>'
-      : (it.fecha === mananaIso ? '<span class="adv-time-tag" style="background:#DBEAFE;color:#1E40AF">Mañana</span>' : '');
+      : (f === mananaIso
+        ? '<span class="adv-time-tag" style="background:#DBEAFE;color:#1E40AF">Mañana</span>'
+        : (f && f < hoyIso ? '<span class="adv-time-tag" style="background:#F1F5F9;color:#64748B">Pasada</span>' : ''));
     const pNum = advResolvePosadaNum(it);
     return `<button type="button" class="adv-item ${isSel ? 'active' : ''}" data-adv-sel="${esc(it.id)}">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap">
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-          <span class="adv-day">${esc(it.dia || 'Posada')}</span>
+          <span class="adv-day">${esc(advFmtFecha(it.fecha) || it.dia || 'Posada')}</span>
           ${relTag}
         </div>
-        ${it.refHora ? `<span class="adv-time-tag">Salida ${esc(advFmtHora(it.refHora))}</span>` : ''}
+        ${it.refHora ? `<span class="adv-time-tag">${esc(advFmtHora(it.refHora))}</span>` : ''}
       </div>
       <strong style="font-size:15.5px;color:var(--navy);line-height:1.3">${esc(it.titulo || 'Posada')}</strong>
-      <div style="font-size:13.5px;font-weight:700;color:#15803D">🏠 ${esc(it.casaNombre || 'Casa por confirmar')}</div>
-      <div style="font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;gap:2px">
-        <span>📅 ${esc(advFmtFecha(it.fecha))}${pNum ? ` · ${pNum}ª Posada` : ''}</span>
-        <span>📍 Punto ref.: ${esc(it.refNombre || 'Referencia')}</span>
+      <div style="font-size:13.5px;font-weight:700;color:#15803D">🏠 ${esc(it.casaNombre || 'Por confirmar')}</div>
+      <div style="font-size:12.5px;color:var(--muted)">
+        ${pNum ? `${pNum}ª Posada · ` : ''}📍 ${esc(it.refNombre || 'Punto de encuentro')}
       </div>
     </button>`;
-  }).join('') : `<div class="enc-q-card"><p style="margin:0;color:var(--muted)">Aún no hay posadas publicadas.</p></div>`;
+  }).join('') : `<div class="enc-q-card"><p style="margin:0;color:var(--muted)">No hay posadas publicadas todavía.${coordUI() ? ' Pulsa «+ Añadir posada» para crear la primera.' : ''}</p></div>`;
 
   let detailHtml = '';
-  if (active) {
+  if (active && !advEditing) {
     const stops = advCollectStops(active);
-    const gmRoute = advGoogleMapsUrl(active, false);
-    const gmLive = advGoogleMapsUrl(active, true);
-    const geUrl = advGoogleEarthUrl(active);
-    const pickLabel = advPickMode === 'ref' ? 'el punto de referencia'
-      : (advPickMode === 'casa' ? 'la casa de la posada' : 'la parada intermedia');
-
-    const timelineHtml = stops.length ? `<div class="adv-timeline">
-      ${stops.map((st, idx) => {
-        const cls = st.kind === 'casa' ? 'casa' : (st.kind === 'stop' ? 'stop' : '');
-        const tag = st.kind === 'ref' ? 'Punto de referencia'
-          : (st.kind === 'casa' ? 'Casa / sitio de la actividad' : `Parada intermedia ${idx}`);
-        return `<div class="adv-step ${cls}">
-          <div class="adv-step-dot">${esc(st.label)}</div>
-          <div>
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-              <strong style="color:var(--navy);font-size:15px">${esc(st.nombre)}</strong>
-              ${st.hora ? `<span class="adv-time-tag">🕒 Llegada ${esc(advFmtHora(st.hora))}</span>` : ''}
-            </div>
-            <small style="color:var(--muted)">${esc(tag)} · ${st.lat.toFixed(5)}, ${st.lng.toFixed(5)}</small>
-          </div>
-        </div>`;
-      }).join('')}
-    </div>` : '<p class="muted">Agrega coordenadas del punto de referencia y de la casa para ver los horarios y la ruta.</p>';
+    const hasCoords = stops.length > 0;
+    const timelineHtml = `
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px">
+        <div style="padding:10px 12px;border-radius:12px;background:#F8FAFC;border:1px solid var(--line)">
+          <small style="color:var(--muted);font-weight:700">📍 Punto de encuentro</small>
+          <div style="font-weight:800;color:var(--navy);margin-top:2px">${esc(active.refNombre || 'Por confirmar')}</div>
+          ${active.refHora ? `<small style="color:var(--royal);font-weight:700">🕒 ${esc(advFmtHora(active.refHora))}</small>` : ''}
+        </div>
+        <div style="padding:10px 12px;border-radius:12px;background:#F0FDF4;border:1px solid #BBF7D0">
+          <small style="color:#166534;font-weight:700">🏠 Casa / Llegada</small>
+          <div style="font-weight:800;color:#14532D;margin-top:2px">${esc(active.casaNombre || 'Por confirmar')}</div>
+          ${active.casaHora ? `<small style="color:#15803D;font-weight:700">🕒 ${esc(advFmtHora(active.casaHora))}</small>` : ''}
+        </div>
+      </div>`;
 
     detailHtml = `
       <div class="adv-map-card">
-        <div class="adv-map-bar">
-          <div>
-            <span class="adv-day">${esc(active.dia || 'Adviento')}</span>
-            <h2 style="margin:4px 0 2px;font-size:19px;color:var(--navy)">${esc(active.titulo || 'Posada')}</h2>
-            <small id="adv-route-meta" style="color:var(--muted)">Duaca · Mapa interactivo exclusivo del pueblo</small>
+        <div style="padding:16px 18px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
+            <div>
+              <span class="adv-day">${esc(advFmtFecha(active.fecha) || active.dia || 'Adviento')}</span>
+              <h2 style="margin:6px 0 4px;font-size:20px;color:var(--navy)">${esc(active.titulo || 'Posada')}</h2>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" class="btn ${advMapOpen ? 'btn-soft' : 'btn-primary'} btn-sm" data-adv-toggle-map>
+                ${advMapOpen ? '✕ Ocultar mapa' : (hasCoords ? '🗺️ Cómo llegar' : '🗺️ Ver mapa de Duaca')}
+              </button>
+              ${coordUI() ? `<button type="button" class="btn btn-ghost btn-sm" data-adv-edit="${esc(active.id)}">✏️ Editar</button><button type="button" class="btn btn-ghost btn-sm" style="color:#DC2626" data-adv-del="${esc(active.id)}">🗑️</button>` : ''}
+            </div>
           </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+          ${active.nota ? `<p style="margin:8px 0 0;color:var(--muted);font-size:14px">${esc(active.nota)}</p>` : ''}
+          ${timelineHtml}
+        </div>
+        ${showMap ? `
+          <div class="adv-map-bar" style="border-top:1px solid var(--line)">
+            <small id="adv-route-meta" style="color:var(--muted)">Mapa interactivo de Duaca</small>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+              <button type="button" class="btn btn-sm ${advBaseLayer === 'calles' ? 'btn-primary' : 'btn-ghost'}" data-adv-layer="calles">Calles</button>
+              <button type="button" class="btn btn-sm ${advBaseLayer === 'satelite' ? 'btn-primary' : 'btn-ghost'}" data-adv-layer="satelite">Satélite</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-adv-center>Centrar</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-adv-toggle-map>✕</button>
+            </div>
+          </div>
+          <div class="adv-map-box" id="adv-map-box"></div>` : ''}
+      </div>`;
+  } else if (advEditing && coordUI() && showMap) {
+    detailHtml = `
+      <div class="adv-map-card" style="margin-bottom:16px">
+        <div class="adv-map-bar">
+          <strong style="font-size:14px;color:var(--navy)">👆 Toca en el mapa para marcar ${advPickMode === 'ref' ? 'la Salida' : 'la Casa'}</strong>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
             <button type="button" class="btn btn-sm ${advBaseLayer === 'calles' ? 'btn-primary' : 'btn-ghost'}" data-adv-layer="calles">Calles</button>
             <button type="button" class="btn btn-sm ${advBaseLayer === 'satelite' ? 'btn-primary' : 'btn-ghost'}" data-adv-layer="satelite">Satélite</button>
-            <button type="button" class="btn btn-ghost btn-sm" data-adv-center>Centrar</button>
-            ${coordUI() && !advEditing ? `<button type="button" class="btn btn-ghost btn-sm" data-adv-edit="${esc(active.id)}">Editar</button><button type="button" class="btn btn-ghost btn-sm" data-adv-dup="${esc(active.id)}">Duplicar</button>` : ''}
+            <button type="button" class="btn btn-ghost btn-sm" data-adv-pick-cancel>Listo</button>
           </div>
         </div>
-        <div class="adv-map-box ${advPickMode ? 'picking' : ''}" id="adv-map-box">
-          ${advPickMode === 'ruta' ? `<div class="adv-pick-banner">
-            <span>Toca las calles/esquinas en Duaca (<b id="adv-ruta-banner-count">${Array.isArray(active.rutaManual) ? active.rutaManual.length : 0}</b> ptos)</span>
-            <button type="button" class="btn btn-ghost btn-sm" style="background:#fff;color:var(--navy);padding:2px 8px" data-adv-ruta-undo>Deshacer</button>
-            <button type="button" class="btn btn-primary btn-sm" style="padding:2px 10px" data-adv-pick-cancel>Listo</button>
-          </div>` : (advPickMode ? `<div class="adv-pick-banner">
-            <span>Toca en el mapa de Duaca para marcar ${esc(pickLabel)}</span>
-            <button type="button" class="btn btn-ghost btn-sm" style="background:#fff;color:var(--navy);padding:2px 8px" data-adv-pick-cancel>Cancelar</button>
-          </div>` : '')}
-        </div>
-        <div style="padding:16px 18px">
-          ${active.fecha ? `<div style="font-weight:700;color:var(--royal);margin-bottom:4px">📅 ${esc(advFmtFecha(active.fecha))}</div>` : ''}
-          ${active.nota ? `<p style="margin:0 0 12px;color:var(--muted);font-size:14px">${esc(active.nota)}</p>` : ''}
-          <h3 style="margin:8px 0 4px;font-size:15px;color:var(--navy)">Horario de llegada y recorrido</h3>
-          ${timelineHtml}
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">
-            <a class="btn btn-primary btn-sm" href="${esc(gmRoute)}" target="_blank" rel="noopener">Abrir ruta en Google Maps</a>
-            <a class="btn btn-ghost btn-sm" href="${esc(gmLive)}" target="_blank" rel="noopener">Cómo llegar desde mi ubicación</a>
-            <a class="btn btn-ghost btn-sm" href="${esc(geUrl)}" target="_blank" rel="noopener">Ver en Google Earth</a>
-          </div>
-        </div>
+        <div class="adv-map-box picking" id="adv-map-box"></div>
       </div>`;
   }
 
@@ -10774,20 +10744,20 @@ function renderAdvientoView() {
       <div class="page-head" style="margin-bottom:20px">
         <div class="crumb"><button type="button" data-view-target="inicio">Inicio</button> / <span>Adviento y Posadas</span></div>
         <h1>Adviento y Posadas en Duaca</h1>
-        <p class="lead">Toca una posada para ver la fecha, los horarios de llegada en el punto de referencia y la ruta interactiva dentro de Duaca.</p>
+        <p class="lead">Actividades ordenadas por fecha y hora más cercana al día de hoy.</p>
         ${coordBar}
       </div>
       <div class="adv-grid">
         <div class="adv-list">${listHtml}</div>
         <div>
-          ${detailHtml}
-          ${active ? advRenderPosadaGuia(active) : ''}
-          ${advEditing && coordUI() ? advRenderEditorPanel() : ''}
+          ${advEditing && coordUI() ? (detailHtml + advRenderEditorPanel()) : detailHtml}
+          ${active && !advEditing ? advRenderPosadaGuia(active) : ''}
         </div>
       </div>
     </div>`;
 
-  if (active) advDrawRoute(active, !advPickMode);
+  if (showMap && active) advDrawRoute(active, true);
+  else advDestroyMap();
 }
 
 document.addEventListener('change', async (e) => {
@@ -10851,12 +10821,27 @@ document.addEventListener('click', async (e) => {
     e.preventDefault();
     advEditing = null;
     advPickMode = null;
+    advMapOpen = false;
     advSelectedId = sel.dataset.advSel;
     renderAdvientoView();
-    const mapCard = $('#view-adviento .adv-map-card');
-    if (mapCard && window.innerWidth <= 900) {
-      mapCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    return;
+  }
+
+  if (e.target.closest('[data-adv-toggle-map]')) {
+    e.preventDefault();
+    advMapOpen = !advMapOpen;
+    renderAdvientoView();
+    return;
+  }
+
+  const clearPinBtn = e.target.closest('[data-adv-clear-pin]');
+  if (clearPinBtn && advEditing) {
+    e.preventDefault();
+    advSyncEditingFromInputs();
+    if (clearPinBtn.dataset.advClearPin === 'ref') { advEditing.refLat = null; advEditing.refLng = null; }
+    else { advEditing.casaLat = null; advEditing.casaLng = null; }
+    advPickMode = null;
+    renderAdvientoView();
     return;
   }
 
@@ -10882,30 +10867,24 @@ document.addEventListener('click', async (e) => {
     e.preventDefault();
     if (!coordUI()) return;
     advPickMode = null;
-    const usedDates = new Set(advItems.map((x) => x.fecha));
-    const anio = new Date().getMonth() === 11 ? new Date().getFullYear() : 2026;
-    let fechaLibre = advLocalIsoDate(1);
-    for (let d = 15; d <= 31; d++) {
-      const f = `${anio}-12-${String(d).padStart(2, '0')}`;
-      if (!usedDates.has(f)) { fechaLibre = f; break; }
-    }
-    const diaNum = Number(fechaLibre.slice(-2)) || (advItems.length + 1);
+    advMapOpen = false;
+    const fechaHoy = advLocalIsoDate(0);
     advEditing = {
       id: 'posada-' + Date.now(),
-      dia: `${diaNum} dic · Posada`,
-      fecha: fechaLibre,
-      posadaNum: (diaNum >= 15 && diaNum <= 23) ? (diaNum - 14) : 1,
+      dia: '',
+      fecha: fechaHoy,
+      posadaNum: advResolvePosadaNum({ fecha: fechaHoy }) || 1,
       titulo: '',
       nota: '',
-      refNombre: 'Plaza Bolívar de Duaca',
+      refNombre: '',
       refHora: '17:30',
-      refLat: 10.28358,
-      refLng: -69.16178,
+      refLat: null,
+      refLng: null,
       paradas: [],
       casaNombre: '',
       casaHora: '18:00',
-      casaLat: 10.28644,
-      casaLng: -69.16148
+      casaLat: null,
+      casaLng: null
     };
     renderAdvientoView();
     return;
@@ -10953,15 +10932,9 @@ document.addEventListener('click', async (e) => {
     advSyncEditingFromInputs();
     const target = pickBtn.dataset.advPick;
     advPickMode = advPickMode === target ? null : target;
-    if (advPickMode === 'ruta') {
-      if (!Array.isArray(advEditing.rutaManual)) advEditing.rutaManual = [];
-      if (!advEditing.rutaManual.length && advIsValidDuacaCoord(Number(advEditing.refLat), Number(advEditing.refLng))) {
-        advEditing.rutaManual.push({ lat: Number(advEditing.refLat), lng: Number(advEditing.refLng) });
-      }
-      const mapCard = $('#view-adviento .adv-map-card');
-      if (mapCard) mapCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    advMapOpen = !!advPickMode;
     renderAdvientoView();
+    if (advPickMode) { const mb = $('#adv-map-box'); if (mb) mb.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
     return;
   }
 
@@ -11031,7 +11004,8 @@ document.addEventListener('click', async (e) => {
     e.preventDefault();
     if (!coordUI() || advSaving) return;
     advSyncEditingFromInputs();
-    if (!advEditing.titulo) { showToast('Escribe el nombre de la posada.'); return; }
+    if (!advEditing.titulo && advEditing.casaNombre) advEditing.titulo = advEditing.casaNombre;
+    if (!advEditing.titulo) { showToast('Escribe el nombre de la posada o la casa.'); return; }
     const next = clone(advItems);
     const idx = next.findIndex((x) => x.id === advEditing.id);
     const savedId = advEditing.id;
@@ -11039,6 +11013,7 @@ document.addEventListener('click', async (e) => {
     if (idx >= 0) next[idx] = itemToSave; else next.push(itemToSave);
     advEditing = null;
     advPickMode = null;
+    advMapOpen = false;
     advSelectedId = savedId;
     await advSaveAllToFirestore(next, 'Posada guardada en vivo.');
     return;
@@ -11056,14 +11031,14 @@ document.addEventListener('click', async (e) => {
     return;
   }
 
-  if (e.target.closest('[data-adv-reset-tpl]')) {
+  if (e.target.closest('[data-adv-clear-all]')) {
     e.preventDefault();
     if (!coordUI() || advSaving) return;
-    const tpl = advDefaultTemplate();
     advEditing = null;
     advPickMode = null;
-    advSelectedId = advPickInitialSelected(tpl);
-    await advSaveAllToFirestore(tpl, 'Calendario de diciembre (15–31 dic) cargado en vivo.');
+    advMapOpen = false;
+    advSelectedId = '';
+    await advSaveAllToFirestore([], 'Lista de posadas vaciada.');
   }
 });
 
