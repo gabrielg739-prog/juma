@@ -62,17 +62,17 @@
   #cv { width: 100%; height: 100%; display: block; touch-action: none; }
 
   /* HUD superior dentro de la partida */
-  .hud { position: absolute; left: 0; right: 0; top: 0; padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px 0; display: flex; align-items: flex-start; justify-content: space-between; pointer-events: none; z-index: 5; }
-  .hud-btn { pointer-events: auto; width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid rgba(10,35,92,.18); background: rgba(255,255,255,.85); color: var(--navy); font-size: 15px; font-weight: 900; cursor: pointer; display: grid; place-items: center; box-shadow: 0 4px 12px rgba(10,35,92,.14); }
-  .hud-mid { text-align: center; flex: 1; padding: 0 8px; }
-  .hud-score { font-size: 40px; font-weight: 900; line-height: 1; color: #0A235C; text-shadow: 0 2px 0 rgba(255,255,255,.9); transition: color .3s; }
-  .hud-score.noche { color: #FFD25A; text-shadow: 0 2px 10px rgba(0,0,0,.55); }
-  .hud-sub { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; background: rgba(10,35,92,.78); color: #fff; border-radius: 999px; padding: 3px 10px; font-size: 11.5px; font-weight: 800; max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .hud-prog { position: absolute; left: 16px; right: 16px; top: calc(env(safe-area-inset-top, 0px) + 84px); pointer-events: none; z-index: 5; display: flex; align-items: center; gap: 6px; }
-  .hud-bar { flex: 1; height: 6px; border-radius: 999px; background: rgba(15,23,42,.16); overflow: hidden; }
-  .hud-bar > i { display: block; height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #2563EB, #FFD25A); transition: width .12s linear; }
-  .hud-stars { font-size: 14px; letter-spacing: 1px; color: rgba(10,35,92,.28); text-shadow: 0 1px 0 rgba(255,255,255,.7); }
-  .hud-stars .on { color: #F59E0B; }
+  .hud { position: absolute; left: 0; right: 0; top: 0; padding: calc(env(safe-area-inset-top, 0px) + 12px) 12px 0; display: flex; align-items: flex-start; justify-content: space-between; pointer-events: none; z-index: 5; }
+  .hud-btn { pointer-events: auto; width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.55); background: rgba(10,35,92,.35); color: #fff; font-size: 15px; font-weight: 900; cursor: pointer; display: grid; place-items: center; backdrop-filter: blur(4px); }
+  .hud-mid { text-align: center; flex: 1; padding: 26px 8px 0; }
+  .hud-score { font-size: 48px; font-weight: 900; line-height: 1; color: #fff; text-shadow: 0 3px 10px rgba(10,35,92,.45); }
+  .hud-score.noche { color: #FFD25A; text-shadow: 0 3px 14px rgba(0,0,0,.6); }
+  .hud-sub { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; background: rgba(10,35,92,.55); color: #fff; border-radius: 999px; padding: 3px 10px; font-size: 11.5px; font-weight: 800; max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hud-prog { position: absolute; left: 56px; right: 56px; top: calc(env(safe-area-inset-top, 0px) + 18px); pointer-events: none; z-index: 5; }
+  .hud-bar { position: relative; height: 5px; border-radius: 999px; background: rgba(255,255,255,.35); overflow: hidden; }
+  .hud-bar > i { display: block; height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #FFF7AE, #FFD25A); box-shadow: 0 0 8px rgba(255,210,90,.8); transition: width .12s linear; }
+  .hud-stars { display: flex; justify-content: space-between; margin-top: -11px; padding: 0 6%; font-size: 17px; color: rgba(255,255,255,.45); text-shadow: 0 1px 4px rgba(10,35,92,.45); }
+  .hud-stars .on { color: #FFD25A; text-shadow: 0 0 10px rgba(255,210,90,.9); transform: scale(1.12); }
 
   /* Overlay de carga / resultado */
   .modal { position: absolute; inset: 0; background: rgba(7,19,49,.82); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 10; }
@@ -90,7 +90,7 @@
   .btn-go { min-height: 44px; border: 0; border-radius: 999px; background: linear-gradient(135deg, #FFD25A, #F59E0B); color: #0A235C; font: inherit; font-size: 15px; font-weight: 900; cursor: pointer; box-shadow: 0 8px 20px rgba(245,158,11,.32); }
   .btn-sec { min-height: 40px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.26); background: rgba(255,255,255,.08); color: #fff; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
   .kb-hint { position: absolute; left: 0; right: 0; bottom: 8px; display: none; justify-content: space-around; pointer-events: none; z-index: 4; padding: 0 12px; }
-  @media (hover: hover) and (pointer: fine) { .kb-hint { display: flex; } }
+  @media (hover: hover) and (pointer: fine) and (min-width: 720px) { .kb-hint { display: flex; } }
   .kb-hint span { font-size: 11px; font-weight: 800; color: rgba(10,35,92,.36); background: rgba(255,255,255,.65); padding: 2px 8px; border-radius: 6px; }
   .loading-pill { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); background: rgba(10,35,92,.92); color: #fff; border: 1.5px solid rgba(255,210,90,.45); border-radius: 16px; padding: 14px 20px; font-size: 14px; font-weight: 800; text-align: center; z-index: 8; display: none; }
   .loading-pill.on { display: block; }
@@ -155,8 +155,8 @@
   </div>
   <div class="m-difs" id="dif-row" role="group" aria-label="Nivel de velocidad y reto">
     <small>Nivel:</small>
-    <button type="button" class="dif-pill" data-dif="normal">Normal</button>
-    <button type="button" class="dif-pill on" data-dif="dificil">Difícil 🔥</button>
+    <button type="button" class="dif-pill on" data-dif="normal">Normal</button>
+    <button type="button" class="dif-pill" data-dif="dificil">Difícil 🔥</button>
     <button type="button" class="dif-pill" data-dif="leyenda">Leyenda ⚡</button>
   </div>
   <div class="m-cats" id="cat-row" role="tablist" aria-label="Categorías">
@@ -174,14 +174,15 @@
 <script src="lib/sonido.js"></script>
 <script>
 (() => {
-  const CLAVE = 'juma-piano-v1';
+  const CLAVE = 'juma-piano-v2';
   const JS = window.JumaSonido || null;
-  let saved = { sonido: true, modo: 'dificil', canciones: {} };
-  try { saved = Object.assign(saved, JSON.parse(localStorage.getItem(CLAVE) || '{}')); } catch (e) {}
+  let saved = { sonido: true, modo: 'normal', canciones: {} };
+  try { saved = Object.assign(saved, JSON.parse(localStorage.getItem(CLAVE) || localStorage.getItem('juma-piano-v1') || '{}')); } catch (e) {}
   let soundOn = saved.sonido !== false;
-  let speedMode = ['normal', 'dificil', 'leyenda'].includes(saved.modo) ? saved.modo : 'dificil';
+  let speedMode = ['normal', 'dificil', 'leyenda'].includes(saved.modo) ? saved.modo : 'normal';
   const MODE_MULT = { normal: 1.0, dificil: 1.24, leyenda: 1.48 };
-  const MODE_AUDIO_RATE = { normal: 1.0, dificil: 1.0, leyenda: 1.08 };
+  const MODE_MIN_DT = { normal: 0.34, dificil: 0.25, leyenda: 0.20 };
+  const MODE_AUDIO_RATE = { normal: 1.0, dificil: 1.0, leyenda: 1.06 };
   if (JS) JS.permitido = () => soundOn;
 
   function persist() {
@@ -240,11 +241,11 @@
     cv.width = Math.round(W * dpr);
     cv.height = Math.round(H * dpr);
     laneW = W / 4;
-    hitY = Math.round(H * 0.79);
-    // Velocidad base más ágil y teclas más largas al estilo Piano Tiles 2
-    baseSpeedPx = Math.round(H * 0.88);
-    speedPx = Math.round(baseSpeedPx * (MODE_MULT[speedMode] || 1.24));
-    tileBaseH = Math.max(152, Math.round(H * 0.24));
+    hitY = Math.round(H * 0.77);
+    // Velocidad estilo Piano Tiles 3: las piezas viajan con ritmo y van una después de la otra sin encimarse
+    baseSpeedPx = Math.round(H * 1.10);
+    speedPx = Math.round(baseSpeedPx * (MODE_MULT[speedMode] || 1.0));
+    tileBaseH = Math.max(144, Math.round(H * 0.23));
   }
   addEventListener('resize', resize);
   resize();
@@ -319,7 +320,7 @@
     if (s) startSong(s);
   });
 
-  fetch('piano/canciones.json?v=2').then((r) => r.json()).then((d) => {
+  fetch('piano/canciones.json?v=3').then((r) => r.json()).then((d) => {
     songs = d.songs || [];
     renderMenu();
   }).catch(() => {
@@ -342,24 +343,46 @@
 
   function buildTilesForSong(s, lapMult, offsetT) {
     const out = [];
-    const curSpd = baseSpeedPx * (MODE_MULT[speedMode] || 1.24);
-    // Ficha inicial "TOCA AQUÍ / EMPEZAR" más larga y clara
+    const curSpd = baseSpeedPx * (MODE_MULT[speedMode] || 1.0);
+    // Garantía matemática de cero traslape: cada fila espera a que la tecla anterior libere toda su altura
+    const geomMinDt = (tileBaseH + 3) / curSpd;
+    const minRowDt = Math.max(geomMinDt, (MODE_MIN_DT[speedMode] || 0.34) / Math.max(1, lapMult * 0.92));
+
     if (lapMult === 1) {
-      out.push({ t: 0, l: 1, d: 0, h: Math.max(162, tileBaseH), starter: true, chord: false, hit: false, missed: false, holdDone: false, holdPct: 0, gold: false });
+      out.push({ t: 0, l: 1, d: 0, h: tileBaseH, starter: true, chord: false, hit: false, missed: false, holdDone: false, holdPct: 0, gold: false });
     }
     const notes = s.notes || [];
+    let lastRowEndT = lapMult === 1 ? Math.max(0.45, geomMinDt) : -1;
+    let lastChordSrcT = -1;
+    let lastLane = 1;
+
     for (let i = 0; i < notes.length; i++) {
       const [nt, nl, nd, isChord] = notes[i];
       const tScaled = offsetT + (nt / lapMult);
+      const isSecondOfChord = isChord && lastChordSrcT >= 0 && Math.abs(nt - lastChordSrcT) < 0.004;
+
+      if (isSecondOfChord) {
+        const prevTile = out[out.length - 1];
+        if (prevTile && nl !== prevTile.l) {
+          out.push({ t: prevTile.t, l: nl, d: 0, h: tileBaseH, starter: false, chord: true, hit: false, missed: false, holdDone: false, holdPct: 0, gold: false });
+        }
+        continue;
+      }
+
+      if ((tScaled - lastRowEndT) < minRowDt) continue;
+
       const dScaled = nd ? +(nd / lapMult).toFixed(3) : 0;
-      const isGold = !isChord && !dScaled && i > 0 && i % 20 === 0;
-      const tileH = dScaled > 0
-        ? Math.max(tileBaseH + 46, Math.round(dScaled * curSpd * lapMult * 1.06))
-        : tileBaseH;
+      const nextNote = i + 1 < notes.length ? notes[i + 1][0] : 9999;
+      const availDur = (nextNote - nt) / lapMult;
+      const finalDur = (dScaled > 0 && availDur >= dScaled + minRowDt * 0.7) ? dScaled : 0;
+      const tileH = finalDur > 0 ? Math.max(tileBaseH + 54, Math.round(finalDur * curSpd * 0.96)) : tileBaseH;
+      const lane = (nl === lastLane && !isChord) ? ((nl + 1) % 4) : nl;
+      const isGold = !isChord && !finalDur && out.length > 0 && (out.length % 24 === 0);
+
       out.push({
         t: tScaled,
-        l: nl,
-        d: dScaled,
+        l: lane,
+        d: finalDur,
         h: tileH,
         starter: false,
         chord: !!isChord,
@@ -369,6 +392,11 @@
         holdPct: 0,
         gold: isGold
       });
+
+      if (isChord) lastChordSrcT = nt;
+      else lastChordSrcT = -1;
+      lastLane = lane;
+      lastRowEndT = tScaled + finalDur + (finalDur > 0 ? 0.06 : 0);
     }
     return out;
   }
@@ -748,43 +776,42 @@
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     const night = lap > 1;
 
-    // Fondo estilo Piano Tiles (cielo claro -> cielo estrellado en rondas extra)
-    const grad = g.createLinearGradient(0, 0, 0, H);
+    // Fondo estilo Piano Tiles 3 (cielo azul-lavanda limpio -> noche estelar al pasar a coronas)
+    const grad = g.createLinearGradient(0, 0, W * 0.45, H);
     if (night) {
-      grad.addColorStop(0, '#071333');
-      grad.addColorStop(1, '#102A6B');
+      grad.addColorStop(0, '#09153E');
+      grad.addColorStop(0.55, '#1B2D7A');
+      grad.addColorStop(1, '#311B6B');
     } else {
-      grad.addColorStop(0, '#EAF2FF');
-      grad.addColorStop(1, '#F8FAFF');
+      grad.addColorStop(0, '#72C2FF');
+      grad.addColorStop(0.52, '#8CA9FF');
+      grad.addColorStop(1, '#AC94F4');
     }
     g.fillStyle = grad;
     g.fillRect(0, 0, W, H);
 
-    // Iluminación del carril tocado
+    // Destello suave del carril tocado
     for (let k = 0; k < 4; k++) {
       if (laneFlash[k] > 0) {
-        g.fillStyle = night
-          ? `rgba(255, 210, 90, ${(laneFlash[k] * 0.22).toFixed(3)})`
-          : `rgba(37, 99, 235, ${(laneFlash[k] * 0.14).toFixed(3)})`;
+        g.fillStyle = `rgba(255,255,255,${(laneFlash[k] * 0.22).toFixed(3)})`;
         g.fillRect(k * laneW, 0, laneW, H);
       }
     }
 
-    // Líneas verticales de los 4 carriles
-    g.strokeStyle = night ? 'rgba(255,255,255,0.11)' : 'rgba(10,35,92,0.11)';
+    // Líneas verticales blancas nítidas como Piano Tiles 3
+    g.strokeStyle = 'rgba(255,255,255,0.42)';
     g.lineWidth = 1;
     for (let k = 1; k < 4; k++) {
       const lx = Math.round(k * laneW) + 0.5;
       g.beginPath(); g.moveTo(lx, 0); g.lineTo(lx, H); g.stroke();
     }
 
-    // Zona de golpeo (Hit Line) sutil como Piano Tiles / Magic Tiles
-    g.strokeStyle = night ? 'rgba(255,210,90,0.45)' : 'rgba(37,99,235,0.32)';
+    // Línea de golpeo suave
+    g.strokeStyle = 'rgba(255,255,255,0.5)';
     g.lineWidth = 2;
     g.beginPath(); g.moveTo(0, hitY); g.lineTo(W, hitY); g.stroke();
 
-    // Dibujar solo las fichas visibles en pantalla
-    const pad = 4;
+    // Dibujar solo las fichas visibles en pantalla (borde a borde sin traslapes)
     for (let i = headIdx; i < tiles.length; i++) {
       const t = tiles[i];
       const bottomY = hitY - (t.t - songClock) * speedPx;
@@ -792,83 +819,67 @@
       if (bottomY < -20) break;
       if (topY > H + 20) continue;
 
-      const x = t.l * laneW + pad;
-      const w = laneW - pad * 2;
+      const x = t.l * laneW + 1;
+      const w = laneW - 2;
 
       if (t.hit && !t.d) {
-        // Efecto de ficha tocada que se desvanece limpia
-        g.fillStyle = night ? 'rgba(255,210,90,0.18)' : 'rgba(148,163,184,0.22)';
-        roundRectPath(x, topY, w, t.h, 8);
-        g.fill();
+        // Estela translúcida celeste al tocar la tecla (como en Piano Tiles 3)
+        g.fillStyle = 'rgba(255,255,255,0.28)';
+        g.fillRect(x, topY, w, t.h);
         continue;
       }
 
       if (t.missed) {
         g.fillStyle = '#EF4444';
-        roundRectPath(x, topY, w, t.h, 8);
-        g.fill();
+        g.fillRect(x, topY, w, t.h);
         continue;
       }
 
       if (t.starter) {
-        // Ficha inicial azul brillante "EMPEZAR" con letras más grandes y claras
         const sg = g.createLinearGradient(0, topY, 0, bottomY);
-        sg.addColorStop(0, '#2563EB');
+        sg.addColorStop(0, '#1D4ED8');
         sg.addColorStop(1, '#0A235C');
         g.fillStyle = sg;
-        roundRectPath(x, topY, w, t.h, 12);
-        g.fill();
+        g.fillRect(x, topY, w, t.h);
         g.fillStyle = '#FFD25A';
         g.textAlign = 'center';
         g.font = '900 15px "Trebuchet MS", sans-serif';
-        g.fillText('TOCA AQUÍ', x + w / 2, topY + t.h / 2 - 6);
+        g.fillText('TOCA AQUÍ', x + w / 2, topY + t.h / 2 - 5);
         g.fillStyle = '#FFFFFF';
-        g.font = '800 13px "Trebuchet MS", sans-serif';
+        g.font = '800 12.5px "Trebuchet MS", sans-serif';
         g.fillText('EMPEZAR', x + w / 2, topY + t.h / 2 + 16);
         continue;
       }
 
       if (t.d > 0) {
-        // Ficha larga (Hold / Mantener) azul eléctrica con barra luminosa interior
-        const hg = g.createLinearGradient(0, topY, 0, bottomY);
-        hg.addColorStop(0, '#1E40AF');
-        hg.addColorStop(1, '#0F172A');
-        g.fillStyle = hg;
-        roundRectPath(x, topY, w, t.h, 10);
-        g.fill();
-        g.fillStyle = t.hit ? 'rgba(255,210,90,0.48)' : 'rgba(96,165,250,0.38)';
-        g.fillRect(x + w * 0.42, topY + 14, w * 0.16, Math.max(10, t.h - 36));
-        g.fillStyle = t.hit ? '#FFD25A' : '#60A5FA';
-        g.beginPath(); g.arc(x + w / 2, bottomY - 20, 13, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#070B18';
+        g.fillRect(x, topY, w, t.h);
+        g.fillStyle = t.hit ? '#FFD25A' : '#38BDF8';
+        g.fillRect(x + w * 0.43, topY + 14, w * 0.14, Math.max(10, t.h - 38));
+        g.beginPath(); g.arc(x + w / 2, bottomY - 22, 13, 0, Math.PI * 2); g.fill();
         if (t.holdPct > 0) {
-          g.fillStyle = 'rgba(255,210,90,0.85)';
-          const fillH = (t.h - 10) * t.holdPct;
-          roundRectPath(x + 4, bottomY - 5 - fillH, w - 8, fillH, 6);
-          g.fill();
+          g.fillStyle = 'rgba(114, 194, 255, 0.42)';
+          const fillH = t.h * t.holdPct;
+          g.fillRect(x, bottomY - fillH, w, fillH);
         }
       } else {
-        // Ficha clásica Piano Tiles (negra, acorde doble con borde azul/oro, o dorada especial)
-        const tg = g.createLinearGradient(0, topY, 0, bottomY);
+        // Tecla clásica negra nítida de borde a borde (idéntica a Piano Tiles 3)
         if (t.gold) {
-          tg.addColorStop(0, '#FDE047');
-          tg.addColorStop(1, '#D97706');
-        } else if (t.chord) {
-          tg.addColorStop(0, '#1E3A8A');
-          tg.addColorStop(1, '#070F2B');
+          const gg = g.createLinearGradient(0, topY, 0, bottomY);
+          gg.addColorStop(0, '#FDE047'); gg.addColorStop(1, '#D97706');
+          g.fillStyle = gg;
         } else {
-          tg.addColorStop(0, night ? '#1E293B' : '#0F172A');
-          tg.addColorStop(1, '#020617');
+          g.fillStyle = '#06080F';
         }
-        g.fillStyle = tg;
-        roundRectPath(x, topY, w, t.h, 9);
-        g.fill();
-        g.fillStyle = t.gold ? 'rgba(255,255,255,0.48)' : (t.chord ? 'rgba(96,165,250,0.45)' : 'rgba(255,255,255,0.16)');
-        g.fillRect(x + 4, topY + 3, w - 8, 5);
-        if (t.gold || t.chord) {
-          g.fillStyle = t.gold ? '#0A235C' : '#93C5FD';
-          g.textAlign = 'center';
-          g.font = '900 18px sans-serif';
-          g.fillText(t.gold ? '★' : '⚡×2', x + w / 2, topY + t.h / 2 + 6);
+        g.fillRect(x, topY, w, t.h);
+        g.fillStyle = t.gold ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.14)';
+        g.fillRect(x, topY, w, 3);
+        if (t.gold) {
+          g.fillStyle = '#0A235C'; g.textAlign = 'center'; g.font = '900 22px sans-serif';
+          g.fillText('★', x + w / 2, topY + t.h / 2 + 8);
+        } else if (t.chord) {
+          g.fillStyle = '#60A5FA';
+          g.fillRect(x, bottomY - 5, w, 5);
         }
       }
     }
@@ -891,12 +902,12 @@
     }
     g.globalAlpha = 1;
 
-    // Indicador de combo en esquina
+    // Indicador de combo limpio debajo de la píldora superior
     if (combo >= 5 && state === 'playing') {
       g.textAlign = 'center';
-      g.fillStyle = night ? '#FFD25A' : '#1D4ED8';
-      g.font = '900 16px "Trebuchet MS", sans-serif';
-      g.fillText(`${combo}x COMBO`, W / 2, 118);
+      g.fillStyle = night ? '#FFD25A' : '#FFFFFF';
+      g.font = '900 17px "Trebuchet MS", sans-serif';
+      g.fillText(`${combo}x COMBO`, W / 2, 148);
     }
 
     // Aviso limpio si hay intro musical antes de la siguiente tecla

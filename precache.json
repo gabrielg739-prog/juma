@@ -1,7 +1,7 @@
 {
- "version": "840db04f5bb3",
+ "version": "05d0ca5d8c5d",
  "recursos": "juma-recursos-v1",
- "tamano": 145208671,
+ "tamano": 145172524,
  "archivos": [
   {
    "ruta": "audio/cumpleanos.mp3",
@@ -1225,8 +1225,8 @@
   },
   {
    "ruta": "juegos/piano/canciones.json",
-   "tamano": 117749,
-   "hash": "f78fc2438fee"
+   "tamano": 80912,
+   "hash": "d451957f6143"
   },
   {
    "ruta": "juegos/piano/mp3/alma-misionera-rock.mp3",
@@ -1280,8 +1280,8 @@
   },
   {
    "ruta": "juegos/piano-juma.html",
-   "tamano": 43118,
-   "hash": "485082473c1a"
+   "tamano": 43808,
+   "hash": "8e4aad805a0c"
   },
   {
    "ruta": "juegos/portadas/angel.jpg",
