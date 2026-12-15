@@ -3468,11 +3468,6 @@ function renderBibliotecaView() {
           ${b.pdf ? `<a class="btn btn-ghost btn-sm" href="${esc(b.pdf)}" download>${ic('download')}PDF</a>` : ''}
         </div></div>
       </article>`).join('')}
-      <article class="lib-card">
-        <div class="lib-cover con-img" style="--bk:#0A235C;background-image:url(juegos/portadas/piano.jpg)" role="img" aria-label="Portada de Piano Tiles JUMA"><b>Piano Tiles JUMA</b></div>
-        <div class="lib-info"><h2>Piano Tiles JUMA</h2><small>Ritmo musical · 20 canciones · ¡Nuevo!</small><p>Toca las teclas al ritmo real de Hakuna, Siervas, Athenas, Alfareros, Son By Four y aguinaldos.</p>
-        <button type="button" class="btn btn-primary btn-sm" data-jugar-juego="juegos/piano-juma.html">${ic('gamepad')}Jugar</button></div>
-      </article>
       <article class="lib-card lib-soon"><div class="lib-cover lib-cover-empty" aria-hidden="true">${ic('library')}</div><div class="lib-info"><h2>Próximamente</h2><p>Nuevos libros se agregarán aquí.</p></div></article>
     </div></div>`;
 }
