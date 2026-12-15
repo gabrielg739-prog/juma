@@ -1,7 +1,7 @@
 {
- "version": "572fdb0f67ed",
+ "version": "78b5dff07a2b",
  "recursos": "juma-recursos-v1",
- "tamano": 211802091,
+ "tamano": 211802516,
  "archivos": [
   {
    "ruta": "audio/cumpleanos.mp3",
@@ -1010,8 +1010,8 @@
   },
   {
    "ruta": "juegos/gran-premio/index-QFbiW23N.js",
-   "tamano": 1339777,
-   "hash": "ef00a1cada47"
+   "tamano": 1340513,
+   "hash": "e2c9937fe312"
   },
   {
    "ruta": "juegos/gran-premio/kart_cruise_mid_loop-E9gzRWlQ.wav",
@@ -1035,8 +1035,8 @@
   },
   {
    "ruta": "juegos/gran-premio-de-la-fe.html",
-   "tamano": 66236,
-   "hash": "4fe544c8d6ab"
+   "tamano": 65925,
+   "hash": "93f2acc6e6c0"
   },
   {
    "ruta": "juegos/huyendo-del-pecado.html",
