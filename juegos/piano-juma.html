@@ -324,6 +324,7 @@
   let songClock = 0, lastPerf = 0, lastAudioTime = 0;
   let failFlash = null; // { lane, y, timer }
   let banner = null;    // { text, sub, timer }
+  let runId = 0, modalTimer = 0, loadTimer = 0;
   const activeHolds = new Map(); // pointerId -> tile
   const laneFlash = [0, 0, 0, 0];
   const pops = [];      // { x, y, txt, col, life }
@@ -390,11 +391,19 @@
   }
 
   function stopSong() {
+    runId++;
+    clearTimeout(modalTimer); modalTimer = 0;
+    clearTimeout(loadTimer); loadTimer = 0;
     if (audio) {
-      try { audio.pause(); audio.src = ''; } catch (e) {}
+      const oldAudio = audio;
       audio = null;
+      try { oldAudio.pause(); oldAudio.removeAttribute('src'); oldAudio.load(); } catch (e) {}
     }
+    loadPill.classList.remove('on');
+    btnPause.textContent = '❚❚';
     activeHolds.clear();
+    if (typeof heldKeys !== 'undefined') heldKeys.clear();
+    laneFlash.fill(0);
     pops.length = 0;
     failFlash = null;
     banner = null;
@@ -402,6 +411,7 @@
 
   function startSong(s) {
     stopSong();
+    const myRun = runId;
     curSong = s;
     const dif = songDif(s);
     resModal.classList.remove('on');
@@ -429,20 +439,22 @@
 
     let settled = false;
     const becomeReady = () => {
-      if (settled || curSong !== s) return;
+      if (settled || myRun !== runId || curSong !== s) return;
       settled = true;
+      clearTimeout(loadTimer); loadTimer = 0;
       loadPill.classList.remove('on');
       if (state === 'loading') state = 'ready';
     };
     au.addEventListener('canplaythrough', becomeReady, { once: true });
-    au.addEventListener('canplay', () => setTimeout(becomeReady, 180), { once: true });
+    au.addEventListener('canplay', () => setTimeout(becomeReady, 120), { once: true });
     au.addEventListener('error', () => {
-      loadPill.textContent = 'No se pudo cargar el audio';
-      setTimeout(() => { if (state === 'loading') becomeReady(); }, 900);
+      if (myRun !== runId) return;
+      loadPill.textContent = 'Listo (sin audio)';
+      setTimeout(becomeReady, 500);
     }, { once: true });
     au.load();
-    // Respaldo máximo 2.8s para no bloquear en conexiones lentas
-    setTimeout(becomeReady, 2800);
+    // Respaldo máximo 1.4s para nunca bloquear al usuario esperando el botón de inicio
+    loadTimer = setTimeout(becomeReady, 1400);
   }
 
   function addPop(x, y, txt, col) {
@@ -484,7 +496,9 @@
     document.getElementById('res-pts').textContent = String(score);
     document.getElementById('res-combo').textContent = String(maxCombo);
     document.getElementById('res-best').textContent = String(rec.best);
-    setTimeout(() => { if (state === 'over') resModal.classList.add('on'); }, 520);
+    const myRun = runId;
+    clearTimeout(modalTimer);
+    modalTimer = setTimeout(() => { if (myRun === runId && state === 'over') resModal.classList.add('on'); }, 520);
   }
 
   function advanceLap() {
@@ -870,11 +884,10 @@
       }
     }
 
-    // Flash rojo al fallar
+    // Flash rojo al fallar (borde a borde sin usar variables externas)
     if (failFlash) {
-      g.fillStyle = `rgba(239, 68, 68, ${Math.min(0.65, failFlash.timer).toFixed(2)})`;
-      roundRectPath(failFlash.lane * laneW + pad, Math.max(40, failFlash.y - 60), laneW - pad * 2, 120, 8);
-      g.fill();
+      g.fillStyle = `rgba(239, 68, 68, ${Math.min(0.68, failFlash.timer).toFixed(2)})`;
+      g.fillRect(failFlash.lane * laneW + 1, Math.max(40, failFlash.y - 75), laneW - 2, 150);
     }
 
     // Textos flotantes de combo y aciertos
