@@ -51,7 +51,7 @@ function ocultarEn(ms) { setTimeout(() => { if (aviso) aviso.style.display = 'no
 /* ---------- Descarga ---------- */
 /* Pide cada archivo; las direcciones de otros sitios se piden con CORS (Firebase y las fuentes lo permiten) */
 async function traer(url) {
-  if (new URL(url).origin === location.origin) return fetch(url, { cache: 'no-cache' });
+  if (new URL(url).origin === location.origin) return fetch(url + (url.includes('?') ? '&' : '?') + 'nocache=' + Date.now(), { cache: 'no-cache' });
   try { return await fetch(url, { mode: 'cors', cache: 'no-cache' }); } catch (e) { return fetch(url, { mode: 'no-cors' }); }
 }
 /* Dentro de los módulos de Firebase y de las hojas de fuentes hay otros archivos que también hacen falta */

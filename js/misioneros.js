@@ -35,6 +35,7 @@ export const JUEGOS = {
   doom: { nombre: 'Luz contra el pecado', tope: 200 },
   camino: { nombre: 'Camino del misionero', tope: 200 },
   palabras: { nombre: 'Palabras JUMA', tope: 200 },
+  piano: { nombre: 'Piano Tiles JUMA', tope: 250 },
 };
 
 const CLAVE = 'juma-mis-v1';

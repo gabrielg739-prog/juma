@@ -3468,6 +3468,11 @@ function renderBibliotecaView() {
           ${b.pdf ? `<a class="btn btn-ghost btn-sm" href="${esc(b.pdf)}" download>${ic('download')}PDF</a>` : ''}
         </div></div>
       </article>`).join('')}
+      <article class="lib-card">
+        <div class="lib-cover con-img" style="--bk:#0A235C;background-image:url(juegos/portadas/piano.jpg)" role="img" aria-label="Portada de Piano Tiles JUMA"><b>Piano Tiles JUMA</b></div>
+        <div class="lib-info"><h2>Piano Tiles JUMA</h2><small>Ritmo musical · 10 canciones · ¡Nuevo!</small><p>Toca las teclas al ritmo real de Hakuna, Siervas, Son By Four, aguinaldos y más.</p>
+        <button type="button" class="btn btn-primary btn-sm" data-jugar-juego="juegos/piano-juma.html">${ic('gamepad')}Jugar</button></div>
+      </article>
       <article class="lib-card lib-soon"><div class="lib-cover lib-cover-empty" aria-hidden="true">${ic('library')}</div><div class="lib-info"><h2>Próximamente</h2><p>Nuevos libros se agregarán aquí.</p></div></article>
     </div></div>`;
 }
@@ -3627,6 +3632,11 @@ function renderJuegosView() {
         <div class="lib-cover con-img" style="--bk:#3D7BC9;background-image:url(juegos/portadas/angel.jpg)" role="img" aria-label="Portada de Ángel que vuela"><b>Ángel que vuela</b></div>
         <div class="lib-info"><h2>Ángel que vuela</h2><small>Vuelo de un toque · ¡Nuevo!</small><p>Vuela con tu ángel de la guarda, esquiva columnas y recoge gracias doradas.</p>
         <button type="button" class="btn btn-primary btn-sm" data-jugar-juego="juegos/angel-que-vuela.html">${ic('gamepad')}Jugar</button></div>
+      </article>
+      <article class="lib-card">
+        <div class="lib-cover con-img" style="--bk:#0A235C;background-image:url(juegos/portadas/piano.jpg)" role="img" aria-label="Portada de Piano Tiles JUMA"><b>Piano Tiles JUMA</b></div>
+        <div class="lib-info"><h2>Piano Tiles JUMA</h2><small>Ritmo musical · 10 canciones · ¡Nuevo!</small><p>Toca las teclas al ritmo real de Hakuna, Siervas, Son By Four, aguinaldos y más.</p>
+        <button type="button" class="btn btn-primary btn-sm" data-jugar-juego="juegos/piano-juma.html">${ic('gamepad')}Jugar</button></div>
       </article>
       <article class="lib-card lib-soon"><div class="lib-cover lib-cover-empty" aria-hidden="true">${ic('gamepad')}</div><div class="lib-info"><h2>Próximamente</h2><p>Aquí aparecerán nuevos juegos.</p></div></article>
     </div></div>`;
@@ -8252,7 +8262,7 @@ document.addEventListener('click', (e) => {
         jCtx.lastTopic = 'santos_consolata';
         jCtx.pendingYes = 'que puedo hacer hoy en juma';
         return P([
-          `🌟 <b>${esc(hitSanto.nombre)}</b> — <i>${esc(hitSanto.titulo || '')}</i> (Fiesta: ${esc(hitSanto.fiesta || '')})`,
+          `🌟 <b>${esc(hitSanto.nombre)}</b> — <i>${esc(hitSanto.titulo || '')}</i>${hitSanto.fiesta ? ' (Fiesta: ' + esc(hitSanto.fiesta) + ')' : ''}`,
           esc(hitSanto.resumen || ''),
           Array.isArray(hitSanto.bio) && hitSanto.bio[0] ? hitSanto.bio[0] : '',
           '¿Te gustaría ver ideas prácticas para vivir su ejemplo hoy en JUMA?'
@@ -8714,12 +8724,15 @@ document.addEventListener('click', (e) => {
         if (has(t, ['premio', 'carro', 'carrera'])) {
           return P(['🏎️ <b>Gran Premio de la Fe:</b> carreras 3D por pistas temáticas. Puedes elegir Calidad Media o Baja en ajustes para máxima fluidez y usar derrape en curvas para ganar turbo.']) + '<button type="button" class="jbtn" data-goto="#juegos">Ir a Juegos</button>';
         }
+        if (has(t, ['piano', 'tiles', 'cancion', 'musica'])) {
+          return P(['🎹 <b>Piano Tiles JUMA:</b> 10 canciones reales (Hakuna, Siervas, Son By Four, El Burrito de Belén, El Travolta de Petare, Alma Misionera Rock y más). Toca las teclas al ritmo sin pisar los espacios vacíos.']) + '<button type="button" class="jbtn" data-goto="#juegos">Ir a Juegos</button>';
+        }
         if (has(t, ['palabras', 'rueda', 'sacristan'])) {
-          return P(['🧩 <b>Palabras JUMA</b> tiene 500 niveles de crucigrama misionero y <b>Rueda y pinta</b> 260 niveles de laberintos; además tienes <b>El Sacristán</b>, <b>Memoria de Santos</b>, <b>Ángel que vuela</b> y <b>Cuentas de Gracia</b>.']) + '<button type="button" class="jbtn" data-goto="#juegos">Ir a Juegos</button>';
+          return P(['🧩 <b>Palabras JUMA</b> tiene 500 niveles de crucigrama misionero y <b>Rueda y pinta</b> 260 niveles de laberintos; además tienes <b>Piano Tiles JUMA</b> (10 canciones reales), <b>El Sacristán</b>, <b>Memoria de Santos</b>, <b>Ángel que vuela</b> y <b>Cuentas de Gracia</b>.']) + '<button type="button" class="jbtn" data-goto="#juegos">Ir a Juegos</button>';
         }
         return P([
           '🎮 En la sección de <b>Juegos</b> tienes minijuegos católicos para divertirte y ganar puntos misioneros:',
-          '• <b>Huyendo del pecado (Navidad):</b> con Santa Claus, El Grinch, patinetas y mejoras.<br>• <b>Gran Premio de la Fe:</b> carreras 3D.<br>• <b>Palabras JUMA</b> (500 niveles), <b>Rueda y pinta</b> (260 niveles), <b>El Sacristán</b>, <b>Memoria de Santos</b>, <b>Ángel que vuela</b> y <b>Cuentas de Gracia</b>.'
+          '• <b>Piano Tiles JUMA:</b> 10 canciones reales al ritmo.<br>• <b>Huyendo del pecado (Navidad):</b> con Santa Claus, El Grinch, patinetas y mejoras.<br>• <b>Gran Premio de la Fe:</b> carreras 3D.<br>• <b>Palabras JUMA</b> (500 niveles), <b>Rueda y pinta</b> (260 niveles), <b>El Sacristán</b>, <b>Memoria de Santos</b>, <b>Ángel que vuela</b> y <b>Cuentas de Gracia</b>.'
         ]) + '<button type="button" class="jbtn" data-goto="#juegos">Ir a Juegos</button>';
       }
       case 'puntos_rangos': {

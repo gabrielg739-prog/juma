@@ -1,7 +1,7 @@
 {
- "version": "87e69521eba9",
+ "version": "13d72e291923",
  "recursos": "juma-recursos-v1",
- "tamano": 77444035,
+ "tamano": 145165651,
  "archivos": [
   {
    "ruta": "audio/cumpleanos.mp3",
@@ -765,13 +765,13 @@
   },
   {
    "ruta": "index.html",
-   "tamano": 167163,
-   "hash": "a6df334715d2"
+   "tamano": 167173,
+   "hash": "acd7c67d18ee"
   },
   {
    "ruta": "js/app.js",
-   "tamano": 727509,
-   "hash": "168030fe703f"
+   "tamano": 729195,
+   "hash": "492e08fb5eb0"
   },
   {
    "ruta": "js/fe.js",
@@ -805,13 +805,13 @@
   },
   {
    "ruta": "js/misioneros.js",
-   "tamano": 5411,
-   "hash": "785f4bb95710"
+   "tamano": 5463,
+   "hash": "294af9af3279"
   },
   {
    "ruta": "js/offline.js",
-   "tamano": 7143,
-   "hash": "691e5af2d67b"
+   "tamano": 7203,
+   "hash": "d0feb19586c0"
   },
   {
    "ruta": "js/qrcode.min.js",
@@ -860,28 +860,33 @@
   },
   {
    "ruta": "juegos/cuadros/jov-andres-phu-yen.jpg",
-   "tamano": 96963,
-   "hash": "29f5458b934e"
+   "tamano": 41578,
+   "hash": "69f3c712da5c"
   },
   {
    "ruta": "juegos/cuadros/jov-carlo-acutis.jpg",
-   "tamano": 177755,
-   "hash": "ff3262b16d45"
+   "tamano": 20627,
+   "hash": "57af7bc143f8"
   },
   {
    "ruta": "juegos/cuadros/jov-ceferino-namuncura.jpg",
-   "tamano": 86392,
-   "hash": "5c6a23b7a6e7"
+   "tamano": 240054,
+   "hash": "cdd3c38c4911"
   },
   {
    "ruta": "juegos/cuadros/jov-chiara-badano.jpg",
-   "tamano": 69149,
-   "hash": "bc75a813df57"
+   "tamano": 31343,
+   "hash": "749003b58546"
+  },
+  {
+   "ruta": "juegos/cuadros/jov-clare-crockett.jpg",
+   "tamano": 48959,
+   "hash": "e8a0bc0afaf6"
   },
   {
    "ruta": "juegos/cuadros/jov-domingo-savio.jpg",
-   "tamano": 236432,
-   "hash": "781cb0a48821"
+   "tamano": 24278,
+   "hash": "2a1a780f9937"
   },
   {
    "ruta": "juegos/cuadros/jov-eulalia-de-barcelona.jpg",
@@ -895,48 +900,48 @@
   },
   {
    "ruta": "juegos/cuadros/jov-francisco-marto.jpg",
-   "tamano": 86672,
-   "hash": "3afd73db8e4b"
+   "tamano": 559671,
+   "hash": "c20b44cff965"
   },
   {
    "ruta": "juegos/cuadros/jov-ines.jpg",
-   "tamano": 210915,
-   "hash": "577975f92fe9"
+   "tamano": 92201,
+   "hash": "ad0f562c0a1f"
   },
   {
    "ruta": "juegos/cuadros/jov-jacinta-marto.jpg",
-   "tamano": 116291,
-   "hash": "88f673071960"
+   "tamano": 553448,
+   "hash": "7a62dc942912"
   },
   {
    "ruta": "juegos/cuadros/jov-jose-sanchez-del-rio.jpg",
-   "tamano": 74255,
-   "hash": "4ece62351f99"
+   "tamano": 100681,
+   "hash": "52c56d7d7aca"
   },
   {
    "ruta": "juegos/cuadros/jov-justo-y-pastor.jpg",
-   "tamano": 223707,
-   "hash": "64157575dc35"
+   "tamano": 101704,
+   "hash": "b54140cea6d5"
   },
   {
    "ruta": "juegos/cuadros/jov-laura-vicuna.jpg",
-   "tamano": 60765,
-   "hash": "7d97b839b7f1"
+   "tamano": 298468,
+   "hash": "6b68b9f77378"
   },
   {
    "ruta": "juegos/cuadros/jov-luis-gonzaga.jpg",
-   "tamano": 145146,
-   "hash": "689b7134298f"
+   "tamano": 22914,
+   "hash": "283467c1bd4c"
   },
   {
    "ruta": "juegos/cuadros/jov-marcel-callo.jpg",
-   "tamano": 79565,
-   "hash": "3536e01e5a5f"
+   "tamano": 54363,
+   "hash": "f5042be0a71e"
   },
   {
    "ruta": "juegos/cuadros/jov-maria-goretti.jpg",
-   "tamano": 127540,
-   "hash": "75dfb422dc1a"
+   "tamano": 16652,
+   "hash": "88adab7704d8"
   },
   {
    "ruta": "juegos/cuadros/jov-pancracio.jpg",
@@ -950,8 +955,8 @@
   },
   {
    "ruta": "juegos/cuadros/jov-tarsicio.jpg",
-   "tamano": 85658,
-   "hash": "a01f601af1d5"
+   "tamano": 36598,
+   "hash": "b594730f4fbc"
   },
   {
    "ruta": "juegos/cuentas-de-gracia.html",
@@ -1060,8 +1065,8 @@
   },
   {
    "ruta": "juegos/lib/santos-jovenes.js",
-   "tamano": 21377,
-   "hash": "bb77fe31721a"
+   "tamano": 21120,
+   "hash": "4b0947a4836e"
   },
   {
    "ruta": "juegos/lib/santos3d.js",
@@ -1085,13 +1090,13 @@
   },
   {
    "ruta": "juegos/memoria-santos.html",
-   "tamano": 47790,
-   "hash": "fcf1c85c83fc"
+   "tamano": 47796,
+   "hash": "7d7adfb38556"
   },
   {
    "ruta": "juegos/palabras-juma.html",
-   "tamano": 122975,
-   "hash": "5115fd018d82"
+   "tamano": 123007,
+   "hash": "d9931f841448"
   },
   {
    "ruta": "juegos/palabras-niveles.js",
@@ -1219,6 +1224,66 @@
    "hash": "0851a072f26e"
   },
   {
+   "ruta": "juegos/piano/canciones.json",
+   "tamano": 78317,
+   "hash": "73a4ae2eb3fe"
+  },
+  {
+   "ruta": "juegos/piano/mp3/alma-misionera-rock.mp3",
+   "tamano": 6167979,
+   "hash": "7dc7664ab54e"
+  },
+  {
+   "ruta": "juegos/piano/mp3/burrito-de-belen.mp3",
+   "tamano": 4759875,
+   "hash": "cd1ee9782d08"
+  },
+  {
+   "ruta": "juegos/piano/mp3/forofos-hakuna.mp3",
+   "tamano": 6921560,
+   "hash": "78260cc5b0f4"
+  },
+  {
+   "ruta": "juegos/piano/mp3/hasta-el-fin-eshel.mp3",
+   "tamano": 5287130,
+   "hash": "52cf2bef605c"
+  },
+  {
+   "ruta": "juegos/piano/mp3/hoy-despierto-siervas.mp3",
+   "tamano": 12182734,
+   "hash": "53f4c6426c7f"
+  },
+  {
+   "ruta": "juegos/piano/mp3/magnificat-trisagion.mp3",
+   "tamano": 8556616,
+   "hash": "eff0252abf8a"
+  },
+  {
+   "ruta": "juegos/piano/mp3/por-que-lloras.mp3",
+   "tamano": 5677086,
+   "hash": "d31a6384befa"
+  },
+  {
+   "ruta": "juegos/piano/mp3/sencillamente-hakuna.mp3",
+   "tamano": 6225658,
+   "hash": "1a2e1f186469"
+  },
+  {
+   "ruta": "juegos/piano/mp3/seremos-santos-son-by-four.mp3",
+   "tamano": 6220015,
+   "hash": "af323a42ee4b"
+  },
+  {
+   "ruta": "juegos/piano/mp3/travolta-de-petare.mp3",
+   "tamano": 5211898,
+   "hash": "359a7cc72058"
+  },
+  {
+   "ruta": "juegos/piano-juma.html",
+   "tamano": 39530,
+   "hash": "368ba239576f"
+  },
+  {
    "ruta": "juegos/portadas/angel.jpg",
    "tamano": 22491,
    "hash": "50615af38fd0"
@@ -1262,6 +1327,11 @@
    "ruta": "juegos/portadas/palabras.jpg",
    "tamano": 53480,
    "hash": "0961652f0183"
+  },
+  {
+   "ruta": "juegos/portadas/piano.jpg",
+   "tamano": 25295,
+   "hash": "becc2f16a91b"
   },
   {
    "ruta": "juegos/portadas/rueda.jpg",

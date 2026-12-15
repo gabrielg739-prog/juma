@@ -9,8 +9,6 @@ window.SANTOS_JOVENES = [
   {
     id: 'carlo-acutis', nombre: 'San Carlo Acutis', corto: 'Carlo Acutis', titulo: 'El joven de la Eucaristía y de internet', fiesta: '12 de octubre',
     img: 'cuadros/jov-carlo-acutis.jpg',
-    credito: 'Foto: AndyScott · CC BY-SA 4.0 · Wikimedia Commons',
-    fuente: 'Covent Garden, Corpus Christi Catholic Church, Carlo Acutis memorial.jpg',
     resumen: 'Joven de Milán apasionado por la informática y por Jesús en la Eucaristía, a la que llamaba «mi autopista al cielo». Murió a los 15 años y fue canonizado en 2025.',
     bio: [
       'Nació el <b>3 de mayo de 1991</b> en Londres y creció en Milán (Italia). Desde pequeño iba a misa todos los días, rezaba el rosario y pasaba ratos de adoración ante el Santísimo. Decía: «La Eucaristía es mi autopista al cielo».',
@@ -21,8 +19,6 @@ window.SANTOS_JOVENES = [
   {
     id: 'maria-goretti', nombre: 'Santa María Goretti', corto: 'María Goretti', titulo: 'Mártir de la pureza y del perdón', fiesta: '6 de julio',
     img: 'cuadros/jov-maria-goretti.jpg',
-    credito: 'Foto: José Luiz Bernardes Ribeiro · CC BY-SA 4.0 · Wikimedia Commons',
-    fuente: 'Statue of Saint Maria Goretti - Annunziata - Maratea - Italy 2015.JPG',
     resumen: 'Niña italiana de 11 años que murió en 1902 defendiendo su pureza y perdonó a su agresor, que después se convirtió.',
     bio: [
       'Nació el <b>16 de octubre de 1890</b> en Corinaldo (Italia), en una familia campesina muy pobre. Tras la muerte de su padre, ayudaba a su madre en la casa y cuidaba de sus hermanos pequeños.',
@@ -33,8 +29,6 @@ window.SANTOS_JOVENES = [
   {
     id: 'domingo-savio', nombre: 'Santo Domingo Savio', corto: 'Domingo Savio', titulo: 'Alumno de Don Bosco: «Antes morir que pecar»', fiesta: '6 de mayo',
     img: 'cuadros/jov-domingo-savio.jpg',
-    credito: 'Dominio público · Wikimedia Commons',
-    fuente: 'Life of Dominic Savio (page 6 crop).jpg',
     resumen: 'Alumno de Don Bosco en Turín. Su lema: «Antes morir que pecar». Murió a los 14 años en 1857.',
     bio: [
       'Nació el <b>2 de abril de 1842</b> en Riva, cerca de Chieri (Italia). Hizo su primera comunión a los 7 años y escribió sus propósitos: «Mis amigos serán Jesús y María» y «Antes morir que pecar».',
@@ -45,8 +39,6 @@ window.SANTOS_JOVENES = [
   {
     id: 'jose-sanchez-del-rio', nombre: 'San José Sánchez del Río', corto: 'José Sánchez del Río', titulo: '«¡Viva Cristo Rey!»', fiesta: '10 de febrero',
     img: 'cuadros/jov-jose-sanchez-del-rio.jpg',
-    credito: 'Dominio público · Wikimedia Commons',
-    fuente: 'José Sánchez del Río.jpg',
     resumen: 'Adolescente mexicano martirizado en 1928, a los 14 años, gritando «¡Viva Cristo Rey!». Fue canonizado en 2016.',
     bio: [
       'Nació el <b>28 de marzo de 1913</b> en Sahuayo, Michoacán (México). Lo llamaban <b>Joselito</b>. En su tiempo había una dura persecución contra la Iglesia en México y muchos católicos defendieron su fe en la llamada guerra cristera.',
@@ -57,8 +49,6 @@ window.SANTOS_JOVENES = [
   {
     id: 'ines', nombre: 'Santa Inés', corto: 'Santa Inés', titulo: 'Virgen y mártir de Roma', fiesta: '21 de enero',
     img: 'cuadros/jov-ines.jpg',
-    credito: 'Dominio público · Wikimedia Commons',
-    fuente: 'Massimo Stanzione - Saint Agnes - Google Art Project.jpg',
     resumen: 'Virgen y mártir romana de unos 12 o 13 años, en tiempos de Diocleciano. Se la representa con un cordero.',
     bio: [
       'Vivió en Roma a comienzos del siglo IV. Siendo muy joven, de unos <b>12 o 13 años</b>, se consagró a Cristo y rechazó a los pretendientes que querían casarse con ella: «Ya tengo un esposo, Jesucristo».',
@@ -91,8 +81,6 @@ window.SANTOS_JOVENES = [
   {
     id: 'laura-vicuna', nombre: 'Beata Laura Vicuña', corto: 'Laura Vicuña', titulo: 'Ofreció su vida por su madre', fiesta: '22 de enero',
     img: 'cuadros/jov-laura-vicuna.jpg',
-    credito: 'Dominio público · Wikimedia Commons',
-    fuente: 'Laura Vicuña 2.jpg',
     resumen: 'Niña chilena, alumna de las salesianas en Argentina, que ofreció su vida por la conversión de su madre. Murió en 1904, a los 12 años.',
     bio: [
       'Nació el <b>5 de abril de 1891</b> en Santiago de Chile. Tras la muerte de su padre, su familia se fue a vivir a Argentina, a Junín de los Andes (Neuquén), donde estudió en el colegio de las <b>Hijas de María Auxiliadora</b>, las salesianas.',
@@ -103,8 +91,6 @@ window.SANTOS_JOVENES = [
   {
     id: 'ceferino-namuncura', nombre: 'Beato Ceferino Namuncurá', corto: 'Ceferino Namuncurá', titulo: 'El joven mapuche que quería ser sacerdote', fiesta: '',
     img: 'cuadros/jov-ceferino-namuncura.jpg',
-    credito: 'Dominio público · Wikimedia Commons',
-    fuente: 'CeferinoNamuncura.jpg',
     resumen: 'Joven mapuche de Argentina, hijo de un cacique, que quería ser sacerdote para servir a su pueblo. Murió en Roma en 1905, a los 18 años.',
     bio: [
       'Nació el <b>26 de agosto de 1886</b> en Chimpay, Río Negro (Argentina). Era hijo del cacique mapuche Manuel Namuncurá. Estudió con los <b>salesianos</b> en Buenos Aires y en Viedma.',
@@ -115,8 +101,6 @@ window.SANTOS_JOVENES = [
   {
     id: 'tarsicio', nombre: 'San Tarsicio', corto: 'San Tarsicio', titulo: 'Mártir de la Eucaristía, patrono de los monaguillos', fiesta: '15 de agosto',
     img: 'cuadros/jov-tarsicio.jpg',
-    credito: 'Escultura de Alexandre Falguière · foto CC BY-SA 2.0 fr · Wikimedia Commons',
-    fuente: 'Statue-Orsay-03.jpg',
     resumen: 'Joven acólito romano que murió por proteger la Eucaristía que llevaba a los presos. Es patrono de los monaguillos.',
     bio: [
       'Vivió en Roma en el <b>siglo III</b>, en tiempos de persecución. Era un joven acólito, servidor del altar, de la comunidad cristiana que se reunía en las catacumbas.',
@@ -139,8 +123,6 @@ window.SANTOS_JOVENES = [
   {
     id: 'justo-y-pastor', nombre: 'Santos Justo y Pastor', corto: 'Justo y Pastor', titulo: 'Los niños mártires de Alcalá', fiesta: '6 de agosto',
     img: 'cuadros/jov-justo-y-pastor.jpg',
-    credito: 'Foto: Raimundo Pastor · CC BY-SA 4.0 · Wikimedia Commons',
-    fuente: 'Catedral Magistral de Alcalá de Henares (RPS 10-03-2018) Santos Niños Justo y Pastor.png',
     resumen: 'Hermanos niños de Alcalá de Henares (España) que confesaron a Cristo y fueron martirizados hacia el año 304.',
     bio: [
       'Eran dos hermanos de la antigua Complutum, hoy <b>Alcalá de Henares</b> (España). Justo tenía unos <b>13 años</b> y Pastor unos <b>9</b>.',
@@ -175,8 +157,6 @@ window.SANTOS_JOVENES = [
   {
     id: 'francisco-marto', nombre: 'San Francisco Marto', corto: 'Francisco Marto', titulo: 'Pastorcito de Fátima que quería consolar a Jesús', fiesta: '20 de febrero',
     img: 'cuadros/jov-francisco-marto.jpg',
-    credito: 'Dominio público · Wikimedia Commons',
-    fuente: 'Retrato de São Francisco Marto – cropped.jpg',
     resumen: 'Pastorcito de Fátima que vio a la Virgen en 1917. Quería «consolar a Jesús escondido» en el sagrario. Murió en 1919.',
     bio: [
       'Nació el <b>11 de junio de 1908</b> en Aljustrel, junto a Fátima (Portugal). Con su hermana Jacinta y su prima Lucía cuidaba ovejas. En <b>1917</b> los tres vieron a la Virgen María, que les pidió rezar el rosario cada día.',
@@ -187,8 +167,6 @@ window.SANTOS_JOVENES = [
   {
     id: 'jacinta-marto', nombre: 'Santa Jacinta Marto', corto: 'Jacinta Marto', titulo: 'Pastorcita de Fátima que rezaba por los pecadores', fiesta: '20 de febrero',
     img: 'cuadros/jov-jacinta-marto.jpg',
-    credito: 'Dominio público · Wikimedia Commons',
-    fuente: 'Jacinta-marto-fatima-portugal-1917.jpg',
     resumen: 'Hermana de Francisco, vidente de Fátima. Ofrecía sacrificios por los pecadores. Murió en 1920 con 9 años; ambos fueron canonizados en 2017.',
     bio: [
       'Nació en <b>1910</b> en Aljustrel, junto a Fátima (Portugal). Era la más pequeña de los tres pastorcitos que vieron a la Virgen en <b>1917</b>. Era alegre, sensible y le encantaba bailar.',
@@ -199,8 +177,6 @@ window.SANTOS_JOVENES = [
   {
     id: 'marcel-callo', nombre: 'Beato Marcel Callo', corto: 'Marcel Callo', titulo: 'Joven obrero y mártir de la fe', fiesta: '',
     img: 'cuadros/jov-marcel-callo.jpg',
-    credito: 'Dominio público · Wikimedia Commons',
-    fuente: 'Marcel Callo.jpg',
     resumen: 'Joven obrero francés de la JOC, deportado a Alemania, que animó la fe de sus compañeros. Murió en el campo de Mauthausen en 1945.',
     bio: [
       'Nació el <b>6 de diciembre de 1921</b> en Rennes (Francia). Fue scout y miembro de la <b>Juventud Obrera Cristiana</b> (JOC). Trabajaba como impresor y estaba comprometido con su novia.',
@@ -211,8 +187,6 @@ window.SANTOS_JOVENES = [
   {
     id: 'andres-phu-yen', nombre: 'Beato Andrés Phú Yên', corto: 'Andrés Phú Yên', titulo: 'Catequista y primer mártir de Vietnam', fiesta: '26 de julio',
     img: 'cuadros/jov-andres-phu-yen.jpg',
-    credito: 'Dominio público · Wikimedia Commons',
-    fuente: 'Andrew of Phu Yen.JPG',
     resumen: 'Joven catequista vietnamita, primer mártir de Vietnam, que murió en 1644 repitiendo el nombre de Jesús.',
     bio: [
       'Nació hacia el año <b>1625</b> en la provincia de Phú Yên (Vietnam). Fue bautizado en <b>1641</b> por el misionero jesuita Alejandro de Rhodes y se hizo <b>catequista</b>, ayudando a los misioneros a anunciar el Evangelio.',
@@ -223,13 +197,21 @@ window.SANTOS_JOVENES = [
   {
     id: 'luis-gonzaga', nombre: 'San Luis Gonzaga', corto: 'Luis Gonzaga', titulo: 'Patrono de la juventud', fiesta: '21 de junio',
     img: 'cuadros/jov-luis-gonzaga.jpg',
-    credito: 'Dominio público · Wikimedia Commons',
-    fuente: 'The Vocation of Saint Aloysius Gonzaga.PNG',
     resumen: 'Joven noble italiano que renunció a su herencia para ser jesuita. Murió en 1591 cuidando a enfermos de peste. Patrono de la juventud.',
     bio: [
       'Nació el <b>9 de marzo de 1568</b> en Castiglione delle Stiviere (Italia). Era el hijo mayor de un marqués y estaba destinado a heredar el título. Recibió la primera comunión de manos de san Carlos Borromeo.',
       'Sintió el llamado de Dios y, venciendo la oposición de su padre, renunció a su herencia y entró en la <b>Compañía de Jesús</b> en 1585.',
       'En 1591, durante una epidemia en Roma, se dedicó a cuidar a los enfermos. Se contagió y murió el <b>21 de junio de 1591</b>, con 23 años. Fue canonizado en 1726. Es <b>patrono de la juventud</b> y de los estudiantes.'
+    ]
+  },
+  {
+    id: 'clare-crockett', nombre: 'Hna. Clare Crockett (Sierva de Dios)', corto: 'Clare Crockett', titulo: 'Sierva de Dios (no es santa ni beata aún) · «¡O todo o nada!»', fiesta: '', causa: true,
+    img: 'cuadros/jov-clare-crockett.jpg',
+    resumen: 'Joven actriz norirlandesa que dejó los escenarios para ser religiosa de las Siervas del Hogar de la Madre. Murió en el terremoto de Ecuador de 2016 con 33 años. Es Sierva de Dios (en proceso de beatificación).',
+    bio: [
+      'Nació el <b>14 de noviembre de 1982</b> en Derry (Irlanda del Norte). Desde adolescente fue muy extrovertida y soñaba con la fama en la actuación: a los 15 años ya trabajaba como presentadora en televisión y actuó en teatro y cine.',
+      'En la Semana Santa del año <b>2000</b>, durante la adoración a la Cruz en un retiro de las <b>Siervas del Hogar de la Madre</b>, experimentó un encuentro profundo con Jesús. Dejó su carrera artística y el 11 de agosto de 2001 ingresó a esa congregación bajo el lema <b>«¡O todo o nada!»</b>.',
+      'Sirvió con enorme alegría, guitarra en mano y entrega misionera en España, Estados Unidos y Ecuador. Murió el <b>16 de abril de 2016</b>, con 33 años, al colapsar la escuela en Playa Prieta (Ecuador) durante el terremoto. <b>Aún no es santa ni beata</b>: la Iglesia abrió su causa y la reconoce actualmente como <b>Sierva de Dios</b>.'
     ]
   }
 ];
