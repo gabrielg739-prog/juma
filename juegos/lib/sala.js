@@ -155,6 +155,7 @@ export function abrirSala(o) {
       const anf = red.esAnfitrion, n = red.jugadores.length;
       h = `${red.codigo && red.codigo !== 'QR' ? `<small>CÓDIGO DE LA SALA</small><div class="jsala-codigo">${esc(red.codigo)}</div><p class="jsala-nota">${anf ? 'Díselo a tus amigos: abren este mismo juego, tocan «Con amigos» y escriben el código.' : 'Estás dentro de la sala.'}</p>` : `<h2>${esc(o.titulo || 'Sala')}</h2><p class="jsala-nota">Conectados sin internet.</p>`}
         ${lista()}
+        <div class="jsala-opciones" data-todos></div>
         ${anf ? '<div class="jsala-opciones" data-opciones></div>' : ''}
         ${err}${ocup}
         ${anf ? `<button class="jsala-btn" data-a="empezar" type="button"${n < 2 ? ' disabled' : ''}>${esc(o.textoEmpezar || 'EMPEZAR')}</button>${n < 2 ? '<p class="jsala-nota">Esperando a que entre al menos otro jugador…</p>' : ''}
@@ -163,6 +164,8 @@ export function abrirSala(o) {
         <button class="jsala-btn sec peq" data-a="salir-sala" type="button">Salir de la sala</button>`;
     }
     card.innerHTML = h;
+    const td = card.querySelector('[data-todos]');
+    if (td && o.paraTodos) o.paraTodos(td, red);
     const op = card.querySelector('[data-opciones]');
     if (op && o.opciones) o.opciones(op, red);
   }

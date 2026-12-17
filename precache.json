@@ -1,7 +1,7 @@
 {
- "version": "baf81e98f918",
+ "version": "fc6c9faff5b5",
  "recursos": "juma-recursos-v1",
- "tamano": 235353427,
+ "tamano": 235389728,
  "archivos": [
   {
    "ruta": "audio/cumpleanos.mp3",
@@ -1080,8 +1080,8 @@
   },
   {
    "ruta": "juegos/lib/sala.js",
-   "tamano": 19693,
-   "hash": "edd9c47dd42e"
+   "tamano": 19847,
+   "hash": "f1056c939aa3"
   },
   {
    "ruta": "juegos/lib/santos-jovenes.js",
@@ -1105,8 +1105,8 @@
   },
   {
    "ruta": "juegos/luz-contra-el-pecado.html",
-   "tamano": 287857,
-   "hash": "f71d449b6602"
+   "tamano": 324004,
+   "hash": "d49839307399"
   },
   {
    "ruta": "juegos/memoria-santos.html",

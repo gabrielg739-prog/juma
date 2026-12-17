@@ -241,6 +241,25 @@
   .nota-mp { font-size: 13px; opacity: .85; margin: 8px 0; }
   .opc-mp label { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0; font-weight: 700; font-size: 14px; }
   .opc-mp select { padding: 8px; border-radius: 10px; background: #1d1030; color: #fff; border: 2px solid rgba(255, 210, 90, .5); font: inherit; max-width: 62%; }
+  .mp-modos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; text-align: left; }
+  @media (max-width: 560px) { .mp-modos { grid-template-columns: 1fr; } }
+  .mp-modo-card { padding: 14px; border-radius: 16px; border: 2px solid rgba(255, 210, 90, .35); background: rgba(255, 255, 255, .06); color: #fff; text-align: left; cursor: pointer; font: inherit; transition: transform .12s, border-color .15s, background .15s; }
+  .mp-modo-card:hover, .mp-modo-card:focus-visible { border-color: var(--oro); background: rgba(255, 210, 90, .16); transform: translateY(-1px); }
+  .mp-modo-card b { display: block; font-size: 16px; color: var(--oro); margin-bottom: 4px; }
+  .mp-modo-card small { display: block; font-size: 12.5px; opacity: .88; line-height: 1.4; font-weight: 500; }
+  .mp-modo-card.dem { border-color: rgba(255, 90, 110, .5); background: rgba(180, 20, 45, .18); }
+  .mp-modo-card.dem:hover { border-color: #ff7a8a; background: rgba(200, 30, 55, .28); }
+  .mp-modo-card.dem b { color: #ff9aa6; }
+  .mp-bando-box { padding: 10px; border-radius: 14px; background: rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.16); margin-bottom: 8px; }
+  .mp-bando-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+  .mp-bando-btn { padding: 8px; border-radius: 10px; border: 2px solid rgba(255,255,255,.22); background: rgba(255,255,255,.07); color: #fff; font: inherit; font-weight: 800; font-size: 13px; cursor: pointer; }
+  .mp-bando-btn.on.luz { border-color: var(--oro); background: rgba(255,210,90,.22); color: #fff3c4; }
+  .mp-bando-btn.on.dem { border-color: #ff6b7b; background: rgba(200,25,50,.32); color: #ffd4d9; }
+  .mp-warn { margin: 6px 0 0; padding: 7px 10px; border-radius: 10px; background: rgba(220,38,38,.25); border: 1px solid rgba(248,113,113,.55); color: #fecaca; font-size: 12px; font-weight: 700; text-align: center; }
+  body.es-demonio .barra.fe small { color: #ff9aa6; }
+  body.es-demonio .barra.fe i { background: linear-gradient(90deg, #ff5f6d, #ff2a4d); }
+  body.es-demonio .bt.fuego { background: radial-gradient(circle at 50% 35%, #ff9a9e, #a50e28 75%); color: #fff; }
+  body.es-demonio .bt.hab.ros { background: conic-gradient(rgba(0,0,0,.55) var(--cd, 0deg), transparent 0), radial-gradient(circle at 50% 35%, #d8b4fe, #6d28d9 75%); color: #fff; }
   /* ---- Editor de controles ---- */
   .editor { background: rgba(4, 2, 8, .35); backdrop-filter: none; pointer-events: none; align-items: flex-start; z-index: 24; }
   .editor-panel { pointer-events: auto; position: relative; width: min(440px, 96vw); max-height: min(70vh, 520px); overflow: auto; margin-top: calc(env(safe-area-inset-top, 0px) + 6px); padding: 10px 12px 12px; border-radius: 18px; background: linear-gradient(180deg, rgba(40, 20, 60, .97), rgba(16, 7, 28, .98)); border: 2px solid rgba(255, 210, 90, .55); box-shadow: 0 12px 30px rgba(0, 0, 0, .55); font: 600 13px system-ui, sans-serif; }
@@ -316,6 +335,21 @@
   <div class="capa" id="destello"></div>
 </div>
 <div class="pantalla" id="elegir-per" style="z-index:40" hidden><div class="tarjeta" style="max-width:640px"><h2 style="margin:0">Elige tu personaje</h2><p class="pequeno">Cada uno tiene un poder propio. Con amigos, cada jugador elige el suyo.</p><div class="per-lista" id="per-lista"></div><button class="boton" id="b-per-ok" type="button">CONTINUAR</button><button class="boton sec" id="b-per-volver" type="button">Volver</button></div></div>
+<div class="pantalla" id="elegir-modo-mp" style="z-index:41" hidden><div class="tarjeta" style="max-width:560px">
+  <h2 style="margin:0">Jugar conectado · Con amigos</h2>
+  <p class="pequeno">Elige cómo quieren jugar esta partida en red (luego, dentro de la sala, cada quien también podrá cambiar su bando):</p>
+  <div class="mp-modos">
+    <button type="button" class="mp-modo-card" id="b-mp-coop">
+      <b>🤝 Juntos contra el pecado</b>
+      <small>Todos juegan como <b>Misioneros</b> en equipo para limpiar el nivel, conseguir la llave dorada y llegar juntos al Sagrario.</small>
+    </button>
+    <button type="button" class="mp-modo-card dem" id="b-mp-batalla">
+      <b>⚔️ Batalla: Misioneros vs. Demonios</b>
+      <small>Uno o varios jugadores eligen ser <b>Demonios</b> (Belfegor, Luzbel, Leviatán, Abadón, Asmodeo, Belcebú, Mammón o Lucifer) para librar batallas contra los Misioneros.</small>
+    </button>
+  </div>
+  <button class="boton sec" id="b-modo-volver" type="button">Volver</button>
+</div></div>
 <div class="caido-txt" id="caido" hidden><b>Caíste</b><span id="caido-t">Vuelves a levantarte en 7 s</span></div>
 
 <div class="pantalla" id="menu">
@@ -1576,6 +1610,7 @@ function siguienteArma(dir) {
 function ruidoDisparo() { for (const e of enemigos) if (e.estado === 'dormido' && flujo && flujo[(e.y | 0) * T + (e.x | 0)] >= 0 && flujo[(e.y | 0) * T + (e.x | 0)] < 9) despertar(e); }
 function disparar() {
   if (estado !== 'jugando' || J.cool > 0 || J.cambio > 0 || J.alzaK > 0.3 || J.caido || menuMP) return;
+  if (J.bando === 'demonio') return dispararComoDemonio();
   const def = armaDef(J.arma);
   stats.disparos++;
   let con = true;
@@ -1634,6 +1669,17 @@ function crearDisparo(o, op) {
           else explotar(e.x, e.y, 'oro', 6, 0.55);
         }
       }
+      if (MP && MP.modo === 'batalla') {
+        for (const q of demoniosJugadores()) {
+          if (golpeados.has(q)) continue;
+          const qc = TIPOS[q.demonioTipo || 'soberbia'];
+          if (Math.hypot(q.x - x, q.y - y) < qc.radio + 0.14 && z < qc.alto + 0.2) {
+            golpeados.add(q);
+            if (!op.cosmetico) { danoJugadorDemonio(q, 18, base.de, dx * 2.6, dy * 2.6); }
+            else { explotar(q.x, q.y, 'oro', 8, 0.65); if (base.de === MP.miId) marcarAcierto(); }
+          }
+        }
+      }
     }
     for (let k = 0; k < 18; k++) particulas.push({ x, y, z, vx: (rnd() - 0.5) * 3, vy: (rnd() - 0.5) * 3, vz: rnd() * 2.5, g: 7, vida: 0.4 + rnd() * 0.4, max: 0.8, spr: elegir([SPR.p.oro, SPR.p.blanca]), tam: 0.05 + rnd() * 0.04 });
     return { x, y, z };
@@ -1654,6 +1700,14 @@ let oscuridadT = 0, soporT = 0, luzMundo = 1, avisoRos = -10;
    pero no siempre: depende de la fe, la distancia, el demonio y su furia */
 function actualizarRosario(dt) {
   poderesPersonaje(dt);
+  if (J.bando === 'demonio') {
+    J.alzado = false; J.alzaK = 0;
+    J.habCD = Math.max(0, (J.habCD || 0) - dt);
+    J.fe = Math.min(100, J.fe + 14 * dt);
+    $('rosa').style.opacity = '0';
+    if (pulsada('rosario') || alzarRaton || alzarTactil) usarPoderDemonio();
+    return;
+  }
   const quiere = (pulsada('rosario') || alzarRaton || alzarTactil) && J.cambio <= 0 && !(J.feAgotada > 0);
   J.alzado = quiere && J.fe > 0;
   J.alzaK += ((J.alzado ? 1 : 0) - J.alzaK) * Math.min(1, dt * 10);
@@ -1694,10 +1748,27 @@ function rosarioEspanta() {
       J.sacudida = Math.max(J.sacudida, 0.25);
     }
   }
+  if (MP && MP.modo === 'batalla') {
+    for (const q of demoniosJugadores()) {
+      if ((q.repelidoT || 0) > 0 || (q.resisteT || 0) > 0) continue;
+      const dx = q.x - J.x, dy = q.y - J.y, d = Math.hypot(dx, dy);
+      if (d > 6.5) continue;
+      let da = Math.atan2(dy, dx) - J.a; da = Math.atan2(Math.sin(da), Math.cos(da));
+      if (Math.abs(da) > 0.65 || !visible(J.x, J.y, q.x, q.y)) continue;
+      const cfg = TIPOS[q.demonioTipo || 'soberbia'];
+      const pr = ((J.per && J.per.rosario) || 1) * Math.max(0.32, cfg.rosario) * (0.35 + 0.65 * J.fe / 100);
+      if (rnd() < pr) {
+        q.repelidoT = 1.4; q.resisteT = 3.5;
+        danoJugadorDemonio(q, 8, J.remoto ? J.id : MP.miId, dx / (d || 1) * 4, dy / (d || 1) * 4, true);
+        explotar(q.x, q.y, 'oro', 16, 0.7); avisoJ('¡Tu rosario hace retroceder a ' + q.nombre + '!');
+      } else { q.resisteT = 2.0; }
+    }
+  }
 }
 /* Empujón: golpe corto con el hombro que aparta a los demonios que están encima */
 function empujar() {
   if (estado !== 'jugando' || (J.empCD || 0) > 0 || J.caido || menuMP) return;
+  if (J.bando === 'demonio') return usarGarraDemonio();
   J.empCD = 1.3; J.retro = 1; J.kick += 0.05; SND.mano();
   if (MP && !MP.anfitrion) MP.red.enviar({ t: 'acc', k: 'empujar', x: J.x, y: J.y, a: J.a }, { a: MP.red.ID_ANFITRION });
   else { fxRed = !!MP; const alguno = empujarEnemigos(J); fxRed = false; if (alguno) { J.sacudida = Math.max(J.sacudida, 0.2); SND.bloqueo(); JS.vibrar(30); } }
@@ -1718,10 +1789,23 @@ function empujarEnemigos(q) {
     if (!e.muerto && e.tipo !== 'tentador') { e.estado = 'dolor'; e.t = 0.55; }
     explotar(e.x, e.y, 'oro', 10, 0.6); alguno = true;
   }
+  if (MP && MP.modo === 'batalla') {
+    for (const dq of demoniosJugadores()) {
+      const dd = Math.hypot(dq.x - q.x, dq.y - q.y);
+      if (dd > 1.6) continue;
+      let da = Math.atan2(dq.y - q.y, dq.x - q.x) - q.a; da = Math.atan2(Math.sin(da), Math.cos(da));
+      if (Math.abs(da) > 0.95) continue;
+      const emp = (q.per && q.per.empuje) || 1;
+      const l = dd || 1;
+      danoJugadorDemonio(dq, 16 * emp, q.remoto ? q.id : MP.miId, (dq.x - q.x) / l * 6 * emp, (dq.y - q.y) / l * 6 * emp);
+      explotar(dq.x, dq.y, 'oro', 12, 0.6); alguno = true;
+    }
+  }
   return alguno;
 }
 function esquivar(avance, lado) {
-  if (J.esqCD > 0 || estado !== 'jugando') return;
+  if (J.esqCD > 0 || estado !== 'jugando' || J.caido) return;
+  if (J.bando === 'demonio') return usarSaltoDemonio(avance, lado);
   const ca = Math.cos(J.a), sa = Math.sin(J.a);
   let dx = ca * avance - sa * lado, dy = sa * avance + ca * lado;
   if (Math.hypot(dx, dy) < 0.1) { dx = -ca; dy = -sa; } // sin dirección: salta hacia atrás
@@ -1730,7 +1814,8 @@ function esquivar(avance, lado) {
   SND.esquivar(); actualizarBotones();
 }
 function escudoFe() {
-  if (J.feCD > 0 || estado !== 'jugando') return;
+  if (J.feCD > 0 || estado !== 'jugando' || J.caido) return;
+  if (J.bando === 'demonio') return usarRugidoDemonio();
   J.feT = 2.6 * ((J.per && J.per.escudoT) || 1); J.feCD = 12 * ((J.per && J.per.escudoCD) || 1);
   explotar(J.x, J.y, 'oro', 30, 0.5);
   SND.escudoFe(); aviso('Escudo de la fe'); actualizarBotones();
@@ -1748,8 +1833,7 @@ function actualizarBotones(forzar) {
     b.style.setProperty('--cd', g + 'deg'); b.classList.toggle('espera', g > 0);
   };
   pinta('b-esquivar', J.esqCD || 0, 2.2); pinta('b-fe', J.feCD || 0, 12 * ((J.per && J.per.escudoCD) || 1)); pinta('b-empujar', J.empCD || 0, 1.3);
-  // El rosario muestra cuánto falta para poder alzarlo de nuevo cuando la fe se agota
-  pinta('b-rosario', J.feAgotada || 0, 2.5);
+  pinta('b-rosario', J.bando === 'demonio' ? (J.habCD || 0) : (J.feAgotada || 0), J.bando === 'demonio' ? 6 : 2.5);
 }
 function superPoder() {
   if (estado !== 'jugando' || poder < 3 || J.caido || menuMP) return;
@@ -1771,6 +1855,14 @@ function superEnemigos(q) {
     if (e.muerto || Math.hypot(e.x - q.x, e.y - q.y) > R || !visible(q.x, q.y, e.x, e.y)) continue;
     autorGolpe = q.remoto ? q.id : null; herir(e, e.tipo === 'tentador' ? 15 : 8, true); autorGolpe = null;
     if (!e.muerto) { e.estado = 'dolor'; e.t = 1.2; }
+  }
+  if (MP && MP.modo === 'batalla') {
+    for (const dq of demoniosJugadores()) {
+      const dd = Math.hypot(dq.x - q.x, dq.y - q.y);
+      if (dd > R || !visible(q.x, q.y, dq.x, dq.y)) continue;
+      const l = dd || 1;
+      danoJugadorDemonio(dq, 38, q.remoto ? q.id : MP.miId, (dq.x - q.x) / l * 5, (dq.y - q.y) / l * 5, true);
+    }
   }
 }
 function danoJugador(d, ox, oy) {
@@ -2204,7 +2296,11 @@ function actualizar(dt) {
   J.aliento = clamp(J.aliento + (quiereCorrer ? -30 : 16) * dt, 0, 100);
   if (J.aliento <= 0) J.agotado = true; else if (J.aliento > 30) J.agotado = false;
   const corriendo = quiereCorrer && J.aliento > 0;
-  const velMax = 3.4 * DON.vel * (J.lento > 0 ? 0.55 : 1) * (corriendo ? 1.45 : 1) * (J.alzaK > 0.5 ? 0.75 : 1);
+  const velMax = (J.bando === 'demonio' ? (DON.velDem || 3.8) * (J.invisT > 0 ? 1.28 : 1) : 3.4 * DON.vel) * (J.lento > 0 ? 0.55 : 1) * (corriendo ? 1.45 : 1) * (J.alzaK > 0.5 ? 0.75 : 1);
+  J.invisT = Math.max(0, (J.invisT || 0) - dt);
+  J.repelidoT = Math.max(0, (J.repelidoT || 0) - dt);
+  J.radT = Math.max(0, (J.radT || 0) - dt);
+  if (J.repelidoT > 0) { avance = Math.min(0, avance); }
   J.lento = Math.max(0, J.lento - dt);
   const ca = Math.cos(J.a), sa = Math.sin(J.a);
   const tvx = (ca * avance - sa * lado) * velMax, tvy = (sa * avance + ca * lado) * velMax;
@@ -2262,6 +2358,18 @@ function actualizar(dt) {
           if (!b.explota) { if (!b.cosmetico) { autorGolpe = b.de; herir(e, b.dano); autorGolpe = null; e.kx = (e.kx || 0) + b.vx * 0.05; e.ky = (e.ky || 0) + b.vy * 0.05; } else marcarAcierto(); explotar(b.x, b.y, b.spr === SPR.gota ? 'azul' : 'oro', 6, b.z); SND.impacto(); }
           quitar = true; break;
         }
+        if (!quitar && MP && MP.modo === 'batalla') {
+          for (const dq of demoniosJugadores()) {
+            const dc = TIPOS[dq.demonioTipo || 'soberbia'];
+            if (Math.hypot(dq.x - b.x, dq.y - b.y) > dc.radio + 0.14 || b.z > dc.alto + 0.22) continue;
+            if (!b.explota) {
+              if (!b.cosmetico) danoJugadorDemonio(dq, b.dano * 5.2, b.de, b.vx * 0.12, b.vy * 0.12);
+              else if (b.de === MP.miId) marcarAcierto();
+              explotar(b.x, b.y, b.spr === SPR.gota ? 'azul' : 'oro', 8, b.z); SND.impacto();
+            }
+            quitar = true; break;
+          }
+        }
       } else {
         // Los ataques alcanzan a cualquier jugador; en los invitados solo se ven (el daño lo manda el anfitrión)
         for (const q of jugadoresGolpeables()) {
@@ -2284,6 +2392,7 @@ function actualizar(dt) {
         if (Math.hypot(J.x - b.x, J.y - b.y) < 4) J.sacudida = Math.max(J.sacudida, 0.6 - Math.hypot(J.x - b.x, J.y - b.y) * 0.12);
         destellos.push({ x: b.x, y: b.y, t: 0.35, max: 0.35, r: 1, g: 0.75, b: 0.4, rad: 4.5, int: 3 });
         if (!b.cosmetico) for (const e of enemigos) { if (e.muerto) continue; const dd = Math.hypot(e.x - b.x, e.y - b.y); if (dd < b.explota && visible(b.x, b.y, e.x, e.y)) { autorGolpe = b.de; herir(e, b.dano * (1 - dd / b.explota * 0.6)); autorGolpe = null; const l = dd || 1; e.kx = (e.kx || 0) + (e.x - b.x) / l * 5; e.ky = (e.ky || 0) + (e.y - b.y) / l * 5; } }
+        if (!b.cosmetico && MP && MP.modo === 'batalla') for (const dq of demoniosJugadores()) { const dd = Math.hypot(dq.x - b.x, dq.y - b.y); if (dd < b.explota && visible(b.x, b.y, dq.x, dq.y)) { const l = dd || 1; danoJugadorDemonio(dq, b.dano * 5.2 * (1 - dd / b.explota * 0.6), b.de, (dq.x - b.x) / l * 5, (dq.y - b.y) / l * 5); } }
       } else if (b.estalla) {
         explotar(b.x, b.y, 'rojo', 30, 0.15); explotar(b.x, b.y, 'oro', 10, 0.15); SND.explosion();
         destellos.push({ x: b.x, y: b.y, t: 0.4, max: 0.4, r: 1, g: 0.4, b: 0.1, rad: 4, int: 3 });
@@ -2309,17 +2418,26 @@ function actualizar(dt) {
     if (p.vida <= 0) particulas.splice(i, 1);
   }
   for (let i = destellos.length - 1; i >= 0; i--) { destellos[i].t -= dt; if (destellos[i].t <= 0) destellos.splice(i, 1); }
-  // Victoria: en el juego conectado basta con que uno llegue al Sagrario
-  if (sinPecados <= 0 && !J.caido && Math.hypot(J.x - salida.x, J.y - salida.y) < 0.9) {
+  // Victoria: en cooperativo basta llegar al Sagrario; en batalla solo Misioneros si no quedan demonios activos
+  if (sinPecados <= 0 && !J.caido && J.bando !== 'demonio' && Math.hypot(J.x - salida.x, J.y - salida.y) < 0.9) {
     if (!MP) nivelSuperado();
-    else if (MP.anfitrion) superadoMP();
+    else if (MP.anfitrion) { if (MP.modo !== 'batalla' || !demoniosVivosConVidas()) superadoMP(); }
     else if (tiempoJuego - (MP.altarT || -9) > 1) { MP.altarT = tiempoJuego; MP.red.enviar({ t: 'altar' }, { a: MP.red.ID_ANFITRION }); }
   }
-  if (MP && MP.anfitrion && sinPecados <= 0) for (const q of MP.otros.values()) if (q.vivo && Math.hypot(q.x - salida.x, q.y - salida.y) < 0.9) { superadoMP(); break; }
+  if (MP && MP.anfitrion && sinPecados <= 0 && (MP.modo !== 'batalla' || !demoniosVivosConVidas())) for (const q of MP.otros.values()) if (q.vivo && q.bando !== 'demonio' && Math.hypot(q.x - salida.x, q.y - salida.y) < 0.9) { superadoMP(); break; }
   actualizarHud();
 }
 let destellos = [];
 function recoger(tipo) {
+  if (J.bando === 'demonio') {
+    if (tipo === 'hostia' || tipo === 'caliz') {
+      const mx = J.vidaMax || 100;
+      if (J.vida >= mx) return false;
+      J.vida = Math.min(mx, J.vida + (tipo === 'caliz' ? 35 : 15)); curaT = 0.4;
+      aviso('+' + (tipo === 'caliz' ? 35 : 15) + ' vigor oscuro'); return true;
+    }
+    return false;
+  }
   const lim = (k, n) => { if (J.mun[k] >= MUN_MAX[k]) return false; J.mun[k] = Math.min(MUN_MAX[k], J.mun[k] + n); return true; };
   switch (tipo) {
     case 'hostia': if (J.vida >= DON.vida) return false; J.vida = Math.min(DON.vida, J.vida + 15); curaT = 0.4; aviso('+15 salud · Hostia'); return true;
@@ -2772,6 +2890,24 @@ const ARMA3D = {};
   const mano = mano3D(false, true); mano.rotation.set(-0.4, 0, 0); mano.position.set(0, 0.035, 0.03); g.add(mano);
   g.userData.base = new THREE.Vector3(0.18, 0.1, -0.5); g.userData.rot = new THREE.Euler(0, -0.1, 0);
   ARMA3D.incensario = g;
+  // Garras del demonio (primera persona cuando juegas como demonio)
+  g = new THREE.Group();
+  const mPielDem = new THREE.MeshStandardMaterial({ color: 0x3b0d14, roughness: 0.65 });
+  const mGarraGlow = new THREE.MeshStandardMaterial({ color: 0xff3b52, emissive: 0xff2244, emissiveIntensity: 1.8, roughness: 0.25 });
+  for (const lado of [-1, 1]) {
+    const hG = new THREE.Group();
+    const ante = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.048, 0.26, 10), mPielDem); ante.rotation.x = Math.PI / 2; ante.position.set(0, 0, 0.1); hG.add(ante);
+    const palmaD = new THREE.Mesh(new THREE.SphereGeometry(0.044, 12, 10), mPielDem); palmaD.scale.set(1, 0.75, 1.2); hG.add(palmaD);
+    for (let d = 0; d < 3; d++) {
+      const una = new THREE.Mesh(new THREE.ConeGeometry(0.011, 0.11, 8), mGarraGlow);
+      una.rotation.x = -Math.PI / 2 + 0.22; una.position.set((d - 1) * 0.025, 0.005, -0.08);
+      hG.add(una);
+    }
+    hG.position.set(lado * 0.2, -0.06, 0); hG.rotation.y = -lado * 0.18;
+    g.add(hG);
+  }
+  g.userData.base = new THREE.Vector3(0, -0.14, -0.34); g.userData.rot = new THREE.Euler(0.18, 0, 0);
+  ARMA3D.garra = g;
   for (const k in ARMA3D) { ARMA3D[k].visible = false; escenaArma.add(ARMA3D[k]); }
 })();
 /* Rosario alzado: crucifijo de oro y cuentas colgando de la mano izquierda */
@@ -2823,7 +2959,7 @@ function rociar(n, color) {
 }
 let swayX = 0, swayY = 0, ultimoA = 0, ultimoP = 0;
 function animarArma(dt) {
-  const actual = J.arma;
+  const actual = J.bando === 'demonio' ? 'garra' : J.arma;
   for (const k in ARMA3D) ARMA3D[k].visible = k === actual && estado === 'jugando';
   const g = ARMA3D[actual]; if (!g) return;
   const rapidez = Math.min(1, Math.hypot(J.vx || 0, J.vy || 0) / 3.4);
@@ -2877,7 +3013,16 @@ function dibujarMini() {
   for (const p of pickups) if (p.tipo === 'llave' && !p.ya && visto[(p.y | 0) * T + (p.x | 0)]) { mini.fillStyle = '#ffe080'; mini.beginPath(); mini.arc(p.x * cs, p.y * cs, 4, 0, 7); mini.fill(); }
   const pocos = sinPecados <= 3;
   for (const e of enemigos) if (!e.muerto && (pocos || tiempoJuego - e.ultimoVisto < 1.5)) { mini.fillStyle = '#ff3355'; mini.beginPath(); mini.arc(e.x * cs, e.y * cs, Math.max(2.5, cs * 0.4), 0, Math.PI * 2); mini.fill(); }
-  if (MP) for (const q of MP.otros.values()) if (q.en) { mini.fillStyle = q.color; mini.beginPath(); mini.arc(q.x * cs, q.y * cs, 4, 0, Math.PI * 2); mini.fill(); }
+  if (MP) for (const q of MP.otros.values()) if (q.en && (J.bando === 'demonio' || q.bando !== 'demonio' || !q.invisT || q.invisT <= 0 || J.radT > 0)) {
+    mini.fillStyle = q.bando === 'demonio' ? '#ff3355' : (J.bando === 'demonio' ? '#ffd25a' : q.color);
+    mini.beginPath(); mini.arc(q.x * cs, q.y * cs, q.bando === 'demonio' ? 4.8 : 4, 0, Math.PI * 2); mini.fill();
+  }
+  if (J.bando === 'demonio' && J.radT > 0 && MP) {
+    for (const q of MP.otros.values()) if (q.vivo && q.bando !== 'demonio') {
+      mini.strokeStyle = '#ffd25a'; mini.lineWidth = 2;
+      mini.beginPath(); mini.arc(q.x * cs, q.y * cs, 7, 0, Math.PI * 2); mini.stroke();
+    }
+  }
   mini.fillStyle = '#ffffff'; mini.beginPath(); mini.arc(J.x * cs, J.y * cs, 4, 0, Math.PI * 2); mini.fill();
   mini.strokeStyle = '#ffffff'; mini.lineWidth = 2; mini.beginPath(); mini.moveTo(J.x * cs, J.y * cs); mini.lineTo((J.x + Math.cos(J.a) * 1.6) * cs, (J.y + Math.sin(J.a) * 1.6) * cs); mini.stroke();
 }
@@ -2893,14 +3038,24 @@ function actualizarHud() {
   setTxt('h-nivel', (nivel + 1) + '. ' + cfgNivel.nombre);
   setTxt('h-enem', String(sinPecados));
   setTxt('h-pts', String(S.puntos));
-  setTxt('h-poder', poder + '/3');
-  const def = armaDef(J.arma);
-  setTxt('h-arma', def.nombre);
-  setTxt('h-mun', J.arma === 'hisopo' && J.mun.agua <= 0 ? '∞' : String(J.mun[def.mun]));
-  const htmlArmas = ARMAS.map((a, i) => `<span class="${J.armas.includes(a.id) ? 'tiene' : ''}${a.id === J.arma ? ' activa' : ''}">${i + 1}</span>`).join('');
-  if (hudCache.armas !== htmlArmas) { hudCache.armas = htmlArmas; $('h-armas').innerHTML = htmlArmas; }
-  $('h-llave').classList.toggle('si', llave);
-  $('b-super').classList.toggle('listo', poder >= 3);
+  setTxt('h-poder', J.bando === 'demonio' ? (J.vidas != null ? `${J.vidas}❤️` : '😈') : (poder + '/3'));
+  if (J.bando === 'demonio') {
+    const dt = TIPOS[J.demonioTipo || 'soberbia'];
+    setTxt('h-arma', dt.nombre.toUpperCase());
+    setTxt('h-mun', J.vidas != null ? `${J.vidas}❤️` : '∞');
+    const htmlArmas = `<span class="activa" style="color:#ff9aa6">😈 ${dt.pecado}</span>`;
+    if (hudCache.armas !== htmlArmas) { hudCache.armas = htmlArmas; $('h-armas').innerHTML = htmlArmas; }
+    $('h-llave').classList.toggle('si', false);
+    $('b-super').classList.toggle('listo', false);
+  } else {
+    const def = armaDef(J.arma);
+    setTxt('h-arma', def.nombre);
+    setTxt('h-mun', J.arma === 'hisopo' && J.mun.agua <= 0 ? '∞' : String(J.mun[def.mun]));
+    const htmlArmas = ARMAS.map((a, i) => `<span class="${J.armas.includes(a.id) ? 'tiene' : ''}${a.id === J.arma ? ' activa' : ''}">${i + 1}</span>`).join('');
+    if (hudCache.armas !== htmlArmas) { hudCache.armas = htmlArmas; $('h-armas').innerHTML = htmlArmas; }
+    $('h-llave').classList.toggle('si', llave);
+    $('b-super').classList.toggle('listo', poder >= 3);
+  }
   if (jefe && !jefe.muerto) { $('jefe').hidden = false; $('jefe-b').style.transform = `scaleX(${clamp(jefe.vida / jefe.vidaMax, 0, 1)})`; }
 }
 
@@ -2963,11 +3118,14 @@ function prepararNivel(n, conservar, semilla) {
 }
 function mostrarIntro(n) {
   const c = NIVELES[n];
+  const esBat = !!(MP && MP.modo === 'batalla');
+  const yoDem = J && J.bando === 'demonio';
+  const nombresList = MP ? [(() => { const yo = MP.red.jugadores.find((j) => j.id === MP.miId); return ((yo && yo.nombre) || 'Tú') + (yoDem ? ` (😈 ${TIPOS[J.demonioTipo || 'soberbia'].nombre})` : ' (😇 Misionero)'); })()].concat(Array.from(MP.otros.values()).map((q) => `${q.nombre} (${q.bando === 'demonio' ? '😈 ' + TIPOS[q.demonioTipo || 'soberbia'].nombre : '😇 Misionero'})`)) : [];
   $('intro-tarjeta').innerHTML =
-    `<p class="pequeno">Nivel ${n + 1} de ${NIVELES.length} · ${DIF.nombre}</p><h1>${c.nombre}</h1>` +
+    `<p class="pequeno">${esBat ? '⚔️ BATALLA EN RED · ' : ''}${`Nivel ${n + 1} de ${NIVELES.length}`} · ${DIF.nombre}</p><h1>${c.nombre}</h1>` +
     `<p>«${c.frase}»<br><span class="pequeno">${c.autor || 'San José Allamano'}</span></p>` +
-    `<div class="lista">${MP ? `<p>• Juegan juntos: <b>${[MP.red.jugadores.find((j) => j.id === MP.miId)?.nombre || 'Tú'].concat(Array.from(MP.otros.values()).map((q) => q.nombre)).join(', ')}</b>. Si caes, te levantas a los pocos segundos.</p>` : ''}<p>• Vence a <b>${sinPecados}</b> demonios.</p>${c.jefe ? '<p>• Derrota a <b>Lucifer</b>: lanza fuego y llama a otros demonios.</p>' : '<p>• Busca la <b>llave dorada</b> y abre la puerta del Sagrario.</p>'}${c.arma ? `<p>• En este lugar hay un arma nueva escondida.</p>` : ''}</div>` +
-    `<button class="boton" type="button" id="b-entrar">ENTRAR</button>`;
+    `<div class="lista">${MP ? `<p>• ${esBat ? 'Participantes en batalla' : 'Juegan juntos'}: <b>${nombresList.join(', ')}</b>.${esBat ? ' Cada jugador tiene <b>3 vidas</b>.' : ' Si caes, te levantas a los pocos segundos.'}</p>` : ''}${esBat ? (yoDem ? `<p>• <b>Eres ${TIPOS[J.demonioTipo || 'soberbia'].nombre}:</b> caza y derrota a todos los Misioneros (<b>Clic</b> atacar · <b>G</b> poder especial · <b>E</b> salto/teletransporte · <b>F</b> rugido).</p>` : `<p>• <b>Eres Misionero:</b> vence a los Demonios enemigos${sinPecados > 0 ? ` (${sinPecados} de la IA + jugadores demonio)` : ' jugadores'} antes de que agoten sus vidas.</p>`) : `<p>• Vence a <b>${sinPecados}</b> demonios.</p>${c.jefe ? '<p>• Derrota a <b>Lucifer</b>: lanza fuego y llama a otros demonios.</p>' : '<p>• Busca la <b>llave dorada</b> y abre la puerta del Sagrario.</p>'}`}${!yoDem && c.arma ? `<p>• En este lugar hay un arma nueva escondida.</p>` : ''}</div>` +
+    `<button class="boton" type="button" id="b-entrar">${esBat ? 'ENTRAR A LA BATALLA' : 'ENTRAR'}</button>`;
   $('intro').hidden = false;
   // Al entrar se pide pantalla completa y horizontal (también en el juego con amigos, donde el nivel lo empieza el anfitrión)
   $('b-entrar').onclick = () => { pantallaCompleta(); $('intro').hidden = true; jugar(); };
@@ -3060,7 +3218,7 @@ function seguir() {
 }
 function fmtT(s) { const m = Math.floor(s / 60), x = Math.floor(s % 60); return m + ':' + String(x).padStart(2, '0'); }
 function volverMenu() {
-  estado = 'menu'; menuMP = false;
+  estado = 'menu'; menuMP = false; document.body.classList.remove('es-demonio');
   $('pausa').hidden = true; $('fin').hidden = true; $('intro').hidden = true; $('caido').hidden = true; $('mp-lista').hidden = true;
   $('hud').classList.remove('on');
   $('menu').hidden = false;
@@ -3335,21 +3493,39 @@ for (const k of SND_RED) { const f = SND[k]; SND[k] = (...a) => { f(...a); if (M
 function jugadorPorId(id) { if (!MP || id == null || id === MP.miId) return J; return MP.otros.get(id) || J; }
 function jugadoresGolpeables() {
   if (!MP) return [J];
-  if (!MP.anfitrion) return J.caido ? [] : [J];
-  const l = J.caido ? [] : [J];
-  for (const q of MP.otros.values()) if (q.vivo) l.push(q);
+  if (!MP.anfitrion) return (J.caido || J.bando === 'demonio') ? [] : [J];
+  const l = (J.caido || J.bando === 'demonio') ? [] : [J];
+  for (const q of MP.otros.values()) if (q.vivo && q.bando !== 'demonio') l.push(q);
   return l;
 }
+function demoniosJugadores() {
+  if (!MP || MP.modo !== 'batalla') return [];
+  const l = (!J.caido && J.bando === 'demonio') ? [J] : [];
+  for (const q of MP.otros.values()) if (q.vivo && q.bando === 'demonio') l.push(q);
+  return l;
+}
+function misionerosVivosConVidas() {
+  if (!MP) return 1;
+  let n = (J.bando !== 'demonio' && (J.vidas === undefined || J.vidas > 0)) ? 1 : 0;
+  for (const q of MP.otros.values()) if (q.bando !== 'demonio' && (q.vidas === undefined || q.vidas > 0)) n++;
+  return n;
+}
+function demoniosVivosConVidas() {
+  if (!MP || MP.modo !== 'batalla') return 0;
+  let n = (J.bando === 'demonio' && (J.vidas === undefined || J.vidas > 0)) ? 1 : 0;
+  for (const q of MP.otros.values()) if (q.bando === 'demonio' && (q.vidas === undefined || q.vidas > 0)) n++;
+  return n;
+}
 function otroCerca(x, y, r) { if (!MP) return false; for (const q of MP.otros.values()) if (q.vivo && Math.hypot(q.x - x, q.y - y) < r) return true; return false; }
-/* Cada demonio persigue al misionero más cercano (los que no ve cuentan como más lejos) */
+/* Cada demonio IA persigue solo a los misioneros (nunca a jugadores demonio) */
 function objetivoDe(e, dt) {
   e.objT = (e.objT || 0) - dt;
-  if (e.obj && e.objT > 0 && (e.obj === J ? !J.caido : e.obj.vivo && MP.otros.get(e.obj.id) === e.obj)) return e.obj;
+  if (e.obj && e.objT > 0 && (e.obj === J ? (!J.caido && J.bando !== 'demonio') : (e.obj.vivo && e.obj.bando !== 'demonio' && MP.otros.get(e.obj.id) === e.obj))) return e.obj;
   let mejor = null, md = 1e9;
-  const cand = J.caido ? [] : [J];
-  for (const q of MP.otros.values()) if (q.vivo) cand.push(q);
+  const cand = (J.caido || J.bando === 'demonio') ? [] : [J];
+  for (const q of MP.otros.values()) if (q.vivo && q.bando !== 'demonio') cand.push(q);
   for (const q of cand) { let d = Math.hypot(q.x - e.x, q.y - e.y); if (!visible(e.x, e.y, q.x, q.y)) d *= 1.7; if (d < md) { md = d; mejor = q; } }
-  e.obj = mejor || J; e.objT = 0.5 + Math.random() * 0.3;
+  e.obj = mejor || (cand[0] || J); e.objT = 0.5 + Math.random() * 0.3;
   return e.obj;
 }
 function avisoJ(txt) { if (J.remoto) { if (MP) MP.red.enviar({ t: 'aviso', txt }, { a: J.id }); } else aviso(txt); }
@@ -3431,13 +3607,28 @@ function crearFigura(color, nombre, perId) {
 function quitarFigura(q) {
   if (!q.figura) return;
   escena3.remove(q.figura);
-  for (const m of q.figura.userData.mats) m.dispose();
-  q.figura.traverse((o) => { if (o.isSprite) { o.material.map.dispose(); o.material.dispose(); } });
-  q.figura = null;
+  if (q.figura.userData && q.figura.userData.mats) for (const m of q.figura.userData.mats) m.dispose();
+  q.figura.traverse((o) => { if (o.isSprite) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } });
+  q.figura = null; q.demonio = null;
 }
+const DEMONIOS_JUGABLES = ['pereza', 'soberbia', 'envidia', 'ira', 'lujuria', 'gula', 'avaricia', 'tentador'];
+const DEM_VIDA_PVP = { pereza: 115, soberbia: 80, envidia: 65, ira: 125, lujuria: 75, gula: 130, avaricia: 85, tentador: 160 };
 function nuevoOtro(j) {
   const pe = personajeDe(j.personaje);
-  return { per: pe.mod, personaje: pe.id, id: j.id, nombre: j.nombre, color: j.color, remoto: true, x: 0, y: 0, a: 0, pitch: 0, tx: 0, ty: 0, ta: 0, vida: 100, vivo: false, en: false, caido: false, fe: 100, al: false, feT: 0, invulT: 0, alzaK: 0, arma: 'hisopo', rosT: 0, vx: 0, vy: 0, sacudida: 0, lento: 0, mun: {}, armas: [], paso: 0, visto: 0, figura: crearFigura(j.color, j.nombre, pe.id) };
+  const bando = j.bando === 'demonio' ? 'demonio' : 'misionero';
+  const demTipo = DEMONIOS_JUGABLES.includes(j.demonioTipo) ? j.demonioTipo : 'soberbia';
+  let fig = null, demObj = null;
+  if (bando === 'demonio') {
+    prepararDemonio(demTipo);
+    const cfg = TIPOS[demTipo];
+    demObj = crearDemonio(demTipo, cfg.alto);
+    fig = demObj.grupo;
+    fig.add(etiquetaNombre('😈 ' + j.nombre, '#ff6b7b'));
+    escena3.add(fig);
+  } else {
+    fig = crearFigura(j.color, j.nombre, pe.id);
+  }
+  return { per: pe.mod, personaje: pe.id, bando, demonioTipo: demTipo, demonio: demObj, id: j.id, nombre: j.nombre, color: j.color, remoto: true, x: 0, y: 0, a: 0, pitch: 0, tx: 0, ty: 0, ta: 0, vida: bando === 'demonio' ? DEM_VIDA_PVP[demTipo] : 100, vidaMax: bando === 'demonio' ? DEM_VIDA_PVP[demTipo] : 100, vidas: 3, vivo: false, en: false, caido: false, fe: 100, al: false, feT: 0, invulT: 0, invisT: 0, flash: 0, golpeT: 0, rugido: 0, repelidoT: 0, resisteT: 0, lanzaT: 0, alzaK: 0, arma: 'hisopo', rosT: 0, vx: 0, vy: 0, sacudida: 0, lento: 0, mun: {}, armas: [], paso: 0, visto: 0, figura: fig };
 }
 function actualizarFiguras(dt) {
   for (const q of MP.otros.values()) {
@@ -3446,45 +3637,420 @@ function actualizarFiguras(dt) {
     if (!f.visible) continue;
     const mov = Math.hypot(q.tx - q.x, q.ty - q.y);
     q.paso += dt * Math.min(12, mov * 40);
+    q.flash = Math.max(0, (q.flash || 0) - dt);
+    q.golpeT = Math.max(0, (q.golpeT || 0) - dt);
+    q.rugido = Math.max(0, (q.rugido || 0) - dt);
+    q.lanzaT = Math.max(0, (q.lanzaT || 0) - dt);
+    if (q.bando === 'demonio' && q.demonio) {
+      f.position.set(q.x, 0, q.y);
+      const cfg = TIPOS[q.demonioTipo || 'soberbia'];
+      const st = q.caido ? 'muerto' : (q.repelidoT > 0 ? 'repelido' : (q.lanzaT > 0 ? 'preparando' : 'caza'));
+      q.demonio.actualizar(dt, {
+        x: q.x, y: q.y, jx: J.x, jy: J.y,
+        estado: st, muerto: !!q.caido, muerteT: q.caido ? 0.9 : 0,
+        flash: q.flash || 0, furia: false, mayor: q.demonioTipo === 'tentador',
+        especial: null, ataque: cfg.ataque, t: tiempoJuego, tp: 0.4,
+        golpeT: q.golpeT || 0, rugido: q.rugido || 0,
+        invis: (q.invisT || 0) > 0 ? 1 : 0, mira: false
+      });
+      continue;
+    }
     f.position.set(q.x, q.caido ? 0.02 : Math.abs(Math.sin(q.paso)) * 0.025, q.y);
     f.rotation.set(q.caido ? -1.45 : 0, Math.atan2(Math.cos(q.a), Math.sin(q.a)), 0);
   }
 }
-function colocarEnInicio(q, k) {
-  const OFFS = [[0, 0], [0.8, 0], [0, 0.8], [-0.8, 0], [0, -0.8], [0.8, 0.8]];
-  const ini = salas[0], [ox, oy] = OFFS[Math.max(0, k) % OFFS.length];
-  const x = ini.cx + 0.5 + ox, y = ini.cy + 0.5 + oy;
+function colocarEnInicio(q, k, comoDemonio) {
+  const OFFS = [[0, 0], [0.9, 0], [0, 0.9], [-0.9, 0], [0, -0.9], [0.9, 0.9]];
+  const sala = comoDemonio && salas.length > 1 ? salas[salas.length - 1] : salas[0];
+  const [ox, oy] = OFFS[Math.max(0, k) % OFFS.length];
+  let x = sala.cx + 0.5 + ox, y = sala.cy + 0.5 + oy;
+  if (comoDemonio && Math.hypot(x - salida.x, y - salida.y) < 0.7) { x = sala.cx + 0.5 - 1.1; y = sala.cy + 0.5; }
   if (!solidoCelda(x, y)) { q.x = x; q.y = y; }
+  else { q.x = sala.cx + 0.5; q.y = sala.cy + 0.5; }
+}
+
+/* ---- Habilidades de jugador Demonio en Batalla Conectada ---- */
+function sincronizarBotonesRol() {
+  const esDem = !!(J && J.bando === 'demonio');
+  document.body.classList.toggle('es-demonio', esDem);
+  const bf = $('b-fuego'), br = $('b-rosario'), be = $('b-empujar'), bq = $('b-esquivar'), bfe = $('b-fe'), bs = $('b-super'), ba = $('b-arma');
+  const lblFe = document.querySelector('.barra.fe small');
+  if (esDem) {
+    if (bf) bf.innerHTML = '<i>🔥</i>ATACAR';
+    if (br) br.innerHTML = '<i>💀</i>PODER';
+    if (be) be.innerHTML = '<i>🐾</i>GARRA';
+    if (bq) bq.innerHTML = '<i>⚡</i>SALTO';
+    if (bfe) bfe.innerHTML = '<i>👁</i>RUGIDO';
+    if (bs) bs.hidden = true;
+    if (ba) ba.hidden = true;
+    if (lblFe) lblFe.textContent = 'PODER OSCURO';
+  } else {
+    if (bf) bf.innerHTML = '<i>✦</i>BENDECIR';
+    if (br) br.innerHTML = '<i>✝</i>ROSARIO';
+    if (be) be.innerHTML = '<i>✋</i>EMPUJAR';
+    if (bq) bq.innerHTML = '<i>»</i>ESQUIVAR';
+    if (bfe) bfe.innerHTML = '<i>◈</i>ESCUDO';
+    if (bs) bs.hidden = false;
+    if (ba) ba.hidden = false;
+    if (lblFe) lblFe.textContent = 'FE';
+  }
+}
+
+function lanzarProyectilDemonio(o, ang, vel, spr, dano, extra) {
+  const cp = Math.cos(o.p || 0), sp = Math.sin(o.p || 0);
+  const c = TIPOS[o.dt || 'soberbia'], z0 = OJO - 0.14;
+  const p = Object.assign({
+    x: o.x + Math.cos(ang) * 0.4, y: o.y + Math.sin(ang) * 0.4, z: z0,
+    vx: Math.cos(ang) * cp * vel, vy: Math.sin(ang) * cp * vel, vz: sp * vel,
+    vida: 3.2, dano, mio: false, spr, tam: 0.15, luz: [1, 0.25, 0.45, 2],
+    cosmetico: !!o.cosmetico, de: o.de || null
+  }, extra || {});
+  proyectiles.push(p);
+}
+
+function ejecutarDisparoDemonio(m, cosmetico) {
+  const dt = m.dt || 'soberbia';
+  const cfg = TIPOS[dt];
+  const o = { x: m.x, y: m.y, p: m.p || 0, dt, cosmetico, de: m.de };
+  const targetM = (!cosmetico && MP) ? jugadoresGolpeables()[0] : null;
+  if (cfg.ataque === 'cuerpo' || cfg.ataque === 'embestida') {
+    explotar(m.x + Math.cos(m.a) * 0.8, m.y + Math.sin(m.a) * 0.8, dt === 'ira' ? 'rojo' : 'sombra', 12, 0.55);
+    if (!cosmetico) {
+      for (const mq of jugadoresGolpeables()) {
+        const dd = Math.hypot(mq.x - m.x, mq.y - m.y);
+        if (dd > 2.0) continue;
+        let da = Math.atan2(mq.y - m.y, mq.x - m.x) - m.a; da = Math.atan2(Math.sin(da), Math.cos(da));
+        if (Math.abs(da) > 0.95) continue;
+        const Jl = J; J = mq;
+        danoJugador(cfg.dano, m.x, m.y);
+        if (dt === 'pereza') lentoJugador(1.6);
+        J = Jl;
+      }
+      if (dt === 'ira') lanzarProyectilDemonio(o, m.a, 6.2, SPR.fuego, 14, { tam: 0.22, vida: 1.5, estalla: 1.3, luz: [1, 0.4, 0.1, 2] });
+    }
+  } else if (cfg.ataque === 'triple') {
+    for (const da of [-0.18, 0, 0.18]) lanzarProyectilDemonio(o, m.a + da, 7.5, SPR.oscuro, cfg.dano, { luz: [0.9, 0.3, 1, 2] });
+  } else if (cfg.ataque === 'besos') {
+    for (const da of [-0.14, 0.14]) lanzarProyectilDemonio(o, m.a + da, 5.2, SPR.beso, cfg.dano * 0.9, { guia: 1.5, obj: targetM ? targetM.id : null, vida: 3.6, tam: 0.14, luz: [1, 0.35, 0.7, 2] });
+  } else if (cfg.ataque === 'monedas') {
+    for (const da of [-0.1, 0.1]) lanzarProyectilDemonio(o, m.a + da, 5.8, SPR.moneda, cfg.dano * 0.95, { guia: 1.8, obj: targetM ? targetM.id : null, vida: 3.8, tam: 0.15, luz: [1, 0.8, 0.2, 1.8] });
+  } else if (cfg.ataque === 'jefe') {
+    for (let k = 0; k < 5; k++) lanzarProyectilDemonio(o, m.a + (k - 2) * 0.2, 7.2, SPR.fuego, cfg.dano * 0.85, { tam: 0.24, vida: 2.6, luz: [1, 0.5, 0.15, 2.5] });
+  }
+}
+
+function ejecutarPoderDemonio(m, cosmetico) {
+  const dt = m.dt || 'soberbia';
+  const cfg = TIPOS[dt];
+  const o = { x: m.x, y: m.y, p: m.p || 0, dt, cosmetico, de: m.de };
+  if (dt === 'soberbia') {
+    for (let q = 0; q < 8; q++) lanzarProyectilDemonio(o, q / 8 * Math.PI * 2, 5.5, SPR.oscuro, 13, { tam: 0.13, vida: 2.4, luz: [0.8, 0.3, 1, 2] });
+    SND.disparoEnemigo(m.x, m.y);
+  } else if (dt === 'pereza') {
+    explotar(m.x, m.y, 'verde', 28, 0.5); SND.baba(m.x, m.y);
+    if (!cosmetico) for (const mq of jugadoresGolpeables()) {
+      if (Math.hypot(mq.x - m.x, mq.y - m.y) < 5.5 && !(mq.feT > 0)) {
+        if (mq.remoto && MP) MP.red.enviar({ t: 'sopor' }, { a: mq.id });
+        else { J.lento = Math.max(J.lento, 3); soporT = 3; aviso('¡Belfegor te envuelve en sopor!'); }
+      }
+    }
+  } else if (dt === 'envidia') {
+    explotar(m.x, m.y, 'sombra', 20, 0.5); SND.teletransporte(m.x, m.y);
+    if (m.de === MP.miId) { J.invisT = 4.0; aviso('Te fundes con la sombra (4 s)'); }
+    else { const q = MP.otros.get(m.de); if (q) q.invisT = 4.0; }
+  } else if (dt === 'ira') {
+    for (let k = 0; k < 28; k++) { const a = k / 28 * 6.28; particulas.push({ x: m.x, y: m.y, z: 0.1, vx: Math.cos(a) * 5, vy: Math.sin(a) * 5, vz: 0.5, g: 2, vida: 0.55, max: 0.55, spr: SPR.p.rojo, tam: 0.11 }); }
+    SND.temblor(m.x, m.y);
+    if (!cosmetico) for (const mq of jugadoresGolpeables()) {
+      const dd = Math.hypot(mq.x - m.x, mq.y - m.y);
+      if (dd < 3.4) { const Jl = J; J = mq; danoJugador(20, m.x, m.y); const l = dd || 1; impulsoJugador((mq.x - m.x) / l * 6, (mq.y - m.y) / l * 6); J = Jl; }
+    }
+  } else if (dt === 'lujuria') {
+    explotar(m.x, m.y, 'rosa', 22, 0.7); SND.grito(m.x, m.y, 'lujuria');
+    if (!cosmetico) for (const mq of jugadoresGolpeables()) {
+      if (Math.hypot(mq.x - m.x, mq.y - m.y) < 7 && visible(m.x, m.y, mq.x, mq.y) && !(mq.feT > 0)) {
+        if (mq.remoto && MP) MP.red.enviar({ t: 'encanto', deJugador: m.de }, { a: mq.id });
+        else { J.encantoT = 1.8; J.encantoDe = jugadorPorId(m.de); aviso('¡Asmodeo te hechiza!'); }
+      }
+    }
+  } else if (dt === 'gula') {
+    for (let k = -2; k <= 2; k++) lanzarProyectilDemonio(o, m.a + k * 0.14, 6.2, SPR.acido, 11, { lento: 1.8, tam: 0.17, vida: 2.2, luz: [0.5, 1, 0.2, 2] });
+    SND.baba(m.x, m.y);
+  } else if (dt === 'avaricia') {
+    explotar(m.x, m.y, 'oro', 18, 0.6); SND.robo(m.x, m.y);
+    if (!cosmetico) {
+      let curado = 0;
+      for (const mq of jugadoresGolpeables()) {
+        if (Math.hypot(mq.x - m.x, mq.y - m.y) < 5.2 && visible(m.x, m.y, mq.x, mq.y)) {
+          const Jl = J; J = mq; danoJugador(16, m.x, m.y); J = Jl; curado += 10;
+        }
+      }
+      if (curado > 0) {
+        if (m.de === MP.miId) J.vida = Math.min(J.vidaMax || 85, J.vida + curado);
+        else MP.red.enviar({ t: 'curaD', v: curado }, { a: m.de });
+      }
+    }
+  } else if (dt === 'tentador') {
+    if (J.bando !== 'demonio') oscuridadT = 5.0;
+    explotar(m.x, m.y, 'sombra', 30, 0.8); SND.grito(m.x, m.y, 'tentador');
+    aviso('¡Lucifer apaga las luces del nivel!');
+  }
+}
+
+function dispararComoDemonio() {
+  if (J.cool > 0 || J.repelidoT > 0) return;
+  const dt = J.demonioTipo || 'soberbia';
+  const cfg = TIPOS[dt];
+  J.cool = cfg.ataque === 'rosario' ? 0.35 : (dt === 'envidia' ? 0.48 : (dt === 'tentador' ? 0.72 : 0.62));
+  J.retro = 1; J.kick += 0.03; J.destello = 0.08;
+  SND.gruñido(J.x, J.y, dt);
+  const pkt = { t: 'ddisp', dt, x: +J.x.toFixed(3), y: +J.y.toFixed(3), a: +J.a.toFixed(4), p: +J.pitch.toFixed(4), de: MP ? MP.miId : null };
+  ejecutarDisparoDemonio(pkt, !!(MP && !MP.anfitrion));
+  if (MP) MP.red.enviar(pkt);
+  actualizarHud();
+}
+
+function usarPoderDemonio() {
+  if ((J.habCD || 0) > 0 || estado !== 'jugando' || J.caido || J.repelidoT > 0) return;
+  const dt = J.demonioTipo || 'soberbia';
+  J.habCD = 6.0; J.retro = 0.8; J.sacudida = Math.max(J.sacudida, 0.2);
+  const pkt = { t: 'dhab', dt, x: +J.x.toFixed(3), y: +J.y.toFixed(3), a: +J.a.toFixed(4), p: +J.pitch.toFixed(4), de: MP ? MP.miId : null };
+  ejecutarPoderDemonio(pkt, !!(MP && !MP.anfitrion));
+  if (MP) MP.red.enviar(pkt);
+  aviso('¡Poder de ' + TIPOS[dt].nombre + '!');
+  actualizarBotones();
+}
+
+function usarGarraDemonio() {
+  if ((J.empCD || 0) > 0 || estado !== 'jugando' || J.caido) return;
+  J.empCD = 1.3; J.retro = 1; J.kick += 0.05;
+  SND.mano();
+  const pkt = { t: 'ddisp', dt: 'envidia', x: +J.x.toFixed(3), y: +J.y.toFixed(3), a: +J.a.toFixed(4), p: +J.pitch.toFixed(4), de: MP ? MP.miId : null };
+  ejecutarDisparoDemonio(pkt, !!(MP && !MP.anfitrion));
+  if (MP) MP.red.enviar(pkt);
+  actualizarBotones();
+}
+
+function usarSaltoDemonio(avance, lado) {
+  J.esqCD = 2.2;
+  const ca = Math.cos(J.a), sa = Math.sin(J.a);
+  let dx = ca * (avance || 1) - sa * (lado || 0), dy = sa * (avance || 1) + ca * (lado || 0);
+  const l = Math.hypot(dx, dy) || 1;
+  J.dashX = dx / l; J.dashY = dy / l; J.dashT = 0.24; J.invulT = 0.3;
+  SND.esquivar();
+  explotar(J.x, J.y, 'sombra', 12, 0.4);
+  actualizarBotones();
+}
+
+function usarRugidoDemonio() {
+  J.feCD = 10; J.radT = 4.5; J.invulT = Math.max(J.invulT || 0, 0.7);
+  SND.grito(J.x, J.y, J.demonioTipo || 'soberbia');
+  explotar(J.x, J.y, 'rojo', 20, 0.6);
+  aviso('¡Rugido de caza! Ves a los Misioneros en el mapa');
+  actualizarBotones();
+}
+
+function danoJugadorDemonio(q, d, deId, kx, ky, rep) {
+  if (!MP || !MP.anfitrion || !q || q.caido) return;
+  if (q === J) {
+    if (J.invulT > 0) return;
+    J.vida = Math.max(0, J.vida - d); hurtT = 0.35; SND.dolor(J.x, J.y);
+    if (kx) J.vx += kx; if (ky) J.vy += ky;
+    if (rep) J.repelidoT = Math.max(J.repelidoT || 0, 1.3);
+    if (J.vida <= 0) caer();
+    actualizarHud();
+    return;
+  }
+  q.flash = 0.14; q.golpeT = 0.2;
+  MP.red.enviar({ t: 'golpeD', d: Math.round(d), kx: r3(kx || 0), ky: r3(ky || 0), rep: !!rep }, { a: q.id });
+  if (deId === MP.miId) { marcarAcierto(); if (stats) stats.aciertos++; }
+  else if (deId) MP.red.enviar({ t: 'aciertoD' }, { a: deId });
+}
+
+function comprobarFinBatalla() {
+  if (!MP || !MP.anfitrion || MP.modo !== 'batalla' || MP.superado || estado !== 'jugando') return;
+  const mis = misionerosVivosConVidas();
+  const dem = demoniosVivosConVidas();
+  if (mis <= 0) {
+    finBatallaHost('pecado', '¡Los demonios agotaron todas las vidas de los Misioneros!');
+  } else if (dem <= 0 && sinPecados <= 0) {
+    finBatallaHost('luz', '¡Todos los demonios fueron derrotados en batalla!');
+  }
+}
+
+function finBatallaHost(ganador, motivo) {
+  if (!MP || MP.superado) return;
+  MP.superado = true;
+  const msg = { t: 'finBatalla', ganador, motivo };
+  MP.red.enviar(msg);
+  mostrarFinBatalla(msg);
+}
+
+function mostrarFinBatalla(m) {
+  if (!prepararFinMP()) estado = 'fin';
+  estado = 'fin';
+  try { if (document.pointerLockElement) document.exitPointerLock(); } catch (e) { /* nada */ }
+  const yoLuz = J.bando !== 'demonio';
+  const ganoYo = (m.ganador === 'luz' && yoLuz) || (m.ganador === 'pecado' && !yoLuz);
+  const ptsBat = ganoYo ? 45 : 15;
+  S.puntos += ptsBat; if (stats) stats.puntos += ptsBat; guardar();
+  if (ganoYo) SND.nivel(); else SND.derrota();
+  $('fin-tarjeta').innerHTML =
+    `<h1 style="color:${m.ganador === 'luz' ? '#ffd25a' : '#ff8a8a'}">${m.ganador === 'luz' ? '🏆 ¡Vence la Luz!' : '😈 ¡Vencen las Tinieblas!'}</h1>` +
+    `<p>${m.motivo}</p>` +
+    `<p><b>${ganoYo ? '¡Victoria de tu bando!' : 'Tu bando cayó en esta batalla'}</b> (+${ptsBat} ★ puntos misioneros)</p>` +
+    `<div class="stats"><div>Nivel <b>${nivel + 1}</b></div><div>Tu bando <b>${yoLuz ? '😇 Misioneros' : '😈 Demonios'}</b></div><div>Tiempo <b>${fmtT(stats.tiempo)}</b></div><div>★ Total <b>${S.puntos}</b></div></div>`;
+  $('fin').hidden = false;
+  $('hud').classList.remove('on');
+  botonesFinMP(nivel, false);
 }
 
 /* ---- Sala, inicio de cada nivel y salida ---- */
-function abrirAmigos() {
-  if (MP && MP.sala) { MP.sala.mostrar(); return; }
+function abrirElegirModoMP() {
+  $('elegir-modo-mp').hidden = false;
+}
+$('b-modo-volver').addEventListener('click', () => { $('elegir-modo-mp').hidden = true; });
+$('b-mp-coop').addEventListener('click', () => {
+  $('elegir-modo-mp').hidden = true;
+  S.mpModo = 'coop'; S.mpBando = 'misionero'; guardar();
+  abrirElegirPersonaje(() => abrirAmigos('coop'));
+});
+$('b-mp-batalla').addEventListener('click', () => {
+  $('elegir-modo-mp').hidden = true;
+  S.mpModo = 'batalla'; guardar();
+  abrirAmigos('batalla');
+});
+
+function enviarDatosSalaMP() {
+  if (!MP || !MP.red) return;
+  const esBat = S.mpModo === 'batalla';
+  MP.red.ponerDatos({
+    personaje: S.personaje || 'allamano',
+    bando: esBat ? (S.mpBando || 'misionero') : 'misionero',
+    demonioTipo: S.mpDemonio || 'soberbia'
+  });
+}
+
+function abrirAmigos(modoForzado) {
+  if (modoForzado) S.mpModo = modoForzado;
+  else if (!S.mpModo) S.mpModo = 'coop';
+  if (S.mpConIA === undefined) S.mpConIA = false;
+  if (!S.mpBando) S.mpBando = 'misionero';
+  if (!S.mpDemonio) S.mpDemonio = 'soberbia';
+  if (MP && MP.sala) { enviarDatosSalaMP(); MP.sala.mostrar(); return; }
   const sala = abrirSala({
-    juego: 'luz', titulo: 'Luz contra el pecado · con amigos', acento: '#ffd25a', max: 4,
-    textoEmpezar: 'EMPEZAR LA MISIÓN', textoEspera: 'Esperando a que el anfitrión empiece la misión…',
+    juego: 'luz', titulo: 'Luz contra el pecado · conectado', acento: '#ffd25a', max: 4,
+    textoEmpezar: S.mpModo === 'batalla' ? '⚔️ INICIAR BATALLA' : 'EMPEZAR LA MISIÓN',
+    textoEspera: 'Esperando a que el anfitrión inicie la partida…',
+    paraTodos: (el) => pintarPanelTodosMP(el),
     opciones: (el) => pintarOpcionesMP(el),
-    datos: { personaje: S.personaje || 'allamano' },
-    detalle: (j) => personajeDe(j.datos && j.datos.personaje).corto,
-    alEmpezar: () => { pantallaCompleta(); empezarMP(nivelElegido, false); },
+    datos: { personaje: S.personaje || 'allamano', bando: S.mpModo === 'batalla' ? S.mpBando : 'misionero', demonioTipo: S.mpDemonio },
+    detalle: (j) => {
+      const dt = j.datos || {};
+      if (S.mpModo === 'batalla' && dt.bando === 'demonio') return '😈 ' + TIPOS[dt.demonioTipo || 'soberbia'].nombre;
+      return (S.mpModo === 'batalla' ? '😇 ' : '') + personajeDe(dt.personaje).corto;
+    },
+    alEmpezar: () => {
+      if (S.mpModo === 'batalla') {
+        const js = MP.red.jugadores;
+        const dems = js.filter((j) => (j.datos && j.datos.bando) === 'demonio').length;
+        const miss = js.length - dems;
+        if (dems < 1 || miss < 1) {
+          MP.sala.error('En modo Batalla debe haber al menos 1 Misionero y 1 Demonio en la sala.');
+          return;
+        }
+      }
+      pantallaCompleta();
+      empezarMP(nivelElegido, false);
+    },
     alSalir: () => terminarMP()
   });
   const red = sala.red;
-  MP = { red, sala, otros: new Map(), enJuego: false, superado: false, envioT: 0, enemT: 0, listaT: 0, get anfitrion() { return red.esAnfitrion; }, get miId() { return red.miId; } };
+  MP = { red, sala, otros: new Map(), enJuego: false, superado: false, modo: S.mpModo, conIA: !!S.mpConIA, envioT: 0, enemT: 0, listaT: 0, get anfitrion() { return red.esAnfitrion; }, get miId() { return red.miId; } };
   red.on('mensaje', alMensajeMP);
-  red.on('sale', (j) => { const q = MP && MP.otros.get(j.id); if (q) { quitarFigura(q); MP.otros.delete(j.id); if (MP.enJuego) aviso(j.nombre + ' salió de la partida'); } });
+  red.on('lista', () => {
+    if (MP && MP.anfitrion && !MP.enJuego && MP.red.jugadores.length > 1) {
+      MP.red.enviar({ t: 'mpcfg', modo: S.mpModo, conIA: !!S.mpConIA });
+    }
+  });
+  red.on('sale', (j) => { const q = MP && MP.otros.get(j.id); if (q) { quitarFigura(q); MP.otros.delete(j.id); if (MP.enJuego) { aviso(j.nombre + ' salió de la partida'); comprobarFinBatalla(); } } });
   red.on('cerrada', (motivo) => { if (MP && MP.enJuego) salirMP(motivo); });
 }
+
+function pintarPanelTodosMP(el) {
+  const esBat = S.mpModo === 'batalla';
+  const bnd = S.mpBando || 'misionero';
+  const perOpts = PERSONAJES.map((p) => `<option value="${p.id}"${p.id === (S.personaje || 'allamano') ? ' selected' : ''}>${p.nombre}</option>`).join('');
+  const demOpts = DEMONIOS_JUGABLES.map((k) => `<option value="${k}"${k === (S.mpDemonio || 'soberbia') ? ' selected' : ''}>${TIPOS[k].nombre} (${TIPOS[k].pecado})</option>`).join('');
+  let html = '';
+  if (esBat) {
+    const js = MP ? MP.red.jugadores : [];
+    const dems = js.filter((j) => (j.datos && j.datos.bando) === 'demonio').length;
+    const miss = js.length - dems;
+    html = `<div class="mp-bando-box">
+      <div style="font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#ffd25a">Tu bando en esta batalla</div>
+      <div class="mp-bando-tabs">
+        <button type="button" class="mp-bando-btn luz${bnd === 'misionero' ? ' on' : ''}" data-bando="misionero">😇 Ser Misionero</button>
+        <button type="button" class="mp-bando-btn dem${bnd === 'demonio' ? ' on' : ''}" data-bando="demonio">😈 Ser Demonio</button>
+      </div>
+      <div style="margin-top:8px">
+        ${bnd === 'demonio'
+          ? `<label>Demonio <select data-role="dem">${demOpts}</select></label><small class="nota-mp" style="display:block;margin:2px 0 0">${TIPOS[S.mpDemonio || 'soberbia'].poderes[0]} · ${TIPOS[S.mpDemonio || 'soberbia'].poderes[1]}</small>`
+          : `<label>Misionero <select data-role="per">${perOpts}</select></label>`}
+      </div>
+      ${js.length >= 2 && (dems < 1 || miss < 1) ? `<p class="mp-warn">${dems < 1 ? 'Nadie eligió Demonio aún: al menos un jugador debe ser Demonio.' : 'Necesitan al menos 1 Misionero para iniciar la batalla.'}</p>` : ''}
+    </div>`;
+  } else {
+    html = `<div class="mp-bando-box"><label>Tu Misionero <select data-role="per">${perOpts}</select></label></div>`;
+  }
+  el.innerHTML = html;
+  el.querySelectorAll('[data-bando]').forEach((b) => {
+    b.onclick = () => {
+      S.mpBando = b.dataset.bando; guardar();
+      enviarDatosSalaMP();
+      if (MP && MP.sala) MP.sala.refrescar();
+    };
+  });
+  el.onchange = (e) => {
+    const t = e.target;
+    if (t.dataset.role === 'per') { S.personaje = t.value; guardar(); enviarDatosSalaMP(); pintarPersonajeMenu(); }
+    else if (t.dataset.role === 'dem') { S.mpDemonio = t.value; guardar(); enviarDatosSalaMP(); if (MP && MP.sala) MP.sala.refrescar(); }
+  };
+}
+
 function pintarOpcionesMP(el) {
-  const niv = NIVELES.map((c, i) => `<option value="${i}"${i === nivelElegido ? ' selected' : ''}${i > S.mejorNivel ? ' disabled' : ''}>${i + 1}. ${c.nombre}</option>`).join('');
+  const esBat = S.mpModo === 'batalla';
+  const niv = NIVELES.map((c, i) => `<option value="${i}"${i === nivelElegido ? ' selected' : ''}${(!esBat && i > S.mejorNivel) ? ' disabled' : ''}>${i + 1}. ${c.nombre}</option>`).join('');
   const dif = Object.entries(DIFICULTADES).map(([k, d]) => `<option value="${k}"${k === S.dificultad ? ' selected' : ''}>${d.nombre}</option>`).join('');
-  el.innerHTML = `<div class="opc-mp"><label>Lugar <select data-mp="nivel">${niv}</select></label><label>Dificultad <select data-mp="dif">${dif}</select></label></div>`;
-  el.onchange = (e) => { const t = e.target; if (t.dataset.mp === 'nivel') nivelElegido = Number(t.value); else if (t.dataset.mp === 'dif') { S.dificultad = t.value; guardar(); } };
+  el.innerHTML = `<div class="opc-mp">
+    <label>Modo <select data-mp="modo"><option value="coop"${!esBat ? ' selected' : ''}>🤝 Cooperativo (pasar nivel juntos)</option><option value="batalla"${esBat ? ' selected' : ''}>⚔️ Batalla (Misioneros vs. Demonios)</option></select></label>
+    <label>Escenario <select data-mp="nivel">${niv}</select></label>
+    <label>Dificultad <select data-mp="dif">${dif}</select></label>
+    ${esBat ? `<label>Demonios IA <select data-mp="ia"><option value="0"${!S.mpConIA ? ' selected' : ''}>Solo jugadores (PvP puro)</option><option value="1"${S.mpConIA ? ' selected' : ''}>Con horda de demonios IA</option></select></label>` : ''}
+  </div>`;
+  el.onchange = (e) => {
+    const t = e.target;
+    if (t.dataset.mp === 'modo') {
+      S.mpModo = t.value; guardar();
+      if (S.mpModo !== 'batalla') { S.mpBando = 'misionero'; nivelElegido = Math.min(nivelElegido, S.mejorNivel); }
+      enviarDatosSalaMP();
+      if (MP) MP.red.enviar({ t: 'mpcfg', modo: S.mpModo, conIA: !!S.mpConIA });
+      if (MP && MP.sala) MP.sala.refrescar();
+    } else if (t.dataset.mp === 'nivel') { nivelElegido = Number(t.value); }
+    else if (t.dataset.mp === 'dif') { S.dificultad = t.value; guardar(); }
+    else if (t.dataset.mp === 'ia') { S.mpConIA = t.value === '1'; guardar(); if (MP) MP.red.enviar({ t: 'mpcfg', modo: S.mpModo, conIA: !!S.mpConIA }); }
+  };
 }
 function empezarMP(n, conservar) {
   if (!MP || !MP.anfitrion) return;
-  const jugadores = MP.red.jugadores.map((j, i) => ({ id: j.id, nombre: j.nombre, color: COLORES_JUG[i % COLORES_JUG.length], personaje: (j.datos && j.datos.personaje) || 'allamano' }));
-  const m = { t: 'nivel', n, semilla: (Math.random() * 2147483647) | 0, dif: S.dificultad, jugadores, conservar: !!conservar };
+  const esBat = S.mpModo === 'batalla';
+  const jugadores = MP.red.jugadores.map((j, i) => ({
+    id: j.id, nombre: j.nombre, color: COLORES_JUG[i % COLORES_JUG.length],
+    personaje: (j.datos && j.datos.personaje) || 'allamano',
+    bando: esBat && (j.datos && j.datos.bando) === 'demonio' ? 'demonio' : 'misionero',
+    demonioTipo: (j.datos && j.datos.demonioTipo) || 'soberbia'
+  }));
+  const m = { t: 'nivel', n, semilla: (Math.random() * 2147483647) | 0, dif: S.dificultad, modo: esBat ? 'batalla' : 'coop', conIA: !!S.mpConIA, jugadores, conservar: !!conservar };
   MP.red.abrirEntrada(false);
   MP.red.enviar(m);
   iniciarNivelMP(m);
@@ -3492,16 +4058,41 @@ function empezarMP(n, conservar) {
 function iniciarNivelMP(m) {
   MP.sala.ocultar();
   MP.enJuego = true; MP.superado = false; menuMP = false; MP.nE = null;
+  MP.modo = m.modo || 'coop'; MP.conIA = !!m.conIA;
+  S.mpModo = MP.modo; S.mpConIA = MP.conIA;
   if (MP.red.sincronizar) MP.red.sincronizar();
   DIF = DIFICULTADES[m.dif] || DIFICULTADES.misionero;
   for (const q of MP.otros.values()) quitarFigura(q);
   MP.otros = new Map();
   for (const j of m.jugadores) if (j.id !== MP.miId) MP.otros.set(j.id, nuevoOtro(j));
-  const conservar = m.conservar && J && !J.caido;
+  const miInfo = m.jugadores.find((j) => j.id === MP.miId) || { bando: 'misionero', demonioTipo: 'soberbia' };
+  const conservar = m.conservar && J && !J.caido && MP.modo !== 'batalla';
   prepararNivel(m.n, conservar, m.semilla);
-  J.id = MP.miId; J.caido = false;
-  colocarEnInicio(J, m.jugadores.findIndex((j) => j.id === MP.miId));
-  for (const q of MP.otros.values()) { colocarEnInicio(q, m.jugadores.findIndex((j) => j.id === q.id)); q.tx = q.x; q.ty = q.y; }
+  if (MP.modo === 'batalla' && !MP.conIA) {
+    for (const e of enemigos) { if (e.malla && e.malla.parent) e.malla.parent.remove(e.malla); e.muerto = true; }
+    enemigos = []; sinPecados = 0; totalPecados = 0; jefe = null; $('jefe').hidden = true; llave = true;
+  }
+  J.id = MP.miId; J.caido = false; J.eliminado = false;
+  J.bando = miInfo.bando === 'demonio' ? 'demonio' : 'misionero';
+  J.demonioTipo = miInfo.demonioTipo || 'soberbia';
+  J.vidas = MP.modo === 'batalla' ? 3 : 99;
+  if (J.bando === 'demonio') {
+    const dt = J.demonioTipo;
+    const vMax = DEM_VIDA_PVP[dt] || 90;
+    J.vida = vMax; J.vidaMax = vMax;
+    DON.velDem = clamp(TIPOS[dt].vel * 1.9 + 1.5, 3.1, 4.7);
+    J.fe = 100;
+  } else {
+    J.vidaMax = DON.vida;
+  }
+  sincronizarBotonesRol();
+  const miIdx = m.jugadores.findIndex((j) => j.id === MP.miId);
+  colocarEnInicio(J, miIdx, J.bando === 'demonio');
+  for (const q of MP.otros.values()) {
+    const qi = m.jugadores.findIndex((j) => j.id === q.id);
+    colocarEnInicio(q, qi, q.bando === 'demonio');
+    q.tx = q.x; q.ty = q.y; q.vidas = MP.modo === 'batalla' ? 3 : 99;
+  }
   estado = 'intro';
   $('menu').hidden = true; $('fin').hidden = true; $('pausa').hidden = true; $('caido').hidden = true;
   $('hud').classList.remove('on');
@@ -3556,23 +4147,40 @@ function terminarMP() {
   for (const q of MP.otros.values()) quitarFigura(q);
   try { MP.sala.destruir(); } catch (e) { /* ya no estaba */ }
   MP = null; menuMP = false;
-  if (J) { J.caido = false; delete J.id; }
+  document.body.classList.remove('es-demonio');
+  if (J) { J.caido = false; J.eliminado = false; J.bando = 'misionero'; delete J.id; }
+  sincronizarBotonesRol();
   $('mp-lista').hidden = true; $('caido').hidden = true;
 }
-/* Caer en el juego conectado: no se pierde el nivel, el misionero se levanta a los pocos segundos */
+/* Caer en el juego conectado */
 function caer() {
   if (!MP) return perder();
   if (J.caido) return;
-  J.caido = true; J.vida = 0; J.caidoT = 7; fuego = false; mouseDown = false; J.alzaK = 0;
+  J.caido = true; J.vida = 0; fuego = false; mouseDown = false; J.alzaK = 0;
   SND.derrota(); JS.vibrar([60, 40, 120]);
+  if (MP.modo === 'batalla') {
+    J.vidas = Math.max(0, (J.vidas ?? 3) - 1);
+    J.eliminado = J.vidas <= 0;
+    J.caidoT = J.eliminado ? 9999 : 4.5;
+    MP.red.enviar({ t: 'caido', lv: J.vidas, elim: J.eliminado });
+    $('caido').hidden = false;
+    if (J.eliminado) $('caido-t').textContent = 'Sin vidas restantes · Esperando fin de la batalla';
+    if (MP.anfitrion) comprobarFinBatalla();
+    return;
+  }
+  J.caidoT = 7;
   MP.red.enviar({ t: 'caido' });
   $('caido').hidden = false;
 }
 function levantarse() {
-  J.caido = false; J.vida = Math.round(DON.vida * 0.6); J.invulT = 2.5; J.fe = 100;
-  colocarEnInicio(J, 0);
+  if (J.eliminado) return;
+  J.caido = false;
+  const maxV = J.bando === 'demonio' ? (J.vidaMax || 90) : DON.vida;
+  J.vida = MP && MP.modo === 'batalla' ? maxV : Math.round(maxV * 0.6);
+  J.invulT = 2.5; J.fe = 100;
+  colocarEnInicio(J, 0, J.bando === 'demonio');
   $('caido').hidden = true;
-  aviso('¡De pie, misionero! Vuelve a la lucha');
+  aviso(J.bando === 'demonio' ? '¡El demonio regresa a la batalla!' : '¡De pie, misionero! Vuelve a la lucha');
   JS.coro([523.25, 659.25, 783.99], 1.2, 0.1, { at: 0.05 });
   actualizarHud();
 }
@@ -3583,9 +4191,9 @@ function pasoRed(dt) {
   if (MP.envioT <= 0) {
     MP.envioT = 1 / 20;
     MP.seqJ = (MP.seqJ || 0) + 1;
-    MP.red.enviar({ t: 'J', n: MP.seqJ, ts: MP.red.reloj ? Math.round(MP.red.reloj()) : 0, x: r3(J.x), y: r3(J.y), a: r3(J.a), p: r3(J.pitch), v: Math.ceil(J.vida), en: estado === 'jugando', c: !!J.caido, fe: Math.round(J.fe), al: J.alzaK > 0.7, f: J.feT > 0 ? 1 : 0, ar: J.arma }, { rapido: true });
+    MP.red.enviar({ t: 'J', n: MP.seqJ, ts: MP.red.reloj ? Math.round(MP.red.reloj()) : 0, x: r3(J.x), y: r3(J.y), a: r3(J.a), p: r3(J.pitch), v: Math.ceil(J.vida), lv: J.vidas ?? 3, en: estado === 'jugando', c: !!J.caido, inv: J.invisT > 0 ? 1 : 0, rug: J.radT > 0 ? 1 : 0, fe: Math.round(J.fe), al: J.alzaK > 0.7, f: J.feT > 0 ? 1 : 0, ar: J.arma }, { rapido: true });
   }
-  if (J.caido) {
+  if (J.caido && !J.eliminado) {
     J.caidoT -= dt;
     $('caido-t').textContent = 'Vuelves a levantarte en ' + Math.max(1, Math.ceil(J.caidoT)) + ' s';
     if (J.caidoT <= 0) levantarse();
@@ -3594,13 +4202,11 @@ function pasoRed(dt) {
   for (const q of MP.otros.values()) {
     if (q.en && ahora - q.visto > 2500) q.vivo = false; // sin noticias: los demonios no lo persiguen
     const k = Math.min(1, dt * 14);
-    // Se prevé dónde está ahora con su velocidad (compensa lo que tarda la red), como mucho 0,25 s
     const adel = q.en && q.vivo ? Math.min(0.25, (q.edad || 0) + (ahora - q.visto) / 1000) : 0;
     const px = q.tx + (q.vx || 0) * adel, py = q.ty + (q.vy || 0) * adel;
     if (Math.hypot(px - q.x, py - q.y) > 3) { q.x = px; q.y = py; } else { q.x += (px - q.x) * k; q.y += (py - q.y) * k; }
     let da = q.ta - q.a; da = Math.atan2(Math.sin(da), Math.cos(da)); q.a += da * k;
-    if (MP.anfitrion && q.vivo && q.al) {
-      // El rosario alzado por otro jugador también espanta a los demonios
+    if (MP.anfitrion && q.vivo && q.al && q.bando !== 'demonio') {
       q.rosT -= dt;
       if (q.rosT <= 0) { q.rosT = 0.4; const Jl = J; J = q; fxRed = true; try { rosarioEspanta(); } finally { fxRed = false; J = Jl; } }
     }
@@ -3617,14 +4223,17 @@ function pasoRed(dt) {
       }
       MP.red.enviar({ t: 'E', n: MP.seqE, s: sinPecados, tp: totalPecados, l }, { rapido: true });
     }
-    // Si todos caen a la vez, se pierde el nivel
-    if (J.caido && MP.otros.size && Array.from(MP.otros.values()).every((q) => q.caido)) { MP.red.enviar({ t: 'derrota' }); perder(); }
+    if (MP.modo === 'batalla') comprobarFinBatalla();
+    else if (J.caido && MP.otros.size && Array.from(MP.otros.values()).every((q) => q.caido)) { MP.red.enviar({ t: 'derrota' }); perder(); }
   }
   MP.listaT -= dt;
   if (MP.listaT <= 0) {
     MP.listaT = 0.25;
     const yo = MP.red.jugadores.find((j) => j.id === MP.miId);
-    $('mp-lista').innerHTML = [`<div class="${J.caido ? 'caido' : ''}"><i style="background:#fff"></i>${(yo && yo.nombre) || 'Tú'} (tú) · ${personajeDe(S.personaje).corto}<em>${Math.ceil(J.vida)}</em></div>`].concat(Array.from(MP.otros.values()).map((q) => `<div class="${q.caido ? 'caido' : ''}"><i style="background:${q.color}"></i>${q.nombre} · ${personajeDe(q.personaje).corto}<em>${q.en ? Math.ceil(q.vida) : '…'}</em></div>`)).join('');
+    const esBat = MP.modo === 'batalla';
+    const yoNom = `${(yo && yo.nombre) || 'Tú'} (tú) · ${J.bando === 'demonio' ? '😈 ' + TIPOS[J.demonioTipo || 'soberbia'].nombre : (esBat ? '😇 ' : '') + personajeDe(S.personaje).corto}`;
+    const vTxt = (obj) => `${Math.ceil(obj.vida)}${esBat && obj.vidas != null ? ' · ' + obj.vidas + '❤️' : ''}`;
+    $('mp-lista').innerHTML = [`<div class="${J.caido ? 'caido' : ''}"><i style="background:${J.bando === 'demonio' ? '#ff3355' : '#fff'}"></i>${yoNom}<em>${vTxt(J)}</em></div>`].concat(Array.from(MP.otros.values()).map((q) => `<div class="${q.caido ? 'caido' : ''}"><i style="background:${q.bando === 'demonio' ? '#ff3355' : q.color}"></i>${q.nombre} · ${q.bando === 'demonio' ? '😈 ' + TIPOS[q.demonioTipo || 'soberbia'].nombre : (esBat ? '😇 ' : '') + personajeDe(q.personaje).corto}<em>${q.en ? vTxt(q) : '…'}</em></div>`)).join('');
   }
 }
 /* Los invitados solo siguen a los demonios que mueve el anfitrión */
@@ -3692,9 +4301,22 @@ function alMensajeMP(m, de) {
       }
       q.rx = m.x; q.ry = m.y; q.rT = ahoraJ; q.rts = m.ts || 0;
       q.edad = m.ts && MP.red.reloj && MP.red.relojListo ? Math.min(0.5, Math.max(0, (MP.red.reloj() - m.ts) / 1000)) : 0;
-      q.tx = m.x; q.ty = m.y; q.ta = m.a; q.pitch = m.p; q.vida = m.v; q.en = !!m.en; q.caido = !!m.c; q.vivo = q.en && !q.caido;
+      q.tx = m.x; q.ty = m.y; q.ta = m.a; q.pitch = m.p; q.vida = m.v; if (m.lv !== undefined) q.vidas = m.lv;
+      q.en = !!m.en; q.caido = !!m.c; q.vivo = q.en && !q.caido;
+      q.invisT = m.inv ? 0.35 : 0; if (m.rug) q.rugido = Math.max(q.rugido || 0, 0.35);
       q.fe = m.fe; q.al = !!m.al; q.feT = m.f ? 1 : 0; q.arma = m.ar; q.visto = performance.now();
       if (nuevo) { q.x = q.tx; q.y = q.ty; q.a = q.ta; }
+      break;
+    }
+    case 'mpcfg': {
+      S.mpModo = m.modo === 'batalla' ? 'batalla' : 'coop';
+      S.mpConIA = !!m.conIA;
+      if (MP) { MP.modo = S.mpModo; MP.conIA = S.mpConIA; }
+      if (S.mpModo !== 'batalla') S.mpBando = 'misionero';
+      enviarDatosSalaMP();
+      if (MP && MP.sala) {
+        if (MP.sala.refrescar) MP.sala.refrescar();
+      }
       break;
     }
     case 'E':
@@ -3738,7 +4360,43 @@ function alMensajeMP(m, de) {
     case 'emp': if (!J.caido) mover(J, m.dx, m.dy, 0.22); break;
     case 'lento': J.lento = Math.max(J.lento, m.v); break;
     case 'sopor': if (!J.caido) { J.lento = Math.max(J.lento, 3); soporT = 3; aviso('Belfegor te llena de sopor…'); } break;
-    case 'encanto': if (!J.caido && enemigos[m.e]) { J.encantoT = 1.7; J.encantoDe = enemigos[m.e]; aviso('Asmodeo te hechiza… ¡alza el rosario!'); } break;
+    case 'ddisp': {
+      const q = MP.otros.get(m.de || de);
+      if (q) { q.lanzaT = 0.35; }
+      if (MP.anfitrion) {
+        ejecutarDisparoDemonio(m, false);
+        MP.red.enviar(m);
+      } else if (de !== MP.miId && m.de !== MP.miId) {
+        ejecutarDisparoDemonio(m, true);
+      }
+      break;
+    }
+    case 'dhab': {
+      const q = MP.otros.get(m.de || de);
+      if (q) { q.rugido = 0.8; q.lanzaT = 0.5; }
+      if (MP.anfitrion) {
+        ejecutarPoderDemonio(m, false);
+        MP.red.enviar(m);
+      } else if (de !== MP.miId && m.de !== MP.miId) {
+        ejecutarPoderDemonio(m, true);
+      }
+      break;
+    }
+    case 'golpeD':
+      if (estado !== 'jugando' || J.caido || J.bando !== 'demonio') break;
+      if (J.invulT > 0) break;
+      J.vida = Math.max(0, J.vida - m.d); hurtT = 0.35; SND.dolor(J.x, J.y);
+      if (m.kx) J.vx += m.kx; if (m.ky) J.vy += m.ky;
+      if (m.rep) { J.repelidoT = Math.max(J.repelidoT || 0, 1.3); aviso('¡El rosario te hace retroceder!'); }
+      J.sacudida = Math.max(J.sacudida, 0.35);
+      if (J.vida <= 0) caer();
+      actualizarHud();
+      break;
+    case 'curaD':
+      if (J.bando === 'demonio' && !J.caido) { J.vida = Math.min(J.vidaMax || 85, J.vida + (m.v || 10)); curaT = 0.35; actualizarHud(); }
+      break;
+    case 'aciertoD': marcarAcierto(); if (stats) stats.aciertos++; break;
+    case 'encanto': { const src = m.deJugador ? jugadorPorId(m.deJugador) : enemigos[m.e]; if (!J.caido && src) { J.encantoT = 1.7; J.encantoDe = src; aviso('¡Asmodeo te hechiza… alza el rosario!'); } break; }
     case 'robo': if (estado === 'jugando' && !J.caido) sufrirRobo(m.d, m.ox, m.oy); break;
     case 'susto': {
       const e = enemigos[m.e]; if (!e || estado !== 'jugando') break;
@@ -3764,14 +4422,21 @@ function alMensajeMP(m, de) {
       if (stats) stats.puntos += m.pts;
       S.puntos += m.pts; guardar(); actualizarHud();
       break;
-    case 'altar': if (MP.anfitrion && sinPecados <= 0) superadoMP(); break;
+    case 'altar': if (MP.anfitrion && sinPecados <= 0 && (MP.modo !== 'batalla' || !demoniosVivosConVidas())) superadoMP(); break;
     case 'superado': if (!MP.anfitrion && prepararFinMP()) { MP.superado = true; nivelSuperado(); } break;
+    case 'finBatalla': if (!MP.anfitrion) { MP.superado = true; mostrarFinBatalla(m); } break;
     case 'derrota': if (!MP.anfitrion && prepararFinMP()) perder(); break;
-    case 'caido': { const q = MP.otros.get(de); if (q && estado === 'jugando') aviso(q.nombre + ' cayó: ¡protégelo!'); break; }
+    case 'caido': {
+      const q = MP.otros.get(de);
+      if (q && m.lv !== undefined) { q.vidas = m.lv; q.caido = true; q.vivo = false; }
+      if (q && estado === 'jugando') aviso(MP.modo === 'batalla' ? (m.elim ? `💀 ${q.nombre} quedó fuera de batalla!` : `${q.nombre} cayó (${m.lv}❤️ restantes)`) : `${q.nombre} cayó: ¡protégelo!`);
+      if (MP.anfitrion) comprobarFinBatalla();
+      break;
+    }
     case 'sala': if (!MP.anfitrion) volverSalaMP(); break;
   }
 }
-$('b-amigos').addEventListener('click', () => abrirElegirPersonaje(abrirAmigos));
+$('b-amigos').addEventListener('click', abrirElegirModoMP);
 pintarPersonajeMenu();
 
 /* ---------- Controles táctiles: lugar y tamaño de cada botón ---------- */
