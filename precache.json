@@ -1,7 +1,7 @@
 {
- "version": "a59bd2335c02",
+ "version": "31a24448f0a4",
  "recursos": "juma-recursos-v1",
- "tamano": 230331998,
+ "tamano": 230339010,
  "archivos": [
   {
    "ruta": "audio/cumpleanos.mp3",
@@ -1015,8 +1015,8 @@
   },
   {
    "ruta": "juegos/gran-premio/index-QFbiW23N.js",
-   "tamano": 1340513,
-   "hash": "e2c9937fe312"
+   "tamano": 1347525,
+   "hash": "e17059ee0b05"
   },
   {
    "ruta": "juegos/gran-premio/kart_cruise_mid_loop-E9gzRWlQ.wav",
