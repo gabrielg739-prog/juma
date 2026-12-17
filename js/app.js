@@ -8098,6 +8098,11 @@ document.addEventListener('click', (e) => {
 .jmsg.me{align-self:flex-end}
 .jmsg.me .b{background:var(--royal,#2452C8);color:#fff;border-radius:16px 16px 4px 16px}
 .jmsg .b .jbtn{display:inline-block;margin-top:8px;padding:9px 14px;border-radius:999px;background:var(--royal,#2452C8);color:#fff;font-weight:700;text-decoration:none;border:0;font-size:14px;cursor:pointer}
+.jact{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.jact-btn{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:999px;background:#EEF4FF;color:#0A235C;border:1.5px solid #B9C8E4;font-weight:700;font-size:13px;cursor:pointer;text-decoration:none;transition:background .15s,transform .12s}
+.jact-btn:hover{background:#DCE9FF}
+.jact-btn:active{transform:scale(.97)}
+.jstream-cur{display:inline-block;width:2px;height:1em;background:#2452C8;vertical-align:-2px;margin-left:2px;animation:jdot .8s infinite}
 .jtyping .b{display:flex;gap:4px;padding:14px}
 .jtyping i{width:7px;height:7px;border-radius:50%;background:#9DB3D6;animation:jdot 1s infinite}
 .jtyping i:nth-child(2){animation-delay:.15s}.jtyping i:nth-child(3){animation-delay:.3s}
@@ -8203,11 +8208,16 @@ document.addEventListener('click', (e) => {
     app_tecnica_offline: '📲 Usar sin internet e instalar app',
     como_usar_secciones_app: '🧭 Guía de secciones de la app',
     actividades_retiros: 'Próximas actividades y retiros',
-    ayuda_general: 'Guía general de temas'
+    ayuda_general: 'Guía general de temas',
+    calculo_matematicas: '🧮 Calcular una cuenta',
+    oracion_por_intencion: '🙏 Pedir oración personalizada',
+    trivia_reto: '🎯 Reto Trivia JUMA',
+    piano_juma: '🎹 Piano Tiles JUMA',
+    chistes_humor: '😂 Contar un chiste'
   };
 
   /* Memoria conversacional multi-turno + buscador semántico sobre TODO JUMA */
-  const jCtx = { lastTopic: '', tipIdx: 0, turns: 0, seen: new Set(), pendingYes: '', pendingNo: '', history: [] };
+  const jCtx = { lastTopic: '', tipIdx: 0, turns: 0, seen: new Set(), pendingYes: '', pendingNo: '', history: [], userName: '', trivia: null, jokeIdx: 0, pendingExec: null };
 
   const DATOS_CURIOSOS_JUMA = [
     '💡 ¿Sabías que la expresión «Tun, tun. ¿Quién es? Gente de paz» viene de las posadas tradicionales donde solo tras insistir con amor se abren las puertas del corazón a la Sagrada Familia? Si quieres ver la historia completa, dime «historia de las posadas».',
@@ -8524,12 +8534,13 @@ document.addEventListener('click', (e) => {
       case 'despedida_gracias':
         return P(['¡Siempre a la orden! Que Dios te bendiga y la Virgen Consolata te acompañe en todo lo que hagas hoy. Te esperamos en JUMA. 💙✨']);
       case 'identidad_joriel': {
-        const paramsTxt = (window.JORIEL_NN && window.JORIEL_NN.params) ? window.JORIEL_NN.params.toLocaleString('es-VE') : '15.514.014';
+        const paramsNum = (window.JORIEL_NN && window.JORIEL_NN.params) ? window.JORIEL_NN.params : 33967683;
+        const paramsTxt = paramsNum.toLocaleString('es-VE');
         jCtx.pendingYes = 'que puedo hacer hoy en juma';
         return P([
-          '¡Soy <b>Joriel</b>! Tu compañero y asistente conversacional 100% enfocado en <b>JUMA Duaca</b>. 😄',
-          `Combino una <b>Súper Red Neuronal Wide &amp; Deep de ${paramsTxt} parámetros</b>, búsqueda semántica en vivo sobre todo el contenido de JUMA (Biblia de Posadas, Santos Jóvenes, Formación y Biblioteca) y memoria de charla multi-turno — sin internet extra ni pagos.`,
-          '¿Quieres que te arme un plan rápido según lo que te interese hoy?'
+          '¡Soy <b>Joriel</b>! Tu asistente virtual y compañero misionero de <b>JUMA Duaca</b>. 🤖💙',
+          `Funciono directo en tu dispositivo combinando una <b>Red Neuronal Wide &amp; Deep de ${paramsTxt} parámetros reales</b> (sin consumir datos de IA externa), parser matemático seguro, guía litúrgica del Evangelio de cada día, chistes, trivia y control total para abrir secciones, libros y juegos de la app.`,
+          '¿Quieres que te haga un resumen rápido del día o probar alguna función?'
         ]);
       }
       case 'que_llevar_posada_encuentro':
@@ -8643,11 +8654,42 @@ document.addEventListener('click', (e) => {
           'Tu vocación se construye paso a paso en lo cotidiano: 1) Ora pidiendo luz con sinceridad (como María en la Anunciación), 2) Sirve donde estés ahora en JUMA, tu familia o estudio, y 3) Escucha los dones que Dios puso en ti para hacer el bien.',
           'San José Allamano enseñaba: «Dios no quiere cosas raras, quiere lo ordinario hecho con amor extraordinario».'
         ]) + '<button type="button" class="jbtn" data-jask="dame otro tip">💡 Consejo vocacional</button>';
-      case 'ayuda_general':
+      case 'ayuda_general': {
+        if (window.JORIEL_BRAIN && typeof window.JORIEL_BRAIN.assistantBriefing === 'function') {
+          const prox = proxPosadaInfo();
+          const misPts = typeof misioneros !== 'undefined' ? misioneros.puntos() : 0;
+          const pend = typeof getPendingEncuestasCount === 'function' ? getPendingEncuestasCount() : 0;
+          const pTxt = prox ? `🕯️ <b>Próxima Posada (${esc(prox.etiqueta)}):</b> ${esc(prox.item.titulo || 'Posada')}${prox.item.casaNombre ? ' · 🏠 ' + esc(prox.item.casaNombre) : ''}` : '';
+          return window.JORIEL_BRAIN.assistantBriefing({ name: primerNom || jCtx.userName, posadaHtml: pTxt, puntos: misPts, encuestasPend: pend });
+        }
         return P([
-          '✨ <b>¿En qué te puedo guiar hoy?</b> Como la IA de JUMA, puedes hablarme con tus propias palabras sobre:',
-          '• <b>Adviento y Posadas:</b> fechas, casas anfitrionas, ruta y guión.<br>• <b>JUMA Duaca:</b> qué somos, horarios, inscripción, 5 años de formación y áreas.<br>• <b>App y comunidad:</b> juegos, puntos, ranking, biblioteca, encuestas y cumpleaños.<br>• <b>Fe y vida diaria:</b> Evangelio, Rosario, oraciones, santos, tips de animación y palabras de aliento.'
+          '✨ <b>¿En qué te puedo guiar hoy?</b> Como tu asistente virtual de JUMA, puedes pedirme:',
+          '• <b>Cuentas:</b> «cuánto es 25% de 800» o «si somos 18 y ponemos 5».<br>• <b>Evangelio del día, oraciones y trivia</b>.<br>• <b>Chistes sanos</b> para alegrar el día.<br>• <b>Abrir cualquier juego, libro o sección</b> directamente.'
         ]) + '<button type="button" class="jbtn" data-jask="que puedo hacer hoy en juma">🌟 Plan para hoy</button>';
+      }
+      case 'calculo_matematicas':
+        return P([
+          '🧮 <b>¡Listo para hacer cuentas contigo!</b> Escríbeme directo la operación que necesites, por ejemplo:',
+          '• <code>450 * 3 + 150</code><br>• <code>25% de 800</code><br>• <code>si somos 24 y cada uno pone 5</code><br>• <code>raiz cuadrada de 144</code> o <code>(120 + 80) / 4</code>'
+        ]);
+      case 'oracion_por_intencion': {
+        if (window.JORIEL_BRAIN) {
+          const customP = window.JORIEL_BRAIN.buildCustomPrayer(q);
+          if (customP) return customP;
+        }
+        return P(['🙏 Con todo gusto rezamos juntos. Escríbeme «<b>ora por ...</b>» con el nombre o la intención que llevas hoy en el corazón.']);
+      }
+      case 'trivia_reto':
+        if (window.JORIEL_BRAIN) return window.JORIEL_BRAIN.startTrivia(jCtx);
+        break;
+      case 'chistes_humor':
+        if (window.JORIEL_BRAIN) return window.JORIEL_BRAIN.tellJoke(jCtx);
+        break;
+      case 'piano_juma':
+        return P([
+          '🎹 <b>Piano Tiles JUMA</b> trae 20 canciones católicas y aguinaldos con 3 dificultades por canción (Fácil, Normal y Difícil): Hakuna, Siervas, Athenas, Alfareros, Son By Four, Verónica Sanfilippo, Alma Misionera, El Burrito de Belén y El Travolta de Petare.',
+          'Recuerda tocar cada tecla negra al ritmo sin pulsar los espacios vacíos.'
+        ]) + '<div class="jact"><button type="button" class="jact-btn" data-launch-game="juegos/piano-juma.html">🎹 Abrir Piano Tiles JUMA</button><button type="button" class="jact-btn" data-goto="#juegos">Ver todos los juegos</button></div>';
       case 'proxima_posada': {
         const prox = proxPosadaInfo();
         const todas = (typeof advSortedItems === 'function') ? advSortedItems().filter((x) => !x.fecha || x.fecha >= advLocalIsoDate(0)) : [];
@@ -8779,6 +8821,10 @@ document.addEventListener('click', (e) => {
           '👥 En <b>Comunidad</b> ves tu perfil misionero, tu código QR para pasar asistencia, el ranking de puntos, la galería/muro, las notificaciones y los compañeros inscritos.'
         ]) + '<button type="button" class="jbtn" data-goto="#comunidad">Ir a Comunidad</button>';
       case 'evangelio_hoy':
+        if (window.JORIEL_BRAIN && typeof window.JORIEL_BRAIN.gospelOfDay === 'function') {
+          const g = window.JORIEL_BRAIN.gospelOfDay(new Date(), typeof ADV_POSADAS_LITURGIA !== 'undefined' ? ADV_POSADAS_LITURGIA : []);
+          if (g && g.html) return g.html;
+        }
         if (FE) {
           const L = FE.liturgia(new Date());
           return P([`Hoy es <b>${esc(L.fiesta || L.nombre)}</b> (ciclo ${L.ciclo}, año ${L.par}).`, 'Lee las lecturas y el Evangelio de hoy aquí:', '<a href="https://www.vaticannews.va/es/evangelio-de-hoy.html" target="_blank" rel="noopener">Lecturas y Evangelio de hoy (Vatican News)</a><br><a href="https://evangeliodeldia.org/" target="_blank" rel="noopener">Evangelio y reflexión del día</a>']);
@@ -8882,9 +8928,62 @@ document.addEventListener('click', (e) => {
   function answer(q) {
     const t = ' ' + norm(q) + ' ';
     const FE = window.JUMA_FE;
+    const JB = window.JORIEL_BRAIN;
     jCtx.turns++;
     jCtx.history.push(norm(q));
     if (jCtx.history.length > 6) jCtx.history.shift();
+    jCtx.pendingExec = null;
+
+    if (JB) {
+      const regRec = typeof getRegisteredUserRecord === 'function' ? getRegisteredUserRecord() : null;
+      const uName = JB.personalizeName(q, jCtx, regRec);
+
+      // 0a. Respuesta activa a reto de Trivia
+      const triviaAns = JB.resolveTrivia(q, jCtx);
+      if (triviaAns) return triviaAns;
+
+      // 0b. Cálculos matemáticos y cuentas contables (sobre texto crudo antes de limpiar símbolos)
+      const mathRes = JB.solveMath(q);
+      if (mathRes && mathRes.html) {
+        jCtx.lastTopic = 'calculo_matematicas';
+        return mathRes.html;
+      }
+
+      // 0c. Comandos directos para interactuar con cualquier juego, libro o sección de la app
+      const act = JB.detectAppAction(q);
+      if (act && act.html) {
+        if (act.autoRun) jCtx.pendingExec = act;
+        return act.html;
+      }
+
+      // 0d. Oración personalizada por una intención del usuario
+      if (/\b(?:ora|reza|oracion|pide|pedir)\b.+\bpor\b/i.test(q)) {
+        const pr = JB.buildCustomPrayer(q);
+        if (pr) { jCtx.lastTopic = 'oracion_por_intencion'; return pr; }
+      }
+
+      // 0e. Chistes, trivia o resumen de asistente si es pedido directo
+      if (has(t, [' chiste', ' cuentame algo gracioso', ' hazme reir', ' broma '])) {
+        jCtx.lastTopic = 'chistes_humor';
+        return JB.tellJoke(jCtx);
+      }
+      if (has(t, [' trivia', ' adivinanza', ' reto biblico', ' hazme una pregunta'])) {
+        jCtx.lastTopic = 'trivia_reto';
+        return JB.startTrivia(jCtx);
+      }
+      if (has(t, [' evangelio de hoy', ' evangelio del dia', ' lecturas de hoy', ' palabra de dios para hoy'])) {
+        jCtx.lastTopic = 'evangelio_hoy';
+        return JB.gospelOfDay(new Date(), typeof ADV_POSADAS_LITURGIA !== 'undefined' ? ADV_POSADAS_LITURGIA : []).html;
+      }
+      if (has(t, [' como asistente', ' resumen del dia', ' resumen de hoy', ' mi asistente virtual'])) {
+        return respondByIntent('ayuda_general', q, t);
+      }
+
+      // 0f. Envoltorio de fluidez natural con memoria de nombre cuando aplica más abajo
+      jCtx._wrapFluent = (html, warm) => JB.composeFluent(html, { name: uName, turn: jCtx.turns, warm });
+    } else {
+      jCtx._wrapFluent = (html) => html;
+    }
 
     // 0. Buscador semántico directo en Posadas 1-9 y Santos Jóvenes reales
     const vivo = buscarConocimientoVivo(q, t);
@@ -8932,7 +9031,8 @@ document.addEventListener('click', (e) => {
         if (r) {
           const temaFinal = esSeguimiento ? jCtx.lastTopic : pred.intent;
           const empatia = detectarTonoEmpatico(t, temaFinal);
-          return attachFollowupChips(empatia + r, temaFinal);
+          const wrapped = jCtx._wrapFluent ? jCtx._wrapFluent(r, !empatia && !['saludo', 'despedida_gracias'].includes(pred.intent)) : r;
+          return attachFollowupChips(empatia + wrapped, temaFinal);
         }
       }
       if (pred && Array.isArray(pred.top) && pred.confidence >= 0.14) {
@@ -8954,7 +9054,7 @@ document.addEventListener('click', (e) => {
     return P(['Mmm, sobre eso aún estoy aprendiendo en JUMA. 🙏', `Puedes preguntarle directo a un coordinador por WhatsApp: ${waLinks()}.`, 'O prueba tocar una de las sugerencias de abajo.']);
   }
 
-  const CHIPS = ['🌟 Soy nuevo, guíame', '🕯️ Próxima Posada', '💡 Dame un tip misionero', '🎮 Juegos y puntos', '📚 Cancionero y libros', '🙏 Evangelio de hoy', '¿Qué puedo hacer hoy?', 'Contacto'];
+  const CHIPS = ['📖 Evangelio de hoy', '😂 Cuéntame un chiste', '🧮 25% de 800', '🎯 Reto trivia', '🕯️ Próxima Posada', '🎹 Abrir Piano Tiles', '🤖 Mi asistente', 'Contacto'];
 
   function proxPosadaInfo() {
     if (typeof advSortedItems !== 'function' || typeof advLocalIsoDate !== 'function') return null;
@@ -8987,27 +9087,76 @@ document.addEventListener('click', (e) => {
   btn.type = 'button'; btn.className = 'jchat-btn'; btn.setAttribute('aria-label', 'Hablar con Joriel, el asistente de JUMA');
   btn.innerHTML = `<img src="${AV}" alt=""><i class="dot" aria-hidden="true"></i><span class="t">Joriel</span>`;
   document.body.appendChild(btn);
-  let box = null, log = null, first = true;
+  let box = null, log = null, first = true, streamTimer = 0;
 
   function add(html, me) {
     const m = document.createElement('div'); m.className = 'jmsg' + (me ? ' me' : '');
     m.innerHTML = (me ? '' : `<img src="${AV}" alt="">`) + `<div class="b">${html}</div>`;
     log.appendChild(m); log.scrollTop = log.scrollHeight;
   }
+  function runPendingExec() {
+    const act = jCtx.pendingExec;
+    jCtx.pendingExec = null;
+    if (!act) return;
+    setTimeout(() => {
+      if (!box || box.style.display === 'none') return;
+      if (act.type === 'game') { close(); abrirJuego(act.target); }
+      else if (act.type === 'book') { close(); abrirLibro(act.target); }
+      else if (act.type === 'section') { close(); switchSection(act.target); }
+      else if (act.type === 'fe' && window.JUMA_FE) { close(); window.JUMA_FE.abrir(act.target); }
+      else if (act.type === 'posada') {
+        const items = typeof advSortedItems === 'function' ? advSortedItems() : [];
+        const match = items.find((it) => typeof advResolvePosadaNum === 'function' && advResolvePosadaNum(it) === Number(act.target));
+        close();
+        if (match) abrirPosadaDesdeJoriel(match.id);
+        else switchSection('adviento');
+      }
+    }, 650);
+  }
+  function addStream(html) {
+    if (streamTimer) { clearInterval(streamTimer); streamTimer = 0; }
+    if (reduced() || String(html || '').length < 40) { add(html, false); runPendingExec(); return; }
+    const tmp = document.createElement('div');
+    tmp.innerHTML = html;
+    const textFull = (tmp.textContent || '').replace(/\s+/g, ' ').trim();
+    const words = textFull.split(' ').filter(Boolean);
+    if (words.length <= 5) { add(html, false); runPendingExec(); return; }
+    const m = document.createElement('div'); m.className = 'jmsg';
+    m.innerHTML = `<img src="${AV}" alt=""><div class="b"><span class="jstream-txt"></span><span class="jstream-cur"></span></div>`;
+    log.appendChild(m); log.scrollTop = log.scrollHeight;
+    const b = m.querySelector('.b');
+    const span = m.querySelector('.jstream-txt');
+    let idx = 0;
+    const finish = () => {
+      if (streamTimer) { clearInterval(streamTimer); streamTimer = 0; }
+      b.innerHTML = html;
+      log.scrollTop = log.scrollHeight;
+      runPendingExec();
+    };
+    b.addEventListener('click', finish, { once: true });
+    const stepSize = Math.max(2, Math.ceil(words.length / 26));
+    streamTimer = setInterval(() => {
+      idx = Math.min(words.length, idx + stepSize);
+      span.textContent = words.slice(0, idx).join(' ');
+      log.scrollTop = log.scrollHeight;
+      if (idx >= words.length) finish();
+    }, 28);
+  }
   function reply(q) {
     const ty = document.createElement('div'); ty.className = 'jmsg jtyping'; ty.innerHTML = `<img src="${AV}" alt=""><div class="b"><i></i><i></i><i></i></div>`;
     log.appendChild(ty); log.scrollTop = log.scrollHeight;
-    const minWait = new Promise((r) => setTimeout(r, reduced() ? 150 : 650));
+    const minWait = new Promise((r) => setTimeout(r, reduced() ? 120 : 380));
     const nnReady = (window.JORIEL_NN && typeof window.JORIEL_NN.ready === 'function' && (!window.JORIEL_NN.isLoaded || !window.JORIEL_NN.isLoaded()))
       ? Promise.race([window.JORIEL_NN.ready().catch(() => false), new Promise((r) => setTimeout(r, 4000))])
       : Promise.resolve(true);
-    Promise.all([minWait, nnReady]).then(() => { ty.remove(); add(answer(q)); });
+    Promise.all([minWait, nnReady]).then(() => { ty.remove(); addStream(answer(q)); });
   }
   function ask(q) { q = String(q || '').trim(); if (!q) return; add(esc(q), true); reply(q); }
   function open() {
     if (box) { box.style.display = ''; btn.style.display = 'none'; setTimeout(() => { try { box.querySelector('input').focus({ preventScroll: true }); } catch (e) {} }, 50); return; }
+    const nnP = (window.JORIEL_NN && window.JORIEL_NN.params) ? (window.JORIEL_NN.params / 1e6).toFixed(1) : '34.0';
     box = document.createElement('section'); box.className = 'jchat'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Joriel, asistente de JUMA');
-    box.innerHTML = `<div class="jchat-head"><img src="${AV}" alt=""><div><b>Joriel</b><small>Súper IA Conversacional · 15.5M parámetros</small></div><button type="button" class="jchat-x" aria-label="Cerrar">${ic('x')}</button></div><div class="jchat-log" aria-live="polite"></div><div class="jchips">${CHIPS.map((c) => `<button type="button">${esc(c)}</button>`).join('')}</div><form><label for="jchat-in" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Escribe tu pregunta</label><input id="jchat-in" type="text" autocomplete="off" placeholder="Conversa con Joriel sobre lo que quieras…"><button type="submit">Enviar</button></form>`;
+    box.innerHTML = `<div class="jchat-head"><img src="${AV}" alt=""><div><b>Joriel</b><small id="jchat-sub">Asistente Virtual · ${nnP}M parámetros + Motor JUMA</small></div><button type="button" class="jchat-x" aria-label="Cerrar">${ic('x')}</button></div><div class="jchat-log" aria-live="polite"></div><div class="jchips">${CHIPS.map((c) => `<button type="button">${esc(c)}</button>`).join('')}</div><form><label for="jchat-in" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Escribe tu pregunta</label><input id="jchat-in" type="text" autocomplete="off" placeholder="Pídeme cuentas, chistes, el Evangelio o abrir algo…"><button type="submit">Enviar</button></form>`;
     document.body.appendChild(box); btn.style.display = 'none';
     log = box.querySelector('.jchat-log');
     box.querySelector('.jchat-x').addEventListener('click', close);
@@ -9018,9 +9167,20 @@ document.addEventListener('click', (e) => {
       if (e.target.closest('[data-open-form]')) close();
       const f = e.target.closest('[data-feopen]'); if (f && window.JUMA_FE) { close(); window.JUMA_FE.abrir(f.dataset.feopen); }
       const mk = e.target.closest('[data-mapk]'); if (mk && window.JUMA_FE) { close(); window.JUMA_FE.paisMapa(mk.dataset.mapk); }
+      const lg = e.target.closest('[data-launch-game]'); if (lg) { close(); abrirJuego(lg.dataset.launchGame); }
+      const lb = e.target.closest('[data-launch-book]'); if (lb) { close(); abrirLibro(lb.dataset.launchBook); }
       /* Los botones de Joriel abren el bloque del inicio que haga falta y bajan hasta la sección */
       const g = e.target.closest('[data-goto]'); if (g) { close(); switchSection(String(g.dataset.goto || '').replace(/^#/, '')); }
-      const gp = e.target.closest('[data-goto-posada]'); if (gp) { close(); abrirPosadaDesdeJoriel(gp.dataset.gotoPosada); }
+      const gp = e.target.closest('[data-goto-posada]'); if (gp) {
+        const val = gp.dataset.gotoPosada;
+        const pNum = Number(val);
+        close();
+        if (pNum >= 1 && pNum <= 9 && typeof advSortedItems === 'function') {
+          const match = advSortedItems().find((it) => typeof advResolvePosadaNum === 'function' && advResolvePosadaNum(it) === pNum);
+          if (match) { abrirPosadaDesdeJoriel(match.id); return; }
+        }
+        abrirPosadaDesdeJoriel(val);
+      }
       const ja = e.target.closest('[data-jask]'); if (ja) ask(ja.dataset.jask);
     });
     if (first) {

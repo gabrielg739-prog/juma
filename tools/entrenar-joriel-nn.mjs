@@ -13,10 +13,10 @@ const root = path.resolve(__dirname, '..');
    Pesos totales: 15,514,014 parámetros (~15.5M) cuantizados Int8 en js/joriel-nn.bin
 ============================================================================ */
 
-const N_IN = 8192;
-const H1 = 1536;
-const H2 = 1248;
-const H3 = 384;
+const N_IN = 16384;
+const H1 = 1920;
+const H2 = 640;
+const H3 = 256;
 
 function gen(verbs, nouns, extras = ['']) {
   const out = [];
@@ -307,7 +307,27 @@ const DATASET = {
   ],
   ayuda_general: [
     ...gen(['ayuda', 'muestrame', 'que'], ['temas conoces', 'puedes hacer joriel', 'opciones tienes', 'me recomiendas preguntarte']),
-    'menu de ayuda de joriel', 'de que podemos conversar aqui'
+    'menu de ayuda de joriel', 'de que podemos conversar aqui', 'todo lo que puedes hacer por mi'
+  ],
+  calculo_matematicas: [
+    ...gen(['cuanto es', 'calculame', 'resuelve', 'haz la cuenta de'], ['25 mas 40', 'el 20 por ciento de 500', 'cuanto se reune entre todos', 'una suma resta multiplicacion', 'una division entre 12', 'la raiz cuadrada de 144']),
+    'sabes hacer cuentas matematicas', 'ayudame a sacar una cuenta de gastos', 'cuanto da multiplicar y sumar', 'calculadora rapida de juma'
+  ],
+  oracion_por_intencion: [
+    ...gen(['ora por', 'reza por', 'pide a dios por', 'haz una oracion por'], ['mi mama enferma', 'mi familia y mi casa', 'mis examenes y estudios', 'la paz en nuestra comunidad', 'un amigo que esta triste', 'mi salud y trabajo']),
+    'quiero pedir oracion por una intencion especial', 'puedes rezar conmigo por alguien'
+  ],
+  trivia_reto: [
+    ...gen(['quiero jugar', 'empecemos una', 'hazme una', 'ponme un'], ['trivia biblica', 'reto de preguntas juma', 'quiz catolico', 'pregunta sobre los santos', 'adivinanza cristiana']),
+    'juguemos trivia juma', 'otra pregunta de trivia', 'evalua cuanto se de juma'
+  ],
+  piano_juma: [
+    ...gen(['como se juega', 'cuales son las canciones de', 'dime del juego'], ['piano tiles juma', 'piano juma', 'las teclas musicales catolicas', 'hakuna siervas athenas alfareros']),
+    'donde juego piano tiles', 'cuantas canciones tiene el piano de juma', 'quiero tocar musica en el juego de teclas'
+  ],
+  chistes_humor: [
+    ...gen(['cuentame', 'dime', 'sabes', 'echame'], ['un chiste', 'un chiste bueno', 'algo gracioso', 'una broma sana', 'otro chiste', 'un chiste catolico o misionero']),
+    'hazme reir joriel', 'quiero reirme un rato', 'chiste cristiano juvenil', 'cuentame algo chistoso'
   ]
 };
 
@@ -348,7 +368,7 @@ function extractTokens(text) {
 
 const tokenFreq = new Map();
 for (const intent of INTENTS) for (const p of DATASET[intent]) for (const [f] of extractTokens(p)) tokenFreq.set(f, (tokenFreq.get(f) || 0) + 1);
-const vocabList = Array.from(tokenFreq.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 5120).map((x) => x[0]);
+const vocabList = Array.from(tokenFreq.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 8192).map((x) => x[0]);
 const VOCAB = Object.create(null);
 vocabList.forEach((tok, idx) => { VOCAB[tok] = idx; });
 const HASH_START = vocabList.length, HASH_SPAN = N_IN - HASH_START;
@@ -400,7 +420,7 @@ function buildSplit() {
 
 const { train, val } = buildSplit();
 const TOTAL_PARAMS = (N_IN * H1 + H1) + (H1 * H2 + H2) + (H2 * H3 + H3) + (H3 * N_OUT + N_OUT) + (N_IN * N_OUT);
-console.log(`Super Red 15.5M | Vocab: ${vocabList.length}/${N_IN} | Intents: ${N_OUT} | Train: ${train.length} | Val: ${val.length} | Params: ${TOTAL_PARAMS}`);
+console.log(`Super Red ${(TOTAL_PARAMS / 1e6).toFixed(2)}M | Vocab: ${vocabList.length}/${N_IN} | Intents: ${N_OUT} | Train: ${train.length} | Val: ${val.length} | Params: ${TOTAL_PARAMS}`);
 
 const W1 = new Float32Array(N_IN * H1), b1 = new Float32Array(H1);
 const W2 = new Float32Array(H1 * H2), b2 = new Float32Array(H2);
@@ -477,7 +497,7 @@ function adamSparseRows(W, g, m, v, rows, cols, stepNum, lr, wd, batchLen) {
   }
 }
 
-const EPOCHS = 12, BATCH = 48, WD = 1.4e-3, LS = 0.07;
+const EPOCHS = 10, BATCH = 64, WD = 1.4e-3, LS = 0.07;
 let stepNum = 0, bestValAcc = -1, bestSnap = null;
 
 for (let ep = 1; ep <= EPOCHS; ep++) {
@@ -612,7 +632,7 @@ const loaderCode = `/* Cargador de la Súper Red Wide & Deep de Joriel (${TOTAL_
     readyPromise = (async () => {
       if (model) return true;
       if (typeof fetch === 'function' && typeof window !== 'undefined') {
-        const res = await fetch('js/joriel-nn.bin?v=154');
+        const res = await fetch('js/joriel-nn.bin?v=165');
         const ab = await res.arrayBuffer();
         return mountBuffer(ab);
       } else if (typeof require === 'function') {
