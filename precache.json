@@ -1,12 +1,22 @@
 {
- "version": "31a24448f0a4",
+ "version": "baf81e98f918",
  "recursos": "juma-recursos-v1",
- "tamano": 230339010,
+ "tamano": 235353427,
  "archivos": [
   {
    "ruta": "audio/cumpleanos.mp3",
    "tamano": 338993,
    "hash": "e12ec8f7a8c7"
+  },
+  {
+   "ruta": "biblioteca/biblia-catolica.html",
+   "tamano": 23547,
+   "hash": "d7ccedd3799d"
+  },
+  {
+   "ruta": "biblioteca/biblia-catolica.json",
+   "tamano": 4865132,
+   "hash": "69c98be7668b"
   },
   {
    "ruta": "biblioteca/cancionero-aguinaldos.epub",
@@ -15,8 +25,8 @@
   },
   {
    "ruta": "biblioteca/cancionero-aguinaldos.html",
-   "tamano": 169680,
-   "hash": "eaa293b16323"
+   "tamano": 287619,
+   "hash": "583045b4c682"
   },
   {
    "ruta": "biblioteca/cancionero-aguinaldos.pdf",
@@ -770,8 +780,8 @@
   },
   {
    "ruta": "js/app.js",
-   "tamano": 738156,
-   "hash": "e808e474021a"
+   "tamano": 745955,
+   "hash": "d92c57357658"
   },
   {
    "ruta": "js/fe.js",

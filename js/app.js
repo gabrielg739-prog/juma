@@ -3447,9 +3447,10 @@ function renderComunidadMembersList(enfocar) {
 
 /* ===================== Biblioteca (libros 3D y formato ebook EPUB/PDF) ===================== */
 const LIBROS = [
+  { id: 'biblia-catolica', titulo: 'Sagrada Biblia Católica', autor: 'Edición Platense · Mons. Juan Straubinger', desc: 'Los 73 libros canónicos completos (46 Antiguo Testamento incluidos Tobías, Judit, Sabiduría, Eclesiástico, Baruc y Macabeos + 27 Nuevo Testamento) con buscador por citas y palabras.', url: 'biblioteca/biblia-catolica.html', color: '#5B2333', portada: 'img/logo.png' },
   { id: 'manual-juma', titulo: 'Manual de identidad JUMA', autor: 'Juventud Misionera Allamaniana', desc: 'Quiénes somos, nuestra identidad, estructura y camino de formación. Libro interactivo con índice, buscador y descarga en formato ebook (EPUB).', url: 'biblioteca/manual-juma.html', epub: 'biblioteca/manual-juma.epub', color: '#0A235C', portada: 'img/logo.png' },
   { id: 'los-quiero-asi', titulo: 'Los quiero así', autor: 'José Allamano', desc: 'Espiritualidad y pedagogía misionera del beato José Allamano, fundador de los Misioneros y Misioneras de la Consolata, reunida a partir de sus conferencias y escritos.', url: 'biblioteca/los-quiero-asi.html', epub: 'biblioteca/los-quiero-asi.epub', pdf: 'biblioteca/los-quiero-asi.pdf', color: '#6b3d1e', portada: 'img/logo.png' },
-  { id: 'cancionero-aguinaldos', titulo: 'Cancionero Venezolano · Aguinaldos', autor: 'José L. Rodríguez H. · JUMA Duaca', desc: '46 aguinaldos tradicionales venezolanos con letra y acordes para cuatro (incluye El Travolta de Petare). Disponible para leer aquí, en EPUB y en PDF.', url: 'biblioteca/cancionero-aguinaldos.html', epub: 'biblioteca/cancionero-aguinaldos.epub', pdf: 'biblioteca/cancionero-aguinaldos.pdf', color: '#9B2C2C', portada: 'img/logo.png' }
+  { id: 'cancionero-aguinaldos', titulo: 'Cancionero Venezolano · Aguinaldos', autor: 'José L. Rodríguez H. · JUMA Duaca', desc: '46 aguinaldos tradicionales venezolanos con acordes completos en todas sus estrofas, transpositor armónico de tono e incluye El Travolta de Petare.', url: 'biblioteca/cancionero-aguinaldos.html', epub: 'biblioteca/cancionero-aguinaldos.epub', pdf: 'biblioteca/cancionero-aguinaldos.pdf', color: '#9B2C2C', portada: 'img/logo.png' }
   /* Para agregar un libro: sube su archivo .html (y .epub/.pdf si tiene) a la carpeta biblioteca/ y añade una línea aquí. */
 ];
 function renderBibliotecaView() {
@@ -8287,7 +8288,7 @@ document.addEventListener('click', (e) => {
       ]
     },
     historia_posadas: {
-      more: 'En la guía de cada posada encontrarás el paso a paso completo: 1) Historia y sentido de las Posadas, 2) Canción inicial por turnos Afuera y Adentro + el coro <i>Tun, tun</i>, 3) Guión de oración con el Acto de Contrición («Jesús, mi Señor y Redentor»), Evangelio + 10 Avemarías, letanías y «Bajo tu amparo», y 4) Lectura de la Biblia Católica, reflexión amplia, explicación y oración universal.',
+      more: 'En la guía fluida de cada posada encontrarás el orden exacto para celebrar en vivo: 1) Canción inicial por turnos Afuera y Adentro, 2) Canto final <i>Tun, tun</i> (solo coro), y 3) Guión completo: Entrada, Rito Penitencial («Jesús, mi Señor y Redentor»), Liturgia de la Palabra (Evangelio versículo a versículo + reflexión), Decena del Rosario (10 personas, 1 petición y 1 Avemaría por persona), Antífona («Bajo tu amparo»), Oración Universal (con su respuesta del día y momento para peticiones espontáneas) y Oración Final.',
       tips: [
         'Para la canción inicial de pedir posada divídanse en dos grupos claros (los de afuera y los de adentro) y canten todos juntos el coro final <i>Tun, tun</i>.',
         'La estrella de 7 picos de la piñata tradicional nos recuerda vencer los pecados capitales y recibir con alegría los frutos de la gracia.'
@@ -11383,13 +11384,17 @@ const ADV_PETICION_PARES = [
 
 const ADV_TUN_TUN_CORO = 'Tun, tun. ¿Quién es?\nGente de paz,\nábranos la puerta que ya es Navidad. (Bis)';
 
-const ADV_POSADAS_GUION = [
-  { titulo: 'Entrada', texto: 'En el nombre del Padre y del Hijo y del Espíritu Santo. Amén.\nHermanos, estamos aquí reunidos esta noche para recordar el camino de María y José a Belén. Así como Dios preparó al pueblo de Israel para recibir al Salvador, hoy nos preparamos para celebrar la Navidad, fiesta de la venida de Dios entre nosotros.' },
-  { titulo: 'Rito Penitencial', texto: 'Hermanos, pidámosle perdón a Dios por nuestros pecados, especialmente cuando hemos sido egoístas y no atendemos con caridad las necesidades de los demás. Digamos todos el Yo confieso ante Dios todopoderoso y rezamos el Acto de Contrición:\n\n«Jesús, mi Señor y Redentor, yo me arrepiento de todos los pecados que he cometido hasta hoy, y me pesa de todo corazón, porque con ellos ofendí a un Dios tan bueno. Propongo firmemente no volver a pecar, y confío en que, por tu infinita misericordia, me has de conceder el perdón de mis culpas y me has de llevar a la vida eterna. Amén.»' },
-  { titulo: 'Liturgia de la Palabra y Oración Universal', texto: 'Se proclama el Evangelio, la Reflexión, las Peticiones y la Oración Universal correspondientes a la Posada asignada para este día. Luego del Evangelio, se rezan 10 Avemarías (un misterio del Santo Rosario).' },
-  { titulo: 'Santo Rosario y Antífona (Bajo tu amparo)', texto: 'Reunidos en la casa anfitriona (sin procesión), se culmina el misterio del Santo Rosario con las Letanías, y antes de la oración final se dice:\nBajo tu amparo nos acogemos, Santa Madre de Dios. No deseches las súplicas que te dirigimos en nuestras necesidades; antes bien, líbranos de todos los peligros, oh Virgen gloriosa y bendita. Ruega por nosotros, Santa Madre de Dios, para que merezcamos alcanzar las gracias prometidas por Jesucristo.' },
-  { titulo: 'Oración Final', texto: 'Oremos. Infunde tu gracia en nuestros corazones, para que habiendo conocido por el anuncio del ángel la encarnación de tu Hijo, seamos llevados, por su Pasión y su muerte, a la gloria de la resurrección. Por Cristo Nuestro Señor. Amén.' }
-];
+const ADV_POSADAS_GUION = {
+  entrada: 'En el nombre del Padre y del Hijo y del Espíritu Santo. Amén.\nHermanos, estamos aquí reunidos esta noche para recordar el camino de María y José a Belén. Así como Dios preparó al pueblo de Israel para recibir al Salvador, hoy nos preparamos juntos en comunidad para celebrar la Navidad, fiesta de la venida de Dios entre nosotros.',
+  ritoPenitencial: 'Hermanos, pidámosle perdón a Dios por nuestros pecados, especialmente cuando hemos sido egoístas, indiferentes o nos ha costado abrirle la puerta a quienes nos necesitan. Digamos todos juntos la oración de arrepentimiento:\n\n«Jesús, mi Señor y Redentor, yo me arrepiento de todos los pecados que he cometido hasta hoy, y me pesa de todo corazón, porque con ellos ofendí a un Dios tan bueno. Propongo firmemente no volver a pecar, y confío en que, por tu infinita misericordia, me has de conceder el perdón de mis culpas y me has de llevar a la vida eterna. Amén.»',
+  decenaRosario: {
+    titulo: 'Decena del Santo Rosario (10 Avemarías)',
+    intro: 'Después de escuchar el Evangelio y la reflexión, rezamos juntos una decena del Santo Rosario (1 Padre Nuestro, 10 Avemarías y 1 Gloria) en la casa anfitriona (sin procesión), ofreciendo cada Avemaría por una intención especial.',
+    distribucion: 'Distribución entre los presentes:\nEsta oración se realiza entre 10 personas: cada persona presenta en voz alta una petición o intención personal (por su familia, los enfermos, los jóvenes, la paz o nuestra comunidad) y enseguida guía o reza 1 Avemaría. Así completamos 1 petición y 1 Avemaría por persona hasta llegar a las 10 Avemarías, cerrando con el «Gloria al Padre...».'
+  },
+  antifona: 'Bajo tu amparo nos acogemos, Santa Madre de Dios. No deseches las súplicas que te dirigimos en nuestras necesidades; antes bien, líbranos de todos los peligros, oh Virgen gloriosa y bendita. Ruega por nosotros, Santa Madre de Dios, para que merezcamos alcanzar las gracias prometidas por Nuestro Señor Jesucristo. Amén.',
+  oracionFinal: 'Oremos. Infunde tu gracia en nuestros corazones, Señor, para que habiendo conocido por el anuncio del ángel la encarnación de tu Hijo, seamos llevados, por su Pasión y su muerte, a la gloria de la resurrección. Por Jesucristo Nuestro Señor. Amén.\n\nEn el nombre del Padre y del Hijo y del Espíritu Santo. Amén.'
+};
 
 const ADV_POSADAS_HISTORIA = {
   historia: 'Los primeros misioneros españoles en México, en el siglo XVI, trataron de enseñar a los indios los misterios de nuestra religión por medio de representaciones teatrales parecidas a los «actos de fe» de nuestro país.\n\nSe atribuye a Fray Diego de Soria, a finales del siglo XVI, la celebración de las primeras «jornadas» (como se llamaban entonces), en el convento de Acolman, para recordar el camino que hicieron José y María de Nazaret a Belén.\n\nLa celebración se fue enriqueciendo de la costumbre franciscana de representar con imágenes a José y María.\n\nDe estas celebraciones y de los Actos de Fe europeos surgieron las pastorelas y los cantos para pedir posada. Poco a poco la celebración salió de las Iglesias a las casas y el canto religioso fue sustituido por la música popular. La liturgia se mezcló con el folklore popular, haciendo que estas fiestas se arraigaran en el corazón del pueblo mexicano con el nombre de las Posadas.',
@@ -11405,91 +11410,224 @@ const ADV_POSADAS_LITURGIA = [
     num: 1,
     nombre: 'Primera Posada',
     lectura: 'Lucas 1, 26-33',
-    textoBiblico: 'Al sexto mes, el ángel Gabriel fue enviado por Dios a una ciudad de Galilea llamada Nazaret, a una virgen desposada con un hombre llamado José, de la casa de David; el nombre de la virgen era María. Y entrando el ángel a donde ella estaba, le dijo: «Alégrate, llena de gracia, el Señor está contigo». Al oír estas palabras, ella se turbó y se preguntaba qué significaría este saludo. El ángel le dijo: «No temas, María, porque has hallado gracia delante de Dios; vas a concebir en el seno y darás a luz un hijo, a quien pondrás por nombre Jesús. Él será grande y será llamado Hijo del Altísimo. El Señor Dios le dará el trono de David, su padre; reinará sobre la casa de Jacob para siempre y su reino no tendrá fin». (Biblia Católica)',
+    evangelioInicio: 'Lectura del Santo Evangelio según San Lucas',
+    versiculos: [
+      { v: 26, t: 'Al sexto mes, el ángel Gabriel fue enviado por Dios a una ciudad de Galilea llamada Nazaret,' },
+      { v: 27, t: 'a una virgen desposada con un hombre llamado José, de la casa de David; el nombre de la virgen era María.' },
+      { v: 28, t: 'Y entrando el ángel a donde ella estaba, le dijo: «Alégrate, llena de gracia, el Señor está contigo».' },
+      { v: 29, t: 'Al oír estas palabras, ella se turbó y se preguntaba qué significaría este saludo.' },
+      { v: 30, t: 'El ángel le dijo: «No temas, María, porque has hallado gracia delante de Dios;' },
+      { v: 31, t: 'vas a concebir en el seno y darás a luz un hijo, a quien pondrás por nombre Jesús.' },
+      { v: 32, t: 'Él será grande y será llamado Hijo del Altísimo. El Señor Dios le dará el trono de David, su padre;' },
+      { v: 33, t: 'reinará sobre la casa de Jacob para siempre y su reino no tendrá fin».' }
+    ],
     autor: 'San Cirilo de Jerusalén',
-    reflexion: 'El anuncio de la Navidad nos recuerda dos venidas de Jesucristo: la primera en la historia, y una segunda al final de los tiempos, mucho más gloriosa que la primera. La primera se realizó en la humildad y el sufrimiento; la segunda traerá consigo la plenitud y la corona del Reino. En Cristo todo tiene esta doble dimensión.\n\nSu nacimiento mismo es doble: como Hijo eterno del Padre antes de todos los siglos, y nacido de la Virgen María en la plenitud de los tiempos. También su venida es doble: primero vino en lo oculto, en silencio, como lluvia suave que cae sobre el césped; al final vendrá en el esplendor abierto de su gloria.\n\nEn su primera venida fue envuelto en pañales y recostado en un pobre pesebre, y cargó con la cruz pasando por encima del desprecio humano; en su segunda venida aparecerá vestido de luz, lleno de poder y rodeado de todos los ángeles. Por eso no nos quedemos mirando solo el pasado, sino esperemos despiertos y con alegría su venida, saliendo a su encuentro para proclamar con fe: «¡Bendito el que viene en el nombre del Señor!».',
-    explicacion: '¿Qué nos enseña hoy? La Navidad no es solo recordar un nacimiento antiguo de hace dos mil años. Dios sigue viniendo a nuestra vida hoy en lo sencillo (en nuestra familia, en la oración, en el prójimo) y nos prepara para encontrarnos con Él para siempre. Vivir el Adviento es abrirle la puerta con ilusión desde ahora.',
-    oracion: 'Oremos:\n• Para que recorriendo junto a María y José el camino a Belén abramos sin miedo nuestro corazón a Cristo. — Ven Señor, no tardes.\n• Para que sepamos recibir a Cristo en esta Navidad. — Ven Señor, no tardes.\n• Para que por medio de los Sacramentos y la vida de gracia preparemos nuestro corazón para recibir a Cristo. — Ven Señor, no tardes.'
+    reflexion: 'El Evangelio de hoy abre la puerta del misterio más grande de la historia en un rincón discreto llamado Nazaret (v. 26). Dios no busca un palacio ni ruido para empezar su obra, sino el corazón disponible de María, a quien llama «llena de gracia» y asegura: «No temas» (vv. 28-30). Ese nombre anunciado —Jesús, que significa «Dios salva»— anuncia un Reino sin fin que nace en la humildad (vv. 31-33).\n\nComo enseñaba San Cirilo de Jerusalén, este anuncio nos invita a mirar las dos venidas de Cristo: la primera en la historia, escondida en el vientre de María y recostada en un pesebre; y la segunda al final de los tiempos, en el esplendor abierto de su gloria. Si entonces vino en silencio como lluvia suave sobre la tierra, un día vendrá rodeado de ángeles para plenificar el Reino que hoy comienza.\n\nPor eso esta Primera Posada no es mera nostalgia del pasado: preparamos nuestra casa y nuestra vida para acoger al Señor que sigue viniendo hoy, y aprendemos a vivir despiertos y sin miedo sabiendo que su gracia nos sostiene.',
+    explicacion: '¿Qué nos enseña hoy? La Navidad no es solo recordar un nacimiento de hace dos mil años. Como en Nazaret con María, Dios sigue tocando a nuestra puerta en lo cotidiano (nuestra familia, estudios, amigos y comunidad) y nos dice: «No temas, el Señor está contigo». Abrirle el corazón en este Adviento es dejar que Jesús reine de verdad en nuestra vida.',
+    respuestaOracion: 'Ven Señor, no tardes.',
+    peticiones: [
+      'Para que, recorriendo junto a María y José este camino hacia Belén, perdamos el miedo y abramos de par en par nuestro corazón a Cristo.',
+      'Para que nuestra comunidad JUMA y nuestras familias sepan recibir con alegría y sencillez al Hijo del Altísimo en esta Navidad.',
+      'Para que por medio de los Sacramentos, la reconciliación y la vida de gracia preparemos un hogar digno para recibir a Jesús.'
+    ]
   },
   {
     num: 2,
     nombre: 'Segunda Posada',
     lectura: 'Lucas 1, 34-38',
-    textoBiblico: 'María respondió al ángel: «¿Cómo será esto, si no conozco varón?» El ángel le respondió: «El Espíritu Santo vendrá sobre ti y el poder del Altísimo te cubrirá con su sombra; por eso el que ha de nacer será santo y será llamado Hijo de Dios. Mira que también Isabel, tu parienta, ha concebido un hijo en su vejez, y este es el sexto mes de la que era tenida por estéril, porque ninguna cosa es imposible para Dios». Entonces María dijo: «He aquí la sierva del Señor; hágase en mí según tu palabra». Y el ángel se fue de su presencia. (Biblia Católica)',
+    evangelioInicio: 'Lectura del Santo Evangelio según San Lucas',
+    versiculos: [
+      { v: 34, t: 'María respondió al ángel: «¿Cómo será esto, si no conozco varón?»' },
+      { v: 35, t: 'El ángel le respondió: «El Espíritu Santo vendrá sobre ti y el poder del Altísimo te cubrirá con su sombra; por eso el que ha de nacer será santo y será llamado Hijo de Dios.' },
+      { v: 36, t: 'Mira que también Isabel, tu parienta, ha concebido un hijo en su vejez, y este es el sexto mes de la que era tenida por estéril,' },
+      { v: 37, t: 'porque ninguna cosa es imposible para Dios».' },
+      { v: 38, t: 'Entonces María dijo: «He aquí la sierva del Señor; hágase en mí según tu palabra». Y el ángel se fue de su presencia.' }
+    ],
     autor: 'San Juan Pablo II',
-    reflexion: 'La fidelidad de María se manifiesta en que, movida por el amor, quiso comprender en profundidad lo que Dios estaba obrando en su vida y para toda la humanidad. Su pregunta al ángel («¿Cómo será esto?») no nace de la duda ni de la desconfianza, sino del deseo sincero de entender cómo colaborar con el plan divino.\n\nDesde los tiempos antiguos, esa actitud interior se expresa con una frase cargada de fuerza espiritual: «buscar el rostro del Señor». No puede haber verdadera fidelidad si antes no existe esa búsqueda ardiente, constante, paciente y generosa de la voluntad de Dios.\n\nCuando en el corazón humano brota una pregunta honesta sobre la vida, el sentido y el camino a seguir, solo Dios tiene la respuesta definitiva; más aún, Él mismo es la respuesta plena que calma y orienta el corazón.',
-    explicacion: '¿Qué nos enseña hoy? Preguntarle a Dios «¿qué quieres de mí?» no es falta de fe, sino señal de amistad con Él. María nos enseña a no conformarnos con vivir en automático: nos invita a rezar con sinceridad, escuchar su Palabra y responder con valentía como ella: «Hágase en mí según tu palabra».',
-    oracion: 'Oremos:\n• Para que, al igual que María, tengamos un alma llena de gracia para escuchar el llamado de Dios. — Te rogamos Señor.\n• Para que por medio de la oración, como lo hacía María, descubramos nuestra vocación. — Te rogamos Señor.\n• Para que sepamos imitar la fidelidad de María a la voluntad de Dios. — Te rogamos Señor.'
+    reflexion: 'En estos pocos versículos contemplamos el diálogo íntimo que cambió el rumbo de la humanidad. María pregunta con honestidad: «¿Cómo será esto?» (v. 34). No pregunta por desconfianza ni terquedad, sino porque anhela comprender cómo colaborar con el plan de Dios. Y el ángel le revela el secreto: será obra del Espíritu Santo, «porque ninguna cosa es imposible para Dios» (vv. 35-37).\n\nComo meditaba San Juan Pablo II, esa actitud interior de María expresa lo que la Escritura llama «buscar el rostro del Señor». Nadie puede ser fiel a un camino si antes no busca con sinceridad conocer lo que Dios sueña para su vida. Cuando las dudas o los retos parecen demasiado grandes, recordar que nada es imposible para Dios devuelve la calma al corazón.\n\nAl final, todo se resume en la respuesta valiente del versículo 38: «He aquí la sierva del Señor; hágase en mí según tu palabra». La fidelidad de María no es pasiva; es el «sí» libre y confiado que permite que Dios tome carne en nuestra historia.',
+    explicacion: '¿Qué nos enseña hoy? Hacerle preguntas a Dios cuando no entendemos algo («¿Señor, cómo será esto?») no es falta de fe, sino señal de amistad real con Él. María nos enseña que cuando escuchamos a Dios en la oración y confiamos en que para Él nada es imposible, encontramos fuerzas para decir «sí» a lo que nos pide.',
+    respuestaOracion: 'Te rogamos, Señor.',
+    peticiones: [
+      'Para que, al igual que María, tengamos un corazón dócil y disponible para escuchar la voz de Dios sin excusas.',
+      'Para que por medio de la oración diaria descubramos nuestra vocación y el propósito con que Dios nos llama.',
+      'Para que en los momentos difíciles recordemos que ninguna cosa es imposible para Dios y sepamos decir «hágase en mí tu palabra».'
+    ]
   },
   {
     num: 3,
     nombre: 'Tercera Posada',
     lectura: 'Mateo 1, 18-21',
-    textoBiblico: 'El nacimiento de Jesucristo fue de esta manera: María, su madre, estaba desposada con José y, antes de empezar a vivir juntos, se encontró encinta por obra del Espíritu Santo. Su marido, José, que era justo y no quería ponerla en evidencia, resolvió repudiarla en secreto. Así lo tenía planeado, cuando el Ángel del Señor se le apareció en sueños y le dijo: «José, hijo de David, no temas tomar contigo a María tu mujer, porque lo engendrado en ella es del Espíritu Santo. Dará a luz un hijo, y tú le pondrás por nombre Jesús, porque él salvará a su pueblo de sus pecados». (Biblia Católica)',
+    evangelioInicio: 'Lectura del Santo Evangelio según San Mateo',
+    versiculos: [
+      { v: 18, t: 'El nacimiento de Jesucristo fue de esta manera: María, su madre, estaba desposada con José y, antes de empezar a vivir juntos, se encontró encinta por obra del Espíritu Santo.' },
+      { v: 19, t: 'Su marido, José, que era justo y no quería ponerla en evidencia, resolvió repudiarla en secreto.' },
+      { v: 20, t: 'Así lo tenía planeado, cuando el Ángel del Señor se le apareció en sueños y le dijo: «José, hijo de David, no temas tomar contigo a María tu mujer, porque lo engendrado en ella es del Espíritu Santo.' },
+      { v: 21, t: 'Dará a luz un hijo, y tú le pondrás por nombre Jesús, porque él salvará a su pueblo de sus pecados».' }
+    ],
     autor: 'San Atanasio',
-    reflexion: 'El Hijo eterno de Dios —espiritual, incorpóreo e invisible— quiso venir personalmente a nuestro mundo, aunque nunca estuvo ausente, porque con su presencia sostiene toda la creación junto al Padre. Sin embargo, vino por pura bondad hacia nosotros y se dejó ver y tocar.\n\nAl mirar la fragilidad humana y el poder de la muerte que nos amenazaba, no permitió que se perdiera la obra salida de las manos de Dios al crear al hombre. Por eso asumió para sí un cuerpo exactamente como el nuestro. Habría podido tomar una apariencia superior o solo mostrarse desde lejos, pero prefirió compartir nuestra propia naturaleza humana.\n\nEn el vientre puro de María se formó un templo vivo —su propio cuerpo humano— para habitar entre nosotros, darse a conocer de cerca y, entregando ese mismo cuerpo por amor en la cruz, librarnos de la muerte y darnos vida nueva.',
-    explicacion: '¿Qué nos enseña hoy? Jesús no salvó al mundo a distancia ni con discursos teóricos: se hizo uno de nosotros, sintió cansancio, frío, amistad y alegría como cualquier joven. Eso significa que nuestro cuerpo, nuestra historia cotidiana y nuestra familia valen muchísimo para Dios y son el lugar donde Él quiere hacerse presente.',
-    oracion: 'Oremos:\n• Para que el nacimiento de Cristo sirva para renovar nuestra alma. — Te rogamos Señor.\n• Para que por medio de nuestros actos diarios demos testimonio de la presencia de Dios entre nosotros. — Te rogamos Señor.\n• Para que, al igual que José y María, sepamos llevar a Cristo a todas las almas. — Te rogamos Señor.'
+    reflexion: 'El Evangelio de San Mateo nos muestra la prueba silenciosa de San José: ante una situación que no logra explicarse, decide actuar con bondad y justicia para no dañar la dignidad de María (v. 19). Justo en esa noche de incertidumbre llega la luz de Dios en sueños: «No temas... él salvará a su pueblo de sus pecados» (vv. 20-21).\n\nSan Atanasio explicaba por qué Dios eligió entrar en el mundo haciéndose hombre verdadero en el seno de María y confiado al cuidado de José: aunque es invisible e inmortal, el Hijo eterno no soportó ver destruida su creación por el pecado y la muerte. Habría podido salvarnos desde lejos, pero prefirió tomar un cuerpo exactamente como el nuestro, habitar entre nosotros y compartir nuestra vida de cerca.\n\nAsí comprendemos el nombre «Jesús»: Dios no se queda mirando nuestras heridas desde arriba; entra dentro de nuestra historia y de nuestras familias para sanarnos, perdonarnos y devolvernos la vida nueva.',
+    explicacion: '¿Qué nos enseña hoy? Primero, que como San José somos llamados a cuidar la fama y el corazón de los demás antes de juzgar deprisa. Segundo, que Jesús no salvó al mundo con discursos lejanos: compartió nuestro propio cuerpo humano y nuestra vida diaria, dándole valor sagrado a cada hogar.',
+    respuestaOracion: 'Te rogamos, Señor.',
+    peticiones: [
+      'Para que el nacimiento de Cristo renueve nuestra alma, nos limpie del pecado y nos llene de esperanza.',
+      'Para que, a ejemplo de San José, actuemos siempre con justicia, prudencia y respeto hacia las personas que nos rodean.',
+      'Para que con nuestros actos diarios seamos testigos cercanos de que Jesús vive en medio de nosotros.'
+    ]
   },
   {
     num: 4,
     nombre: 'Cuarta Posada',
     lectura: 'Lucas 1, 39-45',
-    textoBiblico: 'En aquellos mismos días, María se levantó y se puso en camino de prisa hacia la montaña, a una ciudad de Judá; entró en casa de Zacarías y saludó a Isabel. Aconteció que, en cuanto Isabel oyó el saludo de María, saltó la criatura en su vientre. Se llenó Isabel de Espíritu Santo y, levantando la voz, exclamó: «¡Bendita tú entre las mujeres, y bendito el fruto de tu vientre! ¿Quién soy yo para que me visite la madre de mi Señor? Pues, en cuanto tu saludo llegó a mis oídos, la criatura saltó de alegría en mi vientre. ¡Bienaventurada la que ha creído, porque lo que le ha dicho el Señor se cumplirá!». (Biblia Católica)',
+    evangelioInicio: 'Lectura del Santo Evangelio según San Lucas',
+    versiculos: [
+      { v: 39, t: 'En aquellos mismos días, María se levantó y se puso en camino de prisa hacia la montaña, a una ciudad de Judá;' },
+      { v: 40, t: 'entró en casa de Zacarías y saludó a Isabel.' },
+      { v: 41, t: 'Aconteció que, en cuanto Isabel oyó el saludo de María, saltó la criatura en su vientre. Se llenó Isabel de Espíritu Santo' },
+      { v: 42, t: 'y, levantando la voz, exclamó: «¡Bendita tú entre las mujeres, y bendito el fruto de tu vientre!' },
+      { v: 43, t: '¿Quién soy yo para que me visite la madre de mi Señor?' },
+      { v: 44, t: 'Pues, en cuanto tu saludo llegó a mis oídos, la criatura saltó de alegría en mi vientre.' },
+      { v: 45, t: '¡Bienaventurada la que ha creído, porque lo que le ha dicho el Señor se cumplirá!».' }
+    ],
     autor: 'San Pablo VI',
-    reflexion: 'Al contemplar la pureza y santidad de María brota la admiración por la belleza interior de su vida. Si nos preguntamos de dónde nace esa hermosura tan grande, descubrimos que brota de su cercanía única con Dios y de haber conservado íntegra la imagen de Creador en su corazón.\n\nAsí como un espejo limpio refleja fielmente la luz del cielo, María refleja en su vida lo que Dios soñó desde el principio para cada ser humano. En ella contemplamos un retrato luminoso de la bondad y ternura de Dios, sin mancha ni egoísmo, que nos ayuda a conocer mejor quién es el Señor.\n\nEsa belleza espiritual no se queda solo en su persona, sino en todo lo que realiza siguiendo el plan divino: llevada por el Espíritu, corre a servir a su prima Isabel llevando en su seno al Salvador del mundo, unida para siempre al mayor misterio de la historia.',
-    explicacion: '¿Qué nos enseña hoy? La verdadera belleza de una persona no está en lo superficial ni en presumir, sino en tener un corazón limpio y atento a servir a los demás, como María saliendo aprisa a ayudar a Isabel. Cuando llevas a Jesús en el corazón, hasta tu saludo transmite alegría y paz.',
-    oracion: 'Oremos:\n• Para que hagamos nuestras las virtudes de la Santísima Virgen. — Escúchanos Señor.\n• Para que, al igual que María, seamos caritativos con quienes nos rodean. — Escúchanos Señor.\n• Para que, como Juan el Bautista, saltemos de gozo por la presencia del Señor entre nosotros. — Escúchanos Señor.'
+    reflexion: 'Apenas recibe el anuncio del ángel, María no se encierra en sí misma para sentirse importante: «se levantó y se puso en camino de prisa» hacia la montaña para servir a su prima Isabel (v. 39). Al entrar en la casa y saludar, el solo eco de su voz llena de Espíritu Santo aquel hogar e hace saltar de gozo al niño en el vientre (vv. 40-44).\n\nComo contemplaba el Papa San Pablo VI, en María admiramos la auténtica belleza interior de quien lleva a Dios consigo: como un espejo limpio refleja fielmente la luz del sol, su vida transparente deja ver la ternura y bondad de Cristo. Y la razón de su alegría la resume Isabel en el versículo 45: «¡Bienaventurada la que ha creído!».\n\nLa fe verdadera siempre se nota en los pies: nos pone en movimiento hacia los demás, convierte cualquier visita cotidiana en un encuentro lleno de gracia y nos recuerda que lo prometido por Dios se cumple en quienes confían en Él.',
+    explicacion: '¿Qué nos enseña hoy? La verdadera grandeza no está en esperar que otros nos sirvan, sino en levantarse deprisa como María para ayudar a quien lo necesita. Cuando llevamos a Jesús dentro, hasta un saludo cariñoso o una visita oportuna transmiten paz y alegría a toda una familia.',
+    respuestaOracion: 'Escúchanos, Señor.',
+    peticiones: [
+      'Para que imitemos la prontitud y la fe confiada de la Santísima Virgen María al responder a Dios.',
+      'Para que, dejando atrás la pereza o el egoísmo, vayamos con alegría al encuentro de quienes necesitan compañía y servicio.',
+      'Para que, como Juan el Bautista en casa de Zacarías, sepamos alegrarnos por la presencia viva del Señor en nuestra comunidad.'
+    ]
   },
   {
     num: 5,
     nombre: 'Quinta Posada',
     lectura: 'Mateo 1, 22-25',
-    textoBiblico: 'Todo esto sucedió para que se cumpliese el oráculo del Señor por medio del profeta: «Mirad: la virgen concebirá y dará a luz un hijo, y le pondrán por nombre Emmanuel», que traducido significa: «Dios con nosotros». Despertando José del sueño, hizo como el ángel del Señor le había mandado, y tomó consigo a su mujer. Y no la conoció hasta que dio a luz un hijo, a quien puso por nombre Jesús. (Biblia Católica)',
+    evangelioInicio: 'Lectura del Santo Evangelio según San Mateo',
+    versiculos: [
+      { v: 22, t: 'Todo esto sucedió para que se cumpliese el oráculo del Señor por medio del profeta:' },
+      { v: 23, t: '«Mirad: la virgen concebirá y dará a luz un hijo, y le pondrán por nombre Emmanuel», que traducido significa: «Dios con nosotros».' },
+      { v: 24, t: 'Despertando José del sueño, hizo como el ángel del Señor le había mandado, y tomó consigo a su mujer.' },
+      { v: 25, t: 'Y no la conoció hasta que dio a luz un hijo, a quien puso por nombre Jesús.' }
+    ],
     autor: 'San Bernardino de Siena',
-    reflexion: 'Si pensamos en la misión de San José dentro de la historia de la salvación, descubrimos que es el hombre escogido y providencial gracias al cual la llegada de Jesucristo al mundo se realizó con dignidad, cuidado y paz familiar. Toda la Iglesia reconoce que, después de la Virgen María, debe a San José una gratitud muy especial.\n\nEn José culmina toda la larga espera del Antiguo Testamento: en él se cumplen finalmente las promesas hechas durante siglos a los patriarcas y a los profetas. Muchos anhelaron ver al Mesías desde lejos; solo José tuvo la dicha de recibirlo en casa, abrazarlo, protegerlo y llamarlo hijo cada día.\n\nY esa cercanía respetuosa y llena de cariño paterno que Jesús vivió junto a José en la tierra en Nazaret no terminó con la muerte, sino que permanece colmada y glorificada junto a Él en el cielo.',
-    explicacion: '¿Qué nos enseña hoy? San José casi no habla en el Evangelio, pero demuestra su amor con hechos concretos: cuida, trabaja, protege y obedece a Dios aun cuando no entiende todo al instante. Es el modelo perfecto de lealtad silenciosa y responsabilidad en la familia y en nuestra comunidad.',
-    oracion: 'Oremos:\n• Para que imitemos a San José como siervos dóciles de Dios. — Padre escúchanos.\n• Para que, como San José, nuestros actos cotidianos sirvan al plan de salvación de Dios. — Padre escúchanos.\n• Para que aprendamos de San José a ser buenos padres y ejemplos responsables en nuestras familias. — Padre escúchanos.'
+    reflexion: 'El Evangelio de hoy proclama la promesa más consoladora de toda la Escritura: el Niño que nacerá se llama Emmanuel, es decir, «Dios con nosotros» (v. 23). Nunca más volveremos a caminar solos en nuestras luchas ni en nuestras noches oscuras. Y enseguida vemos cómo responde San José al despertar: sin discursos ni demoras, «hizo como el ángel del Señor le había mandado» (v. 24).\n\nSan Bernardino de Siena meditaba sobre la misión singular de José: después de la Virgen María, toda la Iglesia le debe gratitud inmensa, porque en sus manos paternales culminó la espera de los profetas. Muchos reyes y justos anhelaron ver al Mesías desde lejos; José tuvo el privilegio de acogerlo bajo su techo, protegerlo, trabajar para él y ponerle por nombre Jesús (v. 25).\n\nSu obediencia silenciosa permitió que el Emmanuel creciera seguro en un hogar humano. Hoy también Dios cuenta con nuestra obediencia sencilla para hacerse «Dios con nosotros» en medio de nuestra familia y comunidad.',
+    explicacion: '¿Qué nos enseña hoy? San José casi no pronuncia palabras en la Biblia, pero demuestra su fe actuando de inmediato cuando Dios lo llama. Nos enseña que amar a Dios y a la familia se demuestra con hechos concretos: cuidando, siendo responsables, cumpliendo nuestra palabra y confiando en que Dios camina con nosotros.',
+    respuestaOracion: 'Padre, escúchanos.',
+    peticiones: [
+      'Para que imitemos a San José en su obediencia pronta, humilde y confiada a los planes de Dios.',
+      'Para que nuestros hogares sean lugares donde se sienta la presencia del Emmanuel, «Dios con nosotros».',
+      'Para que aprendamos de San José a cuidar con responsabilidad, respeto y amor verdadero a nuestras familias y amigos.'
+    ]
   },
   {
     num: 6,
     nombre: 'Sexta Posada',
     lectura: 'Lucas 2, 1-7',
-    textoBiblico: 'Sucedió en aquellos días que salió un decreto del emperador Augusto, ordenando que se empadronase todo el mundo. Este primer empadronamiento se hizo siendo Quirino gobernador de Siria. Y todos iban a empadronarse, cada cual a su ciudad. Subió también José desde Galilea, de la ciudad de Nazaret, a Judea, a la ciudad de David, que se llama Belén, por ser él de la casa y familia de David, para empadronarse con María, su esposa, que estaba encinta. Y sucedió que, mientras estaban allí, se le cumplieron los días del alumbramiento, y dio a luz a su hijo primogénito, lo envolvió en pañales y lo recostó en un pesebre, porque no había sitio para ellos en la posada. (Biblia Católica)',
+    evangelioInicio: 'Lectura del Santo Evangelio según San Lucas',
+    versiculos: [
+      { v: 1, t: 'Sucedió en aquellos días que salió un decreto del emperador Augusto, ordenando que se empadronase todo el mundo.' },
+      { v: 2, t: 'Este primer empadronamiento se hizo siendo Quirino gobernador de Siria.' },
+      { v: 3, t: 'Y todos iban a empadronarse, cada cual a su ciudad.' },
+      { v: 4, t: 'Subió también José desde Galilea, de la ciudad de Nazaret, a Judea, a la ciudad de David, que se llama Belén, por ser él de la casa y familia de David,' },
+      { v: 5, t: 'para empadronarse con María, su esposa, que estaba encinta.' },
+      { v: 6, t: 'Y sucedió que, mientras estaban allí, se le cumplieron los días del alumbramiento,' },
+      { v: 7, t: 'y dio a luz a su hijo primogénito, lo envolvió en pañales y lo recostó en un pesebre, porque no había sitio para ellos en la posada.' }
+    ],
     autor: 'San Agustín',
-    reflexion: '«Despierta, tú que duermes, porque por ti Dios se hizo hombre; levántate de entre las sombras y Cristo con su luz te alumbrará». Esta llamada urgente resume todo el sentido de la Nochebuena: el Dios todopoderoso se hizo pequeño y nació en nuestra historia precisamente por amor a nosotros.\n\nSi Él no hubiera nacido en el tiempo, si no hubiera asumido nuestra carne humana sujeta a la fragilidad y si no se hubiera entregado voluntariamente para rescatarnos del pecado, estaríamos condenados a la soledad y sin remedio.\n\nPor su inmensa misericordia vino a auxiliarnos cuando nadie más podía hacerlo. Cada pañal y cada rincón humilde del pesebre nos gritan cuánto nos ama Dios y hasta dónde estuvo dispuesto a bajar para levantarnos hacia la vida.',
-    explicacion: '¿Qué nos enseña hoy? A veces nos dormimos por la rutina, las preocupaciones o el ruido de las fiestas sin pensar en Quién cumple años en Navidad. Hoy Dios nos dice: «Todo esto lo hice por ti». No dejemos que en nuestra casa y en nuestro corazón «no haya sitio en la posada» para Jesús.',
-    oracion: 'Oremos:\n• Para que no seamos indiferentes al nacimiento de Cristo. — Señor, escucha nuestra oración.\n• Para que el nacimiento de Cristo transforme nuestras vidas. — Señor, escucha nuestra oración.\n• Para que por nuestro testimonio el mundo sepa que Cristo ha nacido entre nosotros. — Señor, escucha nuestra oración.'
+    reflexion: 'Contrastando el poder ruidoso del emperador Augusto que mueve provincias enteras (vv. 1-3), el Señor de la historia nace en el silencio de una aldea pequeña llamada Belén. Tras el largo viaje de José y María encinta (vv. 4-5), llega la frase que toca el alma cada Navidad: «lo envolvió en pañales y lo recostó en un pesebre, porque no había sitio para ellos en la posada» (v. 7).\n\nFrente a esa pobreza tan tierna exclamaba San Agustín: «¡Despierta, tú que duermes, porque por ti Dios se hizo hombre!». El Creador del universo aceptó nacer sin comodidades, envuelto en pobres pañales y acostado donde comían los animales, porque quiso alcanzarnos allí donde nadie más podía rescatarnos.\n\nNo nos quedemos distraídos ni con la puerta cerrada como aquella posada de Belén. Cada vez que recibimos con amor al necesitado y abrimos espacio a la oración, le preparamos al Niño Jesús la cuna que el mundo le negó.',
+    explicacion: '¿Qué nos enseña hoy? Muchas veces la Navidad pasa entre compras, prisas y preocupaciones y dejamos que en nuestra agenda o en nuestro corazón siga pasando lo del versículo 7: «no había sitio para ellos en la posada». Hoy Dios nos recuerda: «Todo esto lo hice por ti»; hagámosle espacio real a Jesús y al hermano que está solo.',
+    respuestaOracion: 'Señor, escucha nuestra oración.',
+    peticiones: [
+      'Para que no seamos indiferentes al nacimiento de Cristo ni dejemos nuestro corazón cerrado como aquella posada.',
+      'Para que la humildad de Jesús en el pesebre transforme nuestra forma de tratar a los demás con mayor sencillez y cariño.',
+      'Para que quienes sufren pobreza, soledad o falta de hogar encuentren en nuestra solidaridad un signo vivo del amor de Dios.'
+    ]
   },
   {
     num: 7,
     nombre: 'Séptima Posada',
     lectura: 'Lucas 2, 8-18',
-    textoBiblico: 'Había en la misma comarca unos pastores, que dormían al raso y vigilaban por turno durante la noche su rebaño. Se les presentó el Ángel del Señor, y la gloria del Señor los envolvió en su luz; y se llenaron de gran temor. El ángel les dijo: «No temáis, pues os anuncio una gran alegría, que lo será para todo el pueblo: os ha nacido hoy, en la ciudad de David, un Salvador, que es el Cristo Señor; y esto os servirá de señal: encontraréis un niño envuelto en pañales y acostado en un pesebre». Y de pronto se juntó con el ángel una multitud del ejército celestial, que alababa a Dios, diciendo: «Gloria a Dios en las alturas y en la tierra paz a los hombres en quienes él se complace». Cuando los ángeles, dejándoles, se fueron al cielo, los pastores se decían unos a otros: «Vayamos, pues, hasta Belén y veamos lo que ha sucedido y el Señor nos ha manifestado». Y fueron a toda prisa, y encontraron a María y a José, y al niño acostado en el pesebre. Al verlo, dieron a conocer lo que les habían dicho acerca de aquel niño; y todos los que lo oyeron se maravillaban de lo que los pastores les decían. (Biblia Católica)',
+    evangelioInicio: 'Lectura del Santo Evangelio según San Lucas',
+    versiculos: [
+      { v: 8, t: 'Había en la misma comarca unos pastores, que dormían al raso y vigilaban por turno durante la noche su rebaño.' },
+      { v: 9, t: 'Se les presentó el Ángel del Señor, y la gloria del Señor los envolvió en su luz; y se llenaron de gran temor.' },
+      { v: 10, t: 'El ángel les dijo: «No temáis, pues os anuncio una gran alegría, que lo será para todo el pueblo:' },
+      { v: 11, t: 'os ha nacido hoy, en la ciudad de David, un Salvador, que es el Cristo Señor;' },
+      { v: 12, t: 'y esto os servirá de señal: encontraréis un niño envuelto en pañales y acostado en un pesebre».' },
+      { v: 13, t: 'Y de pronto se juntó con el ángel una multitud del ejército celestial, que alababa a Dios, diciendo:' },
+      { v: 14, t: '«Gloria a Dios en las alturas y en la tierra paz a los hombres en quienes él se complace».' },
+      { v: 15, t: 'Cuando los ángeles, dejándoles, se fueron al cielo, los pastores se decían unos a otros: «Vayamos, pues, hasta Belén y veamos lo que ha sucedido y el Señor nos ha manifestado».' },
+      { v: 16, t: 'Y fueron a toda prisa, y encontraron a María y a José, y al niño acostado en el pesebre.' },
+      { v: 17, t: 'Al verlo, dieron a conocer lo que les habían dicho acerca de aquel niño;' },
+      { v: 18, t: 'y todos los que lo oyeron se maravillaban de lo que los pastores les decían.' }
+    ],
     autor: 'San Pablo VI',
-    reflexion: 'La Navidad invita a detenernos y pensar una y otra vez en lo que ocurrió en Belén. Así hicieron los pastores, quienes tras escuchar el anuncio de los ángeles acudieron sin demora para comprobar con sus propios ojos lo que había sucedido, encontraron al Niño junto a María y José y contaron llenos de asombro la noticia a cuantos encontraban.\n\nDe ese gesto sencillo comienza el anuncio vivo del Evangelio: la Buena Nueva se va difundiendo de boca en boca, despertando en el pueblo la esperanza del Mesías que más tarde prepararía Juan el Bautista y anunciaría el mismo Jesús.\n\nPero la liturgia navideña también nos llama a mirar más hondo que las luces externas para descubrir el sentido secreto que solo encuentra quien busca con fe. Pensemos en María, guardando en silencio y meditando en su corazón limpio todo lo que Dios estaba realizando a su alrededor.',
-    explicacion: '¿Qué nos enseña hoy? Los primeros en enterarse del nacimiento de Jesús no fueron los poderosos ni los famosos, sino unos trabajadores sencillos que cuidaban ovejas de noche. Dios confía sus noticias más grandes a los corazones humildes y nos invita a ser como ellos: ir a buscar a Jesús y compartir esa alegría con nuestra comunidad.',
-    oracion: 'Oremos:\n• Para que seamos humildes como los pastores. — Te rogamos Señor.\n• Para que, al igual que los pastores, seamos testigos del nacimiento de Cristo. — Te rogamos Señor.\n• Para que, así como los pastores manifestaron el nacimiento de Cristo, llevemos la Buena Nueva a todos los rincones del mundo. — Te rogamos Señor.'
+    reflexion: 'El cielo entero se abre en Belén, pero ¿a quién escoge Dios para dar la primera noticia del nacimiento del Salvador? No a los palacios ni a los poderosos, sino a unos pastores sencillos que velaban de noche cuidando su rebaño (v. 8). El ángel les ofrece una señal sorprendente: no un trono dorado, sino «un niño envuelto en pañales y acostado en un pesebre» (vv. 10-12).\n\nComo reflexionaba San Pablo VI, esos pastores no se quedaron solo escuchando música celestial: fueron «a toda prisa» a comprobar lo que Dios les había dicho, encontraron a la Sagrada Familia y salieron a contar la Buena Noticia por todas partes (vv. 15-18). Así comienza la misión de la Iglesia: ver a Cristo de cerca, llenarse de asombro y compartir esa alegría con los demás.\n\nPor eso esta noche también la comunidad canta el «Gloria a Dios en las alturas y paz en la tierra» (v. 14): Dios confía sus tesoros más grandes a los corazones sencillos y humildes.',
+    explicacion: '¿Qué nos enseña hoy? Los pastores eran gente trabajadora y sencilla, y por su humildad fueron los primeros misioneros de la Navidad. Como jóvenes de JUMA, estamos llamados a hacer lo mismo: acercarnos primero a Jesús en la oración y luego ir con entusiasmo a anunciar su paz y alegría a los demás.',
+    respuestaOracion: 'Te rogamos, Señor.',
+    peticiones: [
+      'Para que tengamos un corazón humilde, atento y vigilante como los pastores de Belén.',
+      'Para que, después de encontrar a Jesús en esta Posada, seamos testigos alegres de su nacimiento entre quienes nos rodean.',
+      'Para que la paz anunciada por los ángeles reine en nuestras familias, en nuestra parroquia y en el mundo entero.'
+    ]
   },
   {
     num: 8,
     nombre: 'Octava Posada',
     lectura: 'Mateo 2, 1-12',
-    textoBiblico: 'Nacido Jesús en Belén de Judea, en tiempo del rey Herodes, unos magos que venían del Oriente se presentaron en Jerusalén, diciendo: «¿Dónde está el Rey de los judíos que ha nacido? Pues vimos su estrella en el Oriente y hemos venido a adorarle». Al oír esto, el rey Herodes se sobresaltó y con él toda Jerusalén. Convocó a todos los sumos sacerdotes y escribas del pueblo, y por ellos se estuvo informando del lugar donde había de nacer el Cristo. Ellos le dijeron: «En Belén de Judea, porque así está escrito por medio del profeta: Y tú, Belén, tierra de Judá, no eres, no, la menor entre los principales clanes de Judá; porque de ti saldrá un caudillo que apacentará a mi pueblo Israel». Entonces Herodes llamó aparte a los magos y por sus datos precisó el tiempo de la aparición de la estrella. Después, enviándolos a Belén, les dijo: «Id e indagad cuidadosamente sobre ese niño; y cuando le encontréis, comunicádmelo, para ir también yo a adorarle». Ellos, después de oír al rey, se pusieron en camino, y he aquí que la estrella que habían visto en el Oriente iba delante de ellos, hasta que llegó y se detuvo encima del lugar donde estaba el niño. Al ver la estrella se llenaron de inmensa alegría. Entraron en la casa; vieron al niño con María su madre y, postrándose, le adoraron; abrieron luego sus cofres y le ofrecieron dones de oro, incienso y mirra. Y, avisados en sueños que no volvieran donde Herodes, se retiraron a su país por otro camino. (Biblia Católica)',
+    evangelioInicio: 'Lectura del Santo Evangelio según San Mateo',
+    versiculos: [
+      { v: 1, t: 'Nacido Jesús en Belén de Judea, en tiempo del rey Herodes, unos magos que venían del Oriente se presentaron en Jerusalén,' },
+      { v: 2, t: 'diciendo: «¿Dónde está el Rey de los judíos que ha nacido? Pues vimos su estrella en el Oriente y hemos venido a adorarle».' },
+      { v: 3, t: 'Al oír esto, el rey Herodes se sobresaltó y con él toda Jerusalén.' },
+      { v: 4, t: 'Convocó a todos los sumos sacerdotes y escribas del pueblo, y por ellos se estuvo informando del lugar donde había de nacer el Cristo.' },
+      { v: 5, t: 'Ellos le dijeron: «En Belén de Judea, porque así está escrito por medio del profeta:' },
+      { v: 6, t: 'Y tú, Belén, tierra de Judá, no eres, no, la menor entre los principales clanes de Judá; porque de ti saldrá un caudillo que apacentará a mi pueblo Israel».' },
+      { v: 7, t: 'Entonces Herodes llamó aparte a los magos y por sus datos precisó el tiempo de la aparición de la estrella.' },
+      { v: 8, t: 'Después, enviándolos a Belén, les dijo: «Id e indagad cuidadosamente sobre ese niño; y cuando le encontréis, comunicádmelo, para ir también yo a adorarle».' },
+      { v: 9, t: 'Ellos, después de oír al rey, se pusieron en camino, y he aquí que la estrella que habían visto en el Oriente iba delante de ellos, hasta que llegó y se detuvo encima del lugar donde estaba el niño.' },
+      { v: 10, t: 'Al ver la estrella se llenaron de inmensa alegría.' },
+      { v: 11, t: 'Entraron en la casa; vieron al niño con María su madre y, postrándose, le adoraron; abrieron luego sus cofres y le ofrecieron dones de oro, incienso y mirra.' },
+      { v: 12, t: 'Y, avisados en sueños que no volvieran donde Herodes, se retiraron a su país por otro camino.' }
+    ],
     autor: 'A. Pronzato',
-    reflexion: 'Quienes buscan de verdad al Rey recién nacido deben salir del palacio de Herodes, dejar atrás los cálculos cómodos y las discusiones sin fin, y atreverse a seguir la estrella: es decir, confiar en las señales que Dios ofrece para guiar hacia el lugar humilde donde Él ha querido encontrarse con el ser humano.\n\nCuando la estrella se detiene sobre la casa, ya no hay distancia entre el signo extraordinario del cielo y la realidad cotidiana de la tierra. Frente a una estrella brillante que fascina, lo que encuentran al entrar parece modesto, sencillo, casi ordinario: una casa cualquiera, una madre joven y un niño pequeño.\n\nResulta mucho más fácil quedarse deslumbrado mirando estrellas lejanas que saber reconocer a Dios en un cuadro tan familiar y pequeño. Es entonces cuando entra en juego la fe verdadera: solo la fe permite mirar más allá de las apariencias externas, postrarse con humildad y adorar la grandeza infinita de Dios escondida en la pequeñez.',
-    explicacion: '¿Qué nos enseña hoy? Muchas veces esperamos milagros espectaculares para creer, y no notamos que Dios se nos revela en cosas sencillas: una persona que necesita ayuda, un consejo oportuno, nuestra propia familia. La verdadera fe sabe descubrir lo sagrado dentro de lo cotidiano.',
-    oracion: 'Oremos:\n• Para que nuestros corazones estén abiertos a recibir todos aquellos signos que nos manifiestan la voluntad de Dios. — Ven Señor no tardes.\n• Para que, al igual que los Reyes Magos, sigamos la luz y los signos que nos llevan a Cristo. — Ven Señor no tardes.\n• Para que al final del camino de nuestras vidas, habiendo seguido los signos de Dios, lleguemos a adorar a Nuestro Señor Jesucristo en la vida eterna. — Ven Señor no tardes.'
+    reflexion: 'Este Evangelio contrapone dos actitudes frente a Dios: la de Herodes, que conoce la profecía pero siente miedo y recelo de perder su poder (vv. 3-8), y la de los Magos de Oriente, que dejan su tierra, estudian los signos y emprenden un largo viaje hasta ver que la estrella se detiene sobre la casa donde está el Niño (vv. 9-10).\n\nComo comentaba Alessandro Pronzato, resulta mucho más fácil quedarse deslumbrado admirando una estrella brillante en el cielo que saber postrarse en adoración cuando se entra en una casa sencilla y solo se ve a una madre joven con su bebé en brazos (v. 11). Ahí es donde brilla la verdadera fe: saber reconocer la grandeza infinita de Dios escondida dentro de lo humilde.\n\nDespués de ofrecer sus mejores tesoros —oro, incienso y mirra—, los Magos vuelven a casa «por otro camino» (v. 12), porque quien encuentra de verdad a Jesús nunca regresa a su vida igual que antes.',
+    explicacion: '¿Qué nos enseña hoy? A veces esperamos señales espectaculares para creer y pasamos por alto que Dios nos habla cada día en lo sencillo: una buena amistad, una persona que pide ayuda, el consejo de nuestros padres o nuestra comunidad. Y cuando encontramos a Cristo, nuestra vida cambia y tomamos «otro camino» mejor.',
+    respuestaOracion: 'Ven Señor, no tardes.',
+    peticiones: [
+      'Para que nuestros corazones estén despiertos y abiertos a reconocer los signos con que Dios nos guía cada día.',
+      'Para que, al igual que los Magos de Oriente, sigamos la luz de la fe con perseverancia hasta encontrarnos con Jesús.',
+      'Para que, después de adorar al Señor en esta Navidad, sepamos ofrecerle lo mejor de nuestra vida y caminar siempre por el camino del bien.'
+    ]
   },
   {
     num: 9,
     nombre: 'Novena Posada',
     lectura: 'Juan 1, 1-12',
-    textoBiblico: 'En el principio existía la Palabra y la Palabra estaba con Dios, y la Palabra era Dios. Ella estaba en el principio con Dios. Todo se hizo por ella y sin ella no se hizo nada de cuanto existe. En ella estaba la vida y la vida era la luz de los hombres. Y la luz brilla en las tinieblas, y las tinieblas no la vencieron. Hubo un hombre, enviado por Dios: se llamaba Juan. Este vino para un testimonio, para dar testimonio de la luz, para que todos creyeran por él. No era él la luz, sino quien debía dar testimonio de la luz. La Palabra era la luz verdadera que ilumina a todo hombre que viene a este mundo. En el mundo estaba, y el mundo fue hecho por ella, y el mundo no la conoció. Vino a su casa, y los suyos no la recibieron. Pero a todos los que la recibieron les dio poder de hacerse hijos de Dios, a los que creen en su nombre. (Biblia Católica)',
+    evangelioInicio: 'Lectura del Santo Evangelio según San Juan',
+    versiculos: [
+      { v: 1, t: 'En el principio existía la Palabra y la Palabra estaba con Dios, y la Palabra era Dios.' },
+      { v: 2, t: 'Ella estaba en el principio con Dios.' },
+      { v: 3, t: 'Todo se hizo por ella y sin ella no se hizo nada de cuanto existe.' },
+      { v: 4, t: 'En ella estaba la vida y la vida era la luz de los hombres.' },
+      { v: 5, t: 'Y la luz brilla en las tinieblas, y las tinieblas no la vencieron.' },
+      { v: 6, t: 'Hubo un hombre, enviado por Dios: se llamaba Juan.' },
+      { v: 7, t: 'Este vino para un testimonio, para dar testimonio de la luz, para que todos creyeran por él.' },
+      { v: 8, t: 'No era él la luz, sino quien debía dar testimonio de la luz.' },
+      { v: 9, t: 'La Palabra era la luz verdadera que ilumina a todo hombre que viene a este mundo.' },
+      { v: 10, t: 'En el mundo estaba, y el mundo fue hecho por ella, y el mundo no la conoció.' },
+      { v: 11, t: 'Vino a su casa, y los suyos no la recibieron.' },
+      { v: 12, t: 'Pero a todos los que la recibieron les dio poder de hacerse hijos de Dios, a los que creen en su nombre.' }
+    ],
     autor: 'San Pablo VI',
-    reflexion: 'Para los cristianos, la esperanza navideña no es esperar en vano algo incierto sino revivir con pedagogía de fe la antigua preparación de los siglos: ¡Cristo ya ha venido y la promesa del Mesías ya se ha cumplido para nosotros!\n\nEse es el corazón espiritual de la Navidad, donde la historia humana, la fe de la Iglesia, el misterio de la Encarnación y nuestro destino eterno se encuentran y se vuelven celebración viva y liturgia que sube desde toda la tierra hasta la gloria de Dios.\n\nSin embargo, aunque la Luz verdadera vino al mundo para iluminar a todos, el Evangelio nos recuerda una realidad dolorosa: muchos no la conocieron ni la recibieron al llegar a los suyos. Frente al misterio inexplicable del bien y del rechazo humano, nuestra respuesta hoy es acogerlo con el corazón abierto para recibir el regalo de ser llamados hijos de Dios.',
-    explicacion: '¿Qué nos enseña hoy? Hoy terminamos la novena de las Posadas y estamos a las puertas de la Nochebuena. El mundo entero puede celebrar con luces o pasar de largo sin recibirlo; nosotros en JUMA decidimos abrirle la puerta de par en par, acoger su luz en casa y vivir como verdaderos hijos de Dios.',
-    oracion: 'Oremos:\n• Para que en la pequeñez sepamos ver la grandeza del Señor. — Escúchanos Padre.\n• Para que recibamos a Cristo en nuestros corazones en esta Navidad. — Escúchanos Señor.\n• Para que la luz de Cristo ilumine siempre nuestras vidas y seamos testigos vivos de su presencia entre nosotros. — Escúchanos Padre.'
+    reflexion: 'En la Novena Posada, a las puertas de la Nochebuena, el Evangelio de San Juan nos eleva hasta el principio de todo: aquel Niño que nace en Belén es la Palabra eterna que estaba con Dios desde siempre, la Fuente de la vida y «la luz que brilla en las tinieblas, y las tinieblas no la vencieron» (vv. 1-5).\n\nComo proclamaba San Pablo VI, la alegría cristiana no consiste en esperar algo incierto, sino en celebrar que Cristo ya ha venido a habitar nuestra historia. Sin embargo, los versículos 10 y 11 dejan un llamado serio para cada uno: la Luz llegó a su propia casa y muchos no la conocieron ni la recibieron.\n\nPor eso el versículo 12 sella toda nuestra novena con una promesa luminosa: «A todos los que la recibieron les dio poder de hacerse hijos de Dios». Todo nuestro camino de Posadas culmina hoy diciendo en familia: Señor, en nuestra casa sí te recibimos.',
+    explicacion: '¿Qué nos enseña hoy? Hoy cerramos las nueve Posadas listos para la Nochebuena. Mientras mucha gente celebra la Navidad solo con ruido exterior y sin recibir a Quien nace, nosotros elegimos recibir a Jesús —la Luz verdadera— en nuestro corazón y vivir con la alegría de sabernos hijos de Dios.',
+    respuestaOracion: 'Escúchanos, Padre.',
+    peticiones: [
+      'Para que en la sencillez de la Nochebuena sepamos contemplar la grandeza inmensa del amor de Dios.',
+      'Para que recibamos a Cristo con fe viva en nuestro corazón y en cada hogar de nuestra comunidad.',
+      'Para que la luz de Cristo venza toda tiniebla, disipe nuestros miedos y nos haga testigos alegres de su amor.'
+    ]
   }
 ];
 
@@ -11605,73 +11743,104 @@ function advRenderPosadaGuia(active) {
       <div class="adv-bubble adentro"><span class="adv-speaker">Adentro</span>\n${esc(p.adentro)}</div>
     </div>`).join('');
 
-  const guionHtml = ADV_POSADAS_GUION.map((g, i) => `
-    <div style="padding:10px 12px;border-radius:12px;background:var(--paper);border:1px solid var(--line)">
-      <strong style="color:var(--royal);font-size:14px">${i + 1}. ${esc(g.titulo)}</strong>
-      <p style="margin:4px 0 0;font-size:14px;line-height:1.55;white-space:pre-line;color:var(--ink)">${esc(g.texto)}</p>
-    </div>`).join('');
+  const guionPaso = (num, titulo, bodyHtml) => `
+    <div style="padding:12px 14px;border-radius:14px;background:var(--paper);border:1px solid var(--line)">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+        <span style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:999px;background:var(--royal);color:#fff;font-size:12.5px;font-weight:800;flex-shrink:0">${num}</span>
+        <strong style="color:var(--royal);font-size:15px">${esc(titulo)}</strong>
+      </div>
+      ${bodyHtml}
+    </div>`;
 
-  const litHtml = lit ? `
-    <div class="adv-reading">
+  const versiculosHtml = lit && Array.isArray(lit.versiculos) ? lit.versiculos.map((vr) => `
+    <div style="display:flex;gap:8px;align-items:flex-start;margin:5px 0;line-height:1.62">
+      <span style="display:inline-block;min-width:24px;font-size:11.5px;font-weight:800;color:var(--royal);background:#EEF4FF;border-radius:6px;padding:1px 5px;text-align:center;flex-shrink:0;margin-top:3px">${vr.v}</span>
+      <span>${esc(vr.t)}</span>
+    </div>`).join('') : '';
+
+  const liturgiaPalabraBody = lit ? `
+    <div class="adv-reading" style="margin-top:4px">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
         <span class="adv-day">${esc(lit.nombre)}</span>
-        <strong style="color:var(--royal);font-size:14px">📖 Lectura: ${esc(lit.lectura)}</strong>
+        <strong style="color:var(--royal);font-size:14px">📖 ${esc(lit.lectura)}</strong>
       </div>
-      ${lit.textoBiblico ? `
-        <div style="margin:6px 0 12px;padding:11px 13px;border-radius:12px;background:var(--paper);border-left:4px solid var(--royal);font-size:14px;line-height:1.6;color:var(--ink)">
-          <strong style="display:block;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--royal);margin-bottom:4px">Del Evangelio según ${esc(lit.lectura)}</strong>
-          <p style="margin:0;white-space:pre-line">${esc(lit.textoBiblico)}</p>
-        </div>` : ''}
-      <h4 style="margin:6px 0 6px;color:var(--navy);font-size:14.5px">Reflexión (${esc(lit.autor)})</h4>
-      <p style="margin:0 0 12px;color:var(--ink);white-space:pre-line;line-height:1.65">${esc(lit.reflexion)}</p>
+      <div style="margin:6px 0 14px;padding:12px 14px;border-radius:12px;background:#fff;border-left:4px solid var(--royal);font-size:14.2px;color:var(--ink)">
+        <p style="margin:0 0 8px;font-weight:800;color:var(--royal);font-size:13.5px">✞ ${esc(lit.evangelioInicio)}</p>
+        <p style="margin:0 0 10px;font-size:12.5px;color:var(--muted);font-style:italic">Todos: Gloria a ti, Señor.</p>
+        ${versiculosHtml}
+        <p style="margin:12px 0 2px;font-weight:800;color:var(--royal);font-size:14px">Palabra del Señor.</p>
+        <p style="margin:0;font-size:12.5px;color:var(--muted);font-style:italic">Todos: Gloria a ti, Señor Jesús.</p>
+      </div>
+      <h4 style="margin:8px 0 6px;color:var(--navy);font-size:14.8px">Reflexión (${esc(lit.autor)})</h4>
+      <p style="margin:0 0 12px;color:var(--ink);white-space:pre-line;line-height:1.65;font-size:14.2px">${esc(lit.reflexion)}</p>
       ${lit.explicacion ? `
-        <div style="margin:0 0 12px;padding:10px 12px;border-radius:12px;background:#FEF9C3;border:1px solid #FDE047;font-size:13.8px;line-height:1.58;color:#713F12">
-          <strong style="display:block;margin-bottom:3px">💡 Para entenderlo mejor:</strong>
+        <div style="padding:11px 13px;border-radius:12px;background:#FEF9C3;border:1px solid #FDE047;font-size:13.8px;line-height:1.6;color:#713F12">
+          <strong style="display:block;margin-bottom:4px">💡 Para entenderlo mejor:</strong>
           <span>${esc(lit.explicacion)}</span>
         </div>` : ''}
-      <h4 style="margin:8px 0 4px;color:var(--navy);font-size:14.5px">Oración Universal</h4>
-      <p style="margin:0;white-space:pre-line;color:var(--ink)">${esc(lit.oracion)}</p>
     </div>` : `
-    <div class="adv-reading">
-      <p style="margin:0;color:var(--muted)">Este día está marcado como actividad general de diciembre. Si deseas rezar una de las Posadas este día, selecciona cuál en el editor o en el selector de coordinador.</p>
-    </div>`;
+    <p style="margin:4px 0 0;color:var(--muted);font-size:14px">Este día está marcado como actividad general. Selecciona una Posada (1 a 9) en el selector de coordinador para proclamar el Evangelio y la reflexión correspondiente.</p>`;
+
+  const oracionUniversalBody = lit ? `
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div style="padding:9px 12px;border-radius:10px;background:#EEF4FF;border:1px solid #BFDBFE;font-size:13.8px;color:var(--navy)">
+        <strong>Ante cada petición respondemos:</strong> «${esc(lit.respuestaOracion)}»
+      </div>
+      <p style="margin:2px 0 0;font-weight:700;font-size:14px;color:var(--ink)">Oremos:</p>
+      <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.55;color:var(--ink)">
+        ${(lit.peticiones || []).map((pt) => `<li>${esc(pt)} <span style="color:var(--royal);font-weight:700">— ${esc(lit.respuestaOracion)}</span></li>`).join('')}
+      </ul>
+      <div style="margin-top:4px;padding:10px 12px;border-radius:10px;background:#ECFDF5;border:1px solid #A7F3D0;font-size:13.5px;line-height:1.55;color:#065F46">
+        <strong>🕊️ Peticiones espontáneas:</strong> Si alguno de los presentes desea expresar en voz alta una petición o acción de gracias por su familia o comunidad, <strong>este es el momento</strong>. Luego de cada intención respondemos todos: <em>«${esc(lit.respuestaOracion)}»</em>.
+      </div>
+    </div>` : `
+    <p style="margin:4px 0 0;color:var(--muted);font-size:14px">Se elevan las peticiones del día y se deja un momento abierto para peticiones espontáneas de la comunidad.</p>`;
 
   return `<section class="adv-lit-card" aria-label="Celebración de la Posada">
     <div>
       <span class="adv-day">${lit ? esc(lit.nombre) : 'Adviento en Duaca'}</span>
-      <h2 style="margin:6px 0 2px;font-size:19px;color:var(--navy)">Cómo se celebra la Posada</h2>
-      <small style="color:var(--muted)">Primero se recuerda la historia y el sentido de las Posadas, luego el canto y el guión de cada día, y finalmente la lectura y oración del día.</small>
+      <h2 style="margin:6px 0 2px;font-size:19px;color:var(--navy)">Guión fluido de la Posada</h2>
+      <small style="color:var(--muted)">Orden de celebración en vivo: Canción inicial → Tun, Tun → Guión completo paso a paso.</small>
     </div>
     ${coordSelect}
     <details class="adv-det" open>
-      <summary>📜 1. Historia de las Posadas · ¿Qué son y cómo se celebran?</summary>
+      <summary>🎵 1. Canción inicial: Petición de Posada (Afuera y Adentro)</summary>
+      <div class="adv-dialogue">
+        ${pairsHtml}
+      </div>
+    </details>
+    <details class="adv-det" open>
+      <summary>🚪 2. Canto final de entrada: Tun, Tun (Solo el coro · Todos los días)</summary>
+      <div class="adv-dialogue">
+        <div class="adv-coro-box">
+          <strong style="display:block;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px">Todos cantan el coro al terminar la petición</strong>
+          <div style="font-size:15.5px;font-weight:700;white-space:pre-line">${esc(ADV_TUN_TUN_CORO)}</div>
+        </div>
+        <small style="color:var(--muted)">Abierta la puerta y recibidos los peregrinos en la casa anfitriona, pasamos inmediatamente al guión de oración.</small>
+      </div>
+    </details>
+    <details class="adv-det" open>
+      <summary>🙏 3. Guión de la celebración ${lit ? `· ${esc(lit.nombre)}` : ''}</summary>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <p style="margin:0 0 2px;font-size:13.2px;line-height:1.5;color:var(--muted)">${esc(ADV_POSADAS_GUION_INTRO)}</p>
+        ${guionPaso(1, 'Entrada', `<p style="margin:0;font-size:14px;line-height:1.6;white-space:pre-line;color:var(--ink)">${esc(ADV_POSADAS_GUION.entrada)}</p>`)}
+        ${guionPaso(2, 'Rito Penitencial (Jesús, mi Señor y Redentor)', `<p style="margin:0;font-size:14px;line-height:1.6;white-space:pre-line;color:var(--ink)">${esc(ADV_POSADAS_GUION.ritoPenitencial)}</p>`)}
+        ${guionPaso(3, `Liturgia de la Palabra${lit ? ` · ${lit.lectura}` : ''}`, liturgiaPalabraBody)}
+        ${guionPaso(4, ADV_POSADAS_GUION.decenaRosario.titulo, `
+          <p style="margin:0 0 8px;font-size:14px;line-height:1.6;color:var(--ink)">${esc(ADV_POSADAS_GUION.decenaRosario.intro)}</p>
+          <div style="padding:10px 12px;border-radius:10px;background:#EEF4FF;border:1px solid #BFDBFE;font-size:13.6px;line-height:1.58;white-space:pre-line;color:var(--navy)">${esc(ADV_POSADAS_GUION.decenaRosario.distribucion)}</div>`)}
+        ${guionPaso(5, 'Antífona (Bajo tu amparo)', `<p style="margin:0;font-size:14px;line-height:1.6;white-space:pre-line;color:var(--ink)">${esc(ADV_POSADAS_GUION.antifona)}</p>`)}
+        ${guionPaso(6, 'Oración Universal', oracionUniversalBody)}
+        ${guionPaso(7, 'Oración Final', `<p style="margin:0;font-size:14px;line-height:1.6;white-space:pre-line;color:var(--ink)">${esc(ADV_POSADAS_GUION.oracionFinal)}</p><small style="display:block;margin-top:6px;color:var(--muted)">Al concluir, se pasa al compartir fraterno de la posada.</small>`)}
+      </div>
+    </details>
+    <details class="adv-det">
+      <summary>📜 Historia de las Posadas · ¿Qué son y cómo se celebran?</summary>
       <div style="display:flex;flex-direction:column;gap:12px;font-size:14px;line-height:1.62;color:var(--ink)">
         <div><strong>Historia de las Posadas:</strong><p style="margin:4px 0 0;white-space:pre-line">${esc(ADV_POSADAS_HISTORIA.historia)}</p></div>
         <div><strong>¿Qué son las posadas y cómo se celebran?:</strong><p style="margin:4px 0 0;white-space:pre-line">${esc(ADV_POSADAS_HISTORIA.queSon)}</p></div>
         ${ADV_POSADAS_HISTORIA.notaJuma ? `<div style="padding:10px 12px;border-radius:12px;background:#EEF4FF;border:1px solid #BFDBFE;font-size:13.5px"><strong>📌 ${esc(ADV_POSADAS_HISTORIA.notaJuma)}</strong></div>` : ''}
       </div>
-    </details>
-    <details class="adv-det">
-      <summary>🎵 2. Canción inicial: Petición de Posada (Afuera y Adentro + Coro Tun, Tun)</summary>
-      <div class="adv-dialogue">
-        ${pairsHtml}
-        <div class="adv-coro-box">
-          <strong style="display:block;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px">Canto final todos los días · Solo el coro (Tun, Tun)</strong>
-          <div style="font-size:15px;font-weight:700;white-space:pre-line">${esc(ADV_TUN_TUN_CORO)}</div>
-        </div>
-        <small style="color:var(--muted)">Terminada la petición de Posada, una vez admitidos los peregrinos, se continúa con la convivencia fraterna.</small>
-      </div>
-    </details>
-    <details class="adv-det">
-      <summary>🙏 3. Guión para pedir posadas todos los días</summary>
-      <div style="display:flex;flex-direction:column;gap:8px">
-        <p style="margin:0 0 4px;font-size:13.5px;line-height:1.55;color:var(--muted)">${esc(ADV_POSADAS_GUION_INTRO)}</p>
-        ${guionHtml}
-      </div>
-    </details>
-    <details class="adv-det" open>
-      <summary>📖 4. ${lit ? `${esc(lit.nombre)} · Lectura, reflexión y oración` : 'Lectura del día'}</summary>
-      <div style="padding-top:4px">${litHtml}</div>
     </details>
   </section>`;
 }

@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sagrada Biblia Católica · Edición Platense (73 libros)</title>
+<style>
+:root{--bg:#F7F5EF;--card:#FFFFFF;--ink:#14213C;--muted:#52607A;--line:#E2DFD5;--royal:#1E48A8;--gold:#B45309;--accent:#7C2D12;--hi:#FEF9C3;--sz:16.5px}
+[data-theme="sepia"]{--bg:#F2E8D5;--card:#FAF3E6;--ink:#2D2013;--muted:#6D5A45;--line:#DECDB0;--royal:#8B3A12;--gold:#9A3412;--accent:#7C2D12;--hi:#FDE68A}
+[data-theme="dark"]{--bg:#0E1525;--card:#151F34;--ink:#E8EEF9;--muted:#9FB0CE;--line:#263452;--royal:#7AA7FF;--gold:#FBBF24;--accent:#FBBF24;--hi:#2B395B}
+*{box-sizing:border-box}
+html,body{max-width:100%;overflow-x:clip}
+body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65}
+.bar{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.bar-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:1;min-width:0}
+.bar h1{margin:0;font-size:15.5px;font-weight:800;color:var(--ink)}
+.search{padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:14px;min-width:0;width:100%;flex:1 1 200px;max-width:360px}
+.btns{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.btn{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:6px 10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none}
+.btn:hover{border-color:var(--royal)}
+.btn-primary{background:var(--royal);color:#fff;border-color:var(--royal)}
+.btn-toc{display:none;background:var(--royal);color:#fff;border-color:var(--royal)}
+.fab-toc{display:none}
+.layout{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:290px minmax(0,1fr);gap:18px;padding:18px 16px 64px;align-items:start}
+main{min-width:0}
+.toc{position:sticky;top:68px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;max-height:calc(100dvh - 88px);overflow-y:auto}
+.toc-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.toc h2{margin:0;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.toc-close{display:none;appearance:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:5px 10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.toc-backdrop{display:none;position:fixed;inset:0;z-index:55;background:rgba(10,18,36,.52)}
+.toc-backdrop.open{display:block}
+.test-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:8px}
+.t-tab{appearance:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:5px 4px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.t-tab.on{background:var(--royal);color:#fff;border-color:var(--royal)}
+.toc-grp{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--gold);margin:10px 4px 4px}
+.toc-item{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;text-align:left;appearance:none;border:0;background:transparent;padding:6px 8px;border-radius:8px;color:var(--ink);font:inherit;font-size:13.2px;cursor:pointer}
+.toc-item:hover{background:var(--bg)}
+.toc-item.active{background:var(--royal);color:#fff;font-weight:700}
+.toc-item small{opacity:.72;font-size:11.5px}
+.cover{background:linear-gradient(135deg,#14213C,#5B2333);color:#fff;border-radius:20px;padding:22px 24px;margin-bottom:16px}
+.cover h2{margin:0 0 6px;font-size:clamp(21px,4vw,28px)}
+.cover p{margin:4px 0 0;opacity:.92;font-size:14px}
+.fav-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.fav-chip{appearance:none;border:1px solid rgba(255,255,255,.32);background:rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:4px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.fav-chip:hover{background:rgba(255,255,255,.22)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin-bottom:16px}
+.reader-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:14px}
+.book-badge{display:inline-block;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--gold)}
+.reader-head h2{margin:2px 0 0;font-size:clamp(20px,3.2vw,26px);color:var(--royal)}
+.sel-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sel-pick{padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:13.5px;font-weight:700}
+.chap-grid{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px}
+.chap-btn{appearance:none;min-width:34px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.chap-btn.on{background:var(--royal);color:#fff;border-color:var(--royal)}
+.verses{font-size:var(--sz);font-family:Georgia,'Times New Roman',serif;line-height:1.75}
+.v-row{display:flex;gap:10px;align-items:flex-start;padding:5px 8px;border-radius:8px;margin-bottom:2px}
+.v-row.mark{background:var(--hi)}
+.v-num{flex-shrink:0;min-width:26px;font-family:system-ui,sans-serif;font-size:.76em;font-weight:800;color:var(--royal);padding-top:3px;text-align:right;user-select:none}
+.v-txt{flex:1;min-width:0}
+.nav-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.search-hit{padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);margin-bottom:8px;cursor:pointer;display:block;width:100%;text-align:left;font:inherit;color:var(--ink)}
+.search-hit:hover{border-color:var(--royal)}
+.search-hit b{color:var(--royal);font-size:13.5px}
+.hide{display:none!important}
+@media (max-width:860px){
+  .bar{position:static;padding:10px 10px}
+  .btn-toc{display:inline-flex;align-items:center;gap:5px}
+  .fab-toc{display:inline-flex;align-items:center;gap:6px;position:fixed;right:12px;bottom:14px;z-index:40;background:var(--royal);color:#fff;border:0;border-radius:999px;padding:10px 16px;font:inherit;font-size:13.5px;font-weight:800;box-shadow:0 8px 22px rgba(20,33,60,.35);cursor:pointer}
+  .layout{grid-template-columns:1fr;padding:12px 10px 78px;gap:12px}
+  .toc{position:fixed;top:0;left:0;bottom:0;z-index:60;width:min(320px,88vw);max-height:none;border-radius:0 18px 18px 0;box-shadow:0 20px 50px rgba(0,0,0,.35);transform:translateX(-105%);transition:transform .22s ease;padding:14px 12px 24px}
+  .toc.open{transform:translateX(0)}
+  .toc-close{display:inline-flex;align-items:center}
+  .toc-head{position:sticky;top:-14px;background:var(--card);padding:6px 0 10px;border-bottom:1px solid var(--line);margin:-6px 0 8px}
+  .card{padding:14px 14px}
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="bar-left">
+    <button type="button" class="btn btn-toc" id="toc-toggle" aria-expanded="false" aria-controls="toc-nav">☰ 73 Libros</button>
+    <h1>✝️ Sagrada Biblia Católica</h1>
+    <input class="search" id="q" type="search" placeholder="Cita (ej. Lucas 1, Sal 23, Jn 1:1) o palabra…" aria-label="Buscar cita o palabra en la Biblia">
+  </div>
+  <div class="btns">
+    <button type="button" class="btn" id="sz-down" title="Letra más pequeña">A−</button>
+    <button type="button" class="btn" id="sz-up" title="Letra más grande">A+</button>
+    <button type="button" class="btn" data-th="light">Claro</button>
+    <button type="button" class="btn" data-th="sepia">Sepia</button>
+    <button type="button" class="btn" data-th="dark">Oscuro</button>
+  </div>
+</header>
+<div class="toc-backdrop" id="toc-backdrop"></div>
+<button type="button" class="fab-toc" id="toc-fab" aria-controls="toc-nav">☰ Libros</button>
+
+<div class="layout">
+  <aside class="toc" id="toc-nav" aria-label="Libros de la Biblia Católica">
+    <div class="toc-head">
+      <h2>Índice · 73 Libros</h2>
+      <button type="button" class="toc-close" id="toc-close">✕ Cerrar</button>
+    </div>
+    <div class="test-tabs">
+      <button type="button" class="t-tab on" data-sec="ALL">Todos (73)</button>
+      <button type="button" class="t-tab" data-sec="AT">AT (46)</button>
+      <button type="button" class="t-tab" data-sec="NT">NT (27)</button>
+    </div>
+    <div id="toc-list">Cargando libros…</div>
+  </aside>
+
+  <main>
+    <section class="cover">
+      <h2>Sagrada Biblia Católica · 73 Libros Canónicos</h2>
+      <p>Edición Platense (traducción directa de las lenguas originales por <b>Mons. Juan Straubinger</b>, con los 46 libros del Antiguo Testamento —incluidos Tobías, Judit, Sabiduría, Eclesiástico, Baruc y Macabeos— y los 27 del Nuevo Testamento).</p>
+      <div class="fav-row" aria-label="Accesos rápidos">
+        <button type="button" class="fav-chip" data-jump="48:0:26">🕊️ Anunciación (Lc 1)</button>
+        <button type="button" class="fav-chip" data-jump="48:1:1">🌟 Nacimiento (Lc 2)</button>
+        <button type="button" class="fav-chip" data-jump="46:0:18">👼 San José (Mt 1)</button>
+        <button type="button" class="fav-chip" data-jump="49:0:1">✝️ Verbo de Dios (Jn 1)</button>
+        <button type="button" class="fav-chip" data-jump="20:22:1">🎵 Salmo 23 (22)</button>
+        <button type="button" class="fav-chip" data-jump="52:12:1">❤️ Himno Caridad (1Co 13)</button>
+        <button type="button" class="fav-chip" data-jump="24:1:1">📜 Sabiduría 2</button>
+      </div>
+    </section>
+
+    <section class="card hide" id="search-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
+        <strong id="search-title">Resultados de búsqueda</strong>
+        <button type="button" class="btn" id="search-clear">✕ Volver a lectura</button>
+      </div>
+      <div id="search-results"></div>
+    </section>
+
+    <section class="card" id="reader-card">
+      <div class="reader-head">
+        <div>
+          <span class="book-badge" id="r-badge">Cargando…</span>
+          <h2 id="r-title">Sagrada Biblia Católica</h2>
+        </div>
+        <div class="sel-row">
+          <select class="sel-pick" id="book-sel" aria-label="Elegir libro"></select>
+          <select class="sel-pick" id="chap-sel" aria-label="Elegir capítulo"></select>
+        </div>
+      </div>
+      <div class="chap-grid" id="chap-grid"></div>
+      <div class="verses" id="verses-box">Cargando texto sagrado…</div>
+      <div class="nav-foot">
+        <button type="button" class="btn" id="prev-ch">← Capítulo anterior</button>
+        <button type="button" class="btn btn-primary" id="next-ch">Capítulo siguiente →</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function(){
+  var q = document.getElementById('q');
+  var tocList = document.getElementById('toc-list');
+  var toc = document.getElementById('toc-nav');
+  var tocBackdrop = document.getElementById('toc-backdrop');
+  var tocToggle = document.getElementById('toc-toggle');
+  var tocFab = document.getElementById('toc-fab');
+  var tocClose = document.getElementById('toc-close');
+  var bookSel = document.getElementById('book-sel');
+  var chapSel = document.getElementById('chap-sel');
+  var chapGrid = document.getElementById('chap-grid');
+  var versesBox = document.getElementById('verses-box');
+  var rBadge = document.getElementById('r-badge');
+  var rTitle = document.getElementById('r-title');
+  var searchPanel = document.getElementById('search-panel');
+  var searchResults = document.getElementById('search-results');
+  var searchTitle = document.getElementById('search-title');
+  var readerCard = document.getElementById('reader-card');
+
+  var sz = parseFloat(localStorage.getItem('juma.bib.sz') || '16.5') || 16.5;
+  function setSz(n){ sz = Math.max(13, Math.min(24, n)); document.documentElement.style.setProperty('--sz', sz + 'px'); localStorage.setItem('juma.bib.sz', String(sz)); }
+  function setTh(t){ document.documentElement.setAttribute('data-theme', t); try{ localStorage.setItem('juma.theme', t); }catch(e){} }
+  var savedTh = 'light'; try{ savedTh = localStorage.getItem('juma.theme') || 'light'; }catch(e){}
+  if(savedTh==='sepia'||savedTh==='dark'||savedTh==='light') setTh(savedTh);
+  setSz(sz);
+  document.getElementById('sz-down').onclick = function(){ setSz(sz - 1); };
+  document.getElementById('sz-up').onclick = function(){ setSz(sz + 1); };
+  document.querySelectorAll('[data-th]').forEach(function(b){ b.onclick = function(){ setTh(b.getAttribute('data-th')); }; });
+
+  function setToc(open){
+    if (!toc) return;
+    toc.classList.toggle('open', !!open);
+    if (tocBackdrop) tocBackdrop.classList.toggle('open', !!open);
+    if (tocToggle) tocToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (tocFab) tocFab.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  if (tocToggle) tocToggle.onclick = function(){ setToc(!toc.classList.contains('open')); };
+  if (tocFab) tocFab.onclick = function(){ setToc(!toc.classList.contains('open')); };
+  if (tocClose) tocClose.onclick = function(){ setToc(false); };
+  if (tocBackdrop) tocBackdrop.onclick = function(){ setToc(false); };
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') setToc(false); });
+
+  var DATA = null;
+  var curSec = 'ALL';
+  var curBook = 46; // San Mateo por defecto (o guardado)
+  var curChap = 0;
+  var hlVerse = 0;
+
+  try {
+    var saved = JSON.parse(localStorage.getItem('juma.bib.pos') || 'null');
+    if (saved && Number.isInteger(saved.b) && Number.isInteger(saved.c)) {
+      curBook = saved.b; curChap = saved.c;
+    }
+  } catch(e){}
+
+  function norm(s){
+    return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+  }
+  function esc(s){
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function renderToc(){
+    if (!DATA) return;
+    var lastGrp = '';
+    var out = '';
+    DATA.b.forEach(function(bk, idx){
+      if (curSec !== 'ALL' && bk.s !== curSec) return;
+      if (bk.g !== lastGrp) {
+        lastGrp = bk.g;
+        out += '<div class="toc-grp">' + esc(bk.s === 'AT' ? 'Antiguo Testamento · ' : 'Nuevo Testamento · ') + esc(bk.g) + '</div>';
+      }
+      out += '<button type="button" class="toc-item' + (idx === curBook ? ' active' : '') + '" data-b="' + idx + '"><span>' + esc(bk.n) + '</span><small>' + bk.c.length + '</small></button>';
+    });
+    tocList.innerHTML = out;
+    tocList.querySelectorAll('.toc-item').forEach(function(btn){
+      btn.onclick = function(){
+        goBook(parseInt(btn.getAttribute('data-b'), 10), 0, 0);
+        setToc(false);
+      };
+    });
+  }
+
+  function renderBookSelect(){
+    bookSel.innerHTML = DATA.b.map(function(bk, idx){
+      return '<option value="' + idx + '">' + esc(bk.n) + ' (' + bk.c.length + ')</option>';
+    }).join('');
+  }
+
+  function renderChapter(scrollToVerse){
+    if (!DATA) return;
+    if (curBook < 0 || curBook >= DATA.b.length) curBook = 0;
+    var bk = DATA.b[curBook];
+    if (curChap < 0 || curChap >= bk.c.length) curChap = 0;
+    try { localStorage.setItem('juma.bib.pos', JSON.stringify({ b: curBook, c: curChap })); } catch(e){}
+
+    rBadge.textContent = (bk.s === 'AT' ? 'Antiguo Testamento' : 'Nuevo Testamento') + ' · ' + bk.g + ' · ' + DATA.tr;
+    rTitle.textContent = bk.n + ' · Capítulo ' + (curChap + 1);
+    bookSel.value = String(curBook);
+    chapSel.innerHTML = bk.c.map(function(_, ci){
+      return '<option value="' + ci + '"' + (ci === curChap ? ' selected' : '') + '>Cap. ' + (ci + 1) + '</option>';
+    }).join('');
+    chapGrid.innerHTML = bk.c.map(function(_, ci){
+      return '<button type="button" class="chap-btn' + (ci === curChap ? ' on' : '') + '" data-c="' + ci + '">' + (ci + 1) + '</button>';
+    }).join('');
+    chapGrid.querySelectorAll('.chap-btn').forEach(function(btn){
+      btn.onclick = function(){ curChap = parseInt(btn.getAttribute('data-c'), 10); hlVerse = 0; renderChapter(false); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    });
+
+    var vs = bk.c[curChap];
+    versesBox.innerHTML = vs.map(function(pair){
+      var vnum = pair[0], vtxt = pair[1];
+      return '<div class="v-row' + (hlVerse === vnum ? ' mark' : '') + '" id="v-' + vnum + '"><span class="v-num">' + vnum + '</span><span class="v-txt">' + esc(vtxt) + '</span></div>';
+    }).join('');
+
+    renderToc();
+    if (scrollToVerse && hlVerse) {
+      var targetV = document.getElementById('v-' + hlVerse);
+      if (targetV) targetV.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+
+  function goBook(bIdx, cIdx, vNum){
+    searchPanel.classList.add('hide');
+    readerCard.classList.remove('hide');
+    curBook = bIdx; curChap = cIdx || 0; hlVerse = vNum || 0;
+    renderChapter(!!vNum);
+  }
+
+  document.getElementById('prev-ch').onclick = function(){
+    if (!DATA) return;
+    hlVerse = 0;
+    if (curChap > 0) curChap--;
+    else if (curBook > 0) { curBook--; curChap = DATA.b[curBook].c.length - 1; }
+    renderChapter(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  document.getElementById('next-ch').onclick = function(){
+    if (!DATA) return;
+    hlVerse = 0;
+    var bk = DATA.b[curBook];
+    if (curChap + 1 < bk.c.length) curChap++;
+    else if (curBook + 1 < DATA.b.length) { curBook++; curChap = 0; }
+    renderChapter(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  bookSel.onchange = function(){ goBook(parseInt(bookSel.value, 10) || 0, 0, 0); };
+  chapSel.onchange = function(){ goBook(curBook, parseInt(chapSel.value, 10) || 0, 0); };
+
+  document.querySelectorAll('.t-tab').forEach(function(tab){
+    tab.onclick = function(){
+      curSec = tab.getAttribute('data-sec');
+      document.querySelectorAll('.t-tab').forEach(function(x){ x.classList.toggle('on', x === tab); });
+      renderToc();
+    };
+  });
+
+  document.querySelectorAll('.fav-chip').forEach(function(chip){
+    chip.onclick = function(){
+      var p = chip.getAttribute('data-jump').split(':').map(Number);
+      goBook(p[0], p[1], p[2]);
+    };
+  });
+
+  document.getElementById('search-clear').onclick = function(){
+    q.value = '';
+    searchPanel.classList.add('hide');
+    readerCard.classList.remove('hide');
+  };
+
+  var ALIAS = {
+    'gen':'gn','genesis':'gn','ex':'ex','exodo':'ex','lev':'lv','levitico':'lv','num':'nm','numeros':'nm','deut':'dt','deuteronomio':'dt',
+    'jos':'jos','jue':'jue','rut':'rt','1sam':'1sam','2sam':'2sam','1re':'1re','2re':'2re','1cro':'1cro','2cro':'2cro',
+    'tob':'tob','tobias':'tob','jdt':'jdt','judit':'jdt','est':'est','ester':'est','job':'job',
+    'sal':'sal','salmo':'sal','salmos':'sal','prov':'prov','proverbios':'prov','sab':'sab','sabiduria':'sab',
+    'eclo':'eclo','siracida':'eclo','eclesiastico':'eclo','is':'is','isaias':'is','jer':'jer','jeremias':'jer',
+    'bar':'bar','baruc':'bar','ez':'ez','ezequiel':'ez','dn':'dn','dan':'dn','daniel':'dn',
+    'mt':'mt','mateo':'mt','san mateo':'mt','mc':'mc','marcos':'mc','san marcos':'mc',
+    'lc':'lc','lucas':'lc','san lucas':'lc','jn':'jn','juan':'jn','san juan':'jn',
+    'hch':'hch','hechos':'hch','rom':'rom','romanos':'rom','1co':'1co','1 corintios':'1co','2co':'2co','gal':'gal','ef':'ef','flp':'flp','col':'col',
+    'heb':'heb','stgo':'stgo','santiago':'stgo','1pe':'1pe','2pe':'2pe','1jn':'1jn','2jn':'2jn','3jn':'3jn','ap':'ap','apocalipsis':'ap'
+  };
+
+  var sTimer = null;
+  function runSearch(){
+    if (!DATA) return;
+    var raw = q.value.trim();
+    if (!raw) {
+      searchPanel.classList.add('hide');
+      readerCard.classList.remove('hide');
+      return;
+    }
+    var nq = norm(raw);
+    // Detectar cita biblica tipo "Lucas 1:26", "Lc 1, 26", "Salmo 23", "1 Corintios 13"
+    var citeM = nq.match(/^([1-3]?\s*[a-z]+(?:\s+[a-z]+)?)\s+(\d+)(?:[,:\s]+(\d+))?/);
+    if (citeM) {
+      var bookQ = citeM[1].replace(/\s+/g,' ').trim();
+      var bCompact = bookQ.replace(/\s+/g,'');
+      var capN = Math.max(1, parseInt(citeM[2], 10)) - 1;
+      var verN = citeM[3] ? parseInt(citeM[3], 10) : 0;
+      var aliasId = ALIAS[bookQ] || ALIAS[bCompact];
+      var bIdx = DATA.b.findIndex(function(bk){
+        if (aliasId && bk.id === aliasId) return true;
+        var bn = norm(bk.n).replace(/^san\s+/, '');
+        return bk.id === bCompact || bn.indexOf(bookQ) !== -1;
+      });
+      if (bIdx !== -1) {
+        goBook(bIdx, capN, verN);
+        return;
+      }
+    }
+    if (nq.length < 3) return;
+    var hits = [];
+    outer: for (var bi = 0; bi < DATA.b.length; bi++) {
+      var bk = DATA.b[bi];
+      if (norm(bk.n).indexOf(nq) !== -1) {
+        hits.push({ bi: bi, ci: 0, v: 1, ref: bk.n + ' (Capítulo 1)', txt: bk.c[0][0][1] });
+      }
+      for (var ci = 0; ci < bk.c.length; ci++) {
+        var vs = bk.c[ci];
+        for (var vi = 0; vi < vs.length; vi++) {
+          if (norm(vs[vi][1]).indexOf(nq) !== -1) {
+            hits.push({ bi: bi, ci: ci, v: vs[vi][0], ref: bk.n + ' ' + (ci + 1) + ', ' + vs[vi][0], txt: vs[vi][1] });
+            if (hits.length >= 60) break outer;
+          }
+        }
+      }
+    }
+    readerCard.classList.add('hide');
+    searchPanel.classList.remove('hide');
+    searchTitle.textContent = hits.length + (hits.length >= 60 ? '+' : '') + ' resultados para «' + raw + '»';
+    searchResults.innerHTML = hits.length ? hits.map(function(h){
+      return '<button type="button" class="search-hit" data-jump="' + h.bi + ':' + h.ci + ':' + h.v + '"><b>' + esc(h.ref) + '</b><div>' + esc(h.txt) + '</div></button>';
+    }).join('') : '<p style="color:var(--muted)">No se encontraron versículos con esa búsqueda.</p>';
+    searchResults.querySelectorAll('.search-hit').forEach(function(btn){
+      btn.onclick = function(){
+        var p = btn.getAttribute('data-jump').split(':').map(Number);
+        goBook(p[0], p[1], p[2]);
+      };
+    });
+  }
+  q.addEventListener('input', function(){
+    clearTimeout(sTimer);
+    sTimer = setTimeout(runSearch, 220);
+  });
+  q.addEventListener('keydown', function(e){
+    if (e.key === 'Enter') { clearTimeout(sTimer); runSearch(); }
+  });
+
+  function checkHash(){
+    var h = (location.hash || '').replace(/^#/, '');
+    if (!h || !DATA) return;
+    var p = {};
+    h.split('&').forEach(function(kv){ var a = kv.split('='); if (a[0]) p[a[0]] = decodeURIComponent(a[1] || ''); });
+    if (p.book) {
+      var idx = DATA.b.findIndex(function(x){ return x.id === p.book; });
+      if (idx !== -1) { curBook = idx; curChap = Math.max(0, (parseInt(p.cap||'1',10)||1)-1); hlVerse = parseInt(p.v||'0',10)||0; }
+    }
+  }
+
+  fetch('biblia-catolica.json')
+    .then(function(r){ if (!r.ok) throw new Error('No se pudo cargar biblia-catolica.json'); return r.json(); })
+    .then(function(d){
+      DATA = d;
+      checkHash();
+      renderBookSelect();
+      renderChapter(!!hlVerse);
+    })
+    .catch(function(err){
+      versesBox.innerHTML = '<p style="color:#b91c1c">Error al cargar el texto bíblico (' + esc(err.message) + '). Si estás sin conexión, abre de nuevo con internet la primera vez para guardarla en caché offline.</p>';
+    });
+})();
+</script>
+</body>
+</html>
