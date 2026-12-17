@@ -1,7 +1,7 @@
 {
- "version": "ddd162d3b50f",
+ "version": "787f43a818be",
  "recursos": "juma-recursos-v1",
- "tamano": 235482776,
+ "tamano": 244815704,
  "archivos": [
   {
    "ruta": "audio/cumpleanos.mp3",
@@ -1294,6 +1294,11 @@
    "hash": "53f4c6426c7f"
   },
   {
+   "ruta": "juegos/piano/mp3/just-one-day-bts.mp3",
+   "tamano": 4828205,
+   "hash": "8ae7c8b4ea69"
+  },
+  {
    "ruta": "juegos/piano/mp3/la-fe-de-maria-son-by-four.mp3",
    "tamano": 6169233,
    "hash": "d78171496cb2"
@@ -1307,6 +1312,11 @@
    "ruta": "juegos/piano/mp3/magnificat-trisagion.mp3",
    "tamano": 8556616,
    "hash": "eff0252abf8a"
+  },
+  {
+   "ruta": "juegos/piano/mp3/mikrokosmos-bts.mp3",
+   "tamano": 4502883,
+   "hash": "a0ac78d5cae4"
   },
   {
    "ruta": "juegos/piano/mp3/nadie-que-no-seas-tu-alfareros.mp3",
@@ -1350,8 +1360,8 @@
   },
   {
    "ruta": "juegos/piano-juma.html",
-   "tamano": 65986,
-   "hash": "58442736e7a3"
+   "tamano": 67826,
+   "hash": "c2487a84cf7f"
   },
   {
    "ruta": "juegos/portadas/angel.jpg",

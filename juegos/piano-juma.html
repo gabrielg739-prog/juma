@@ -327,7 +327,7 @@
   /* ---------- Descubrimiento automático desde GitHub + Analizador de Ritmo ---------- */
   const GH_REPO = 'gabrielg739-prog/juma';
   const GH_MP3_DIR = 'juegos/piano/mp3';
-  const AUDIO_EXT_RE = /\.(mp3|m4a|ogg|wav)$/i;
+  const AUDIO_EXT_RE = /\.(mp3|mpeg|m4a|ogg|wav)$/i;
   const AUTO_CACHE_KEY = 'juma-piano-auto-v1';
   const GH_SCAN_KEY = 'juma-piano-gh-scan-v2';
   const PALETTES = [
@@ -370,10 +370,13 @@
             if (!fid.trim() || fsize <= 0 || pos + 10 + fsize > end) break;
             if (fid === 'TIT2' || fid === 'TPE1') {
               const enc = u[pos + 10];
-              const raw = u.slice(pos + 11, pos + 10 + fsize);
+              let raw = u.slice(pos + 11, pos + 10 + fsize);
               let txt = '';
               if (enc === 1 || enc === 2) {
-                txt = new TextDecoder(enc === 2 ? 'utf-16be' : 'utf-16le').decode(raw);
+                let codec = enc === 2 ? 'utf-16be' : 'utf-16le';
+                if (raw.length >= 2 && raw[0] === 0xFE && raw[1] === 0xFF) { codec = 'utf-16be'; raw = raw.slice(2); }
+                else if (raw.length >= 2 && raw[0] === 0xFF && raw[1] === 0xFE) { codec = 'utf-16le'; raw = raw.slice(2); }
+                txt = new TextDecoder(codec).decode(raw);
               } else {
                 txt = new TextDecoder(enc === 3 ? 'utf-8' : 'iso-8859-1').decode(raw);
               }
@@ -389,6 +392,46 @@
       }
     } catch (e) {}
     return out;
+  }
+
+  async function probeAutoId3(entry) {
+    if (!entry || entry._id3Probed || !/\.(mp3|mpeg)$/i.test(entry.fileName || '')) return;
+    entry._id3Probed = true;
+    try {
+      let res = null;
+      try { res = await fetch(entry.mp3, { headers: { Range: 'bytes=0-16383' } }); } catch (e) {}
+      if ((!res || !res.ok) && entry.ghUrl) res = await fetch(entry.ghUrl, { headers: { Range: 'bytes=0-16383' } });
+      if (!res || !res.ok) return;
+      let chunk = null;
+      if (res.body && res.body.getReader) {
+        const reader = res.body.getReader();
+        const parts = [];
+        let got = 0;
+        while (got < 16384) {
+          const { value, done } = await reader.read();
+          if (done || !value) break;
+          parts.push(value); got += value.length;
+        }
+        try { reader.cancel(); } catch (e) {}
+        chunk = new Uint8Array(got);
+        let off = 0;
+        for (const p of parts) { chunk.set(p, off); off += p.length; }
+      } else {
+        chunk = new Uint8Array(await res.arrayBuffer());
+      }
+      const tags = parseId3Tags(chunk.buffer);
+      if (tags.titulo || tags.artista) {
+        if (tags.titulo) entry.titulo = tags.titulo;
+        if (tags.artista) entry.artista = tags.artista;
+        const c = readAutoCache();
+        if (c[entry.fileName]) {
+          c[entry.fileName].titulo = entry.titulo;
+          c[entry.fileName].artista = entry.artista;
+          saveAutoCache(c);
+        }
+        renderMenu();
+      }
+    } catch (e) {}
   }
 
   function makeAutoSongEntry(itemOrName, cachedRec) {
@@ -462,6 +505,7 @@
     if (newEntries.length) {
       songs = [...newEntries, ...songs];
       renderMenu();
+      newEntries.forEach((ent) => { probeAutoId3(ent); });
     }
     return newEntries.length;
   }
