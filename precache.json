@@ -1,7 +1,7 @@
 {
- "version": "fc6c9faff5b5",
+ "version": "ad0fd9d21ba4",
  "recursos": "juma-recursos-v1",
- "tamano": 235389728,
+ "tamano": 235475001,
  "archivos": [
   {
    "ruta": "audio/cumpleanos.mp3",
@@ -10,8 +10,8 @@
   },
   {
    "ruta": "biblioteca/biblia-catolica.html",
-   "tamano": 23547,
-   "hash": "d7ccedd3799d"
+   "tamano": 23977,
+   "hash": "ff867c21c44b"
   },
   {
    "ruta": "biblioteca/biblia-catolica.json",
@@ -25,8 +25,8 @@
   },
   {
    "ruta": "biblioteca/cancionero-aguinaldos.html",
-   "tamano": 287619,
-   "hash": "583045b4c682"
+   "tamano": 290364,
+   "hash": "1f694c59c776"
   },
   {
    "ruta": "biblioteca/cancionero-aguinaldos.pdf",
@@ -40,8 +40,8 @@
   },
   {
    "ruta": "biblioteca/los-quiero-asi.html",
-   "tamano": 566963,
-   "hash": "83e8626d8e88"
+   "tamano": 567890,
+   "hash": "6912b736cbb2"
   },
   {
    "ruta": "biblioteca/los-quiero-asi.pdf",
@@ -55,8 +55,8 @@
   },
   {
    "ruta": "biblioteca/manual-juma.html",
-   "tamano": 395962,
-   "hash": "c167bb369659"
+   "tamano": 399933,
+   "hash": "523b8f2a2bb1"
   },
   {
    "ruta": "caminata-misionera-2026.mp4",
@@ -70,18 +70,18 @@
   },
   {
    "ruta": "contenido.json",
-   "tamano": 2675,
-   "hash": "d18acc0e0f81"
+   "tamano": 2727,
+   "hash": "5cb9d5e63072"
   },
   {
    "ruta": "database.rules.json",
-   "tamano": 867,
-   "hash": "be66c257c959"
+   "tamano": 895,
+   "hash": "e659f4313b95"
   },
   {
    "ruta": "descargar.html",
-   "tamano": 23357,
-   "hash": "44c371e197ea"
+   "tamano": 24072,
+   "hash": "2f418f1c053a"
   },
   {
    "ruta": "icons/badge-96.png",
@@ -775,28 +775,28 @@
   },
   {
    "ruta": "index.html",
-   "tamano": 167222,
-   "hash": "8b1d267a7f50"
+   "tamano": 169223,
+   "hash": "f9a6c1be33df"
   },
   {
    "ruta": "js/app.js",
-   "tamano": 745955,
-   "hash": "d92c57357658"
+   "tamano": 758332,
+   "hash": "b14bf7ac2e18"
   },
   {
    "ruta": "js/fe.js",
-   "tamano": 90930,
-   "hash": "35832d2d8d15"
+   "tamano": 91833,
+   "hash": "0e3080f1242b"
   },
   {
    "ruta": "js/firebase-config.js",
-   "tamano": 888,
-   "hash": "bc7be3dc7944"
+   "tamano": 903,
+   "hash": "96db80c91375"
   },
   {
    "ruta": "js/joriel-brain.js",
-   "tamano": 41701,
-   "hash": "c81ba251b96a"
+   "tamano": 42410,
+   "hash": "f5f8d07d1c04"
   },
   {
    "ruta": "js/joriel-nn.bin",
@@ -805,8 +805,8 @@
   },
   {
    "ruta": "js/joriel-nn.js",
-   "tamano": 117995,
-   "hash": "f24293e86055"
+   "tamano": 118152,
+   "hash": "3ce2c3029aba"
   },
   {
    "ruta": "js/lib/leaflet.css",
@@ -815,38 +815,38 @@
   },
   {
    "ruta": "js/lib/leaflet.js",
-   "tamano": 147552,
-   "hash": "5a640ff863e7"
+   "tamano": 147557,
+   "hash": "f56df2cc1ecc"
   },
   {
    "ruta": "js/misioneros.js",
-   "tamano": 5463,
-   "hash": "35cba018f869"
+   "tamano": 5598,
+   "hash": "9aacd169f145"
   },
   {
    "ruta": "js/offline.js",
-   "tamano": 7203,
-   "hash": "d0feb19586c0"
+   "tamano": 7358,
+   "hash": "d04a7b49c7d2"
   },
   {
    "ruta": "js/qrcode.min.js",
-   "tamano": 20768,
-   "hash": "2737b9ebcabf"
+   "tamano": 20775,
+   "hash": "7aab6a4c0134"
   },
   {
    "ruta": "juegos/angel-que-vuela.html",
-   "tamano": 14443,
-   "hash": "7b46776bdd7c"
+   "tamano": 14738,
+   "hash": "73f2daaa0916"
   },
   {
    "ruta": "juegos/bloques-de-fe.html",
-   "tamano": 52608,
-   "hash": "006b825e9a6e"
+   "tamano": 53300,
+   "hash": "5e298a2e1693"
   },
   {
    "ruta": "juegos/camino-del-misionero.html",
-   "tamano": 265264,
-   "hash": "7ca359a54521"
+   "tamano": 267700,
+   "hash": "303c340e42a8"
   },
   {
    "ruta": "juegos/cuadros/cap1-consolata.jpg",
@@ -975,8 +975,8 @@
   },
   {
    "ruta": "juegos/cuentas-de-gracia.html",
-   "tamano": 68275,
-   "hash": "a1217aaf0d52"
+   "tamano": 69327,
+   "hash": "dc12fec4703c"
   },
   {
    "ruta": "juegos/fondos/f1.jpg",
@@ -1025,8 +1025,8 @@
   },
   {
    "ruta": "juegos/gran-premio/index-QFbiW23N.js",
-   "tamano": 1347525,
-   "hash": "e17059ee0b05"
+   "tamano": 1353077,
+   "hash": "693e501d9fcb"
   },
   {
    "ruta": "juegos/gran-premio/kart_cruise_mid_loop-E9gzRWlQ.wav",
@@ -1045,83 +1045,83 @@
   },
   {
    "ruta": "juegos/gran-premio/track_spline-CaHHjEgR.json",
-   "tamano": 319816,
-   "hash": "e0145bb76182"
+   "tamano": 339576,
+   "hash": "4ea7e1bcdbb3"
   },
   {
    "ruta": "juegos/gran-premio-de-la-fe.html",
-   "tamano": 65925,
-   "hash": "93f2acc6e6c0"
+   "tamano": 66124,
+   "hash": "c7bcbb24672e"
   },
   {
    "ruta": "juegos/huyendo-del-pecado.html",
-   "tamano": 203367,
-   "hash": "bc5d8cdc6212"
+   "tamano": 206794,
+   "hash": "cac86d3475db"
   },
   {
    "ruta": "juegos/lib/camino-ext.js",
-   "tamano": 83717,
-   "hash": "81b2b762f837"
+   "tamano": 84400,
+   "hash": "94cef1ef0189"
   },
   {
    "ruta": "juegos/lib/demonios3d.js",
-   "tamano": 56922,
-   "hash": "9c63f17d7a46"
+   "tamano": 57701,
+   "hash": "b96a5441520e"
   },
   {
    "ruta": "juegos/lib/presbiterio3d.js",
-   "tamano": 37439,
-   "hash": "b1c8db6411c6"
+   "tamano": 37812,
+   "hash": "f68798ba6ef4"
   },
   {
    "ruta": "juegos/lib/red.js",
-   "tamano": 43752,
-   "hash": "efb20694e2c5"
+   "tamano": 44575,
+   "hash": "4e5f8830f38b"
   },
   {
    "ruta": "juegos/lib/sala.js",
-   "tamano": 19847,
-   "hash": "f1056c939aa3"
+   "tamano": 20126,
+   "hash": "97db5408380b"
   },
   {
    "ruta": "juegos/lib/santos-jovenes.js",
-   "tamano": 21120,
-   "hash": "4b0947a4836e"
+   "tamano": 21337,
+   "hash": "79f7f1f8afc3"
   },
   {
    "ruta": "juegos/lib/santos3d.js",
-   "tamano": 39872,
-   "hash": "17d542d2102f"
+   "tamano": 40559,
+   "hash": "477c8303cfe6"
   },
   {
    "ruta": "juegos/lib/sonido.js",
-   "tamano": 22869,
-   "hash": "5968322bd7d3"
+   "tamano": 23169,
+   "hash": "e25d17b86db6"
   },
   {
    "ruta": "juegos/lib/three.module.min.js",
-   "tamano": 687458,
-   "hash": "002ea1ddda2c"
+   "tamano": 687464,
+   "hash": "bb65fb011539"
   },
   {
    "ruta": "juegos/luz-contra-el-pecado.html",
-   "tamano": 324004,
-   "hash": "d49839307399"
+   "tamano": 328618,
+   "hash": "216a1eae7bf1"
   },
   {
    "ruta": "juegos/memoria-santos.html",
-   "tamano": 47796,
-   "hash": "7d7adfb38556"
+   "tamano": 48349,
+   "hash": "096fa07ed65f"
   },
   {
    "ruta": "juegos/palabras-juma.html",
-   "tamano": 123007,
-   "hash": "d9931f841448"
+   "tamano": 123940,
+   "hash": "17dc68985c09"
   },
   {
    "ruta": "juegos/palabras-niveles.js",
-   "tamano": 162181,
-   "hash": "6f38f5f0ab8a"
+   "tamano": 162185,
+   "hash": "4f33a7f4bb33"
   },
   {
    "ruta": "juegos/personajes/allamano-accion.png",
@@ -1350,8 +1350,8 @@
   },
   {
    "ruta": "juegos/piano-juma.html",
-   "tamano": 43877,
-   "hash": "93b4ed544026"
+   "tamano": 58211,
+   "hash": "ff6212909cd6"
   },
   {
    "ruta": "juegos/portadas/angel.jpg",
@@ -1415,23 +1415,23 @@
   },
   {
    "ruta": "juegos/rueda-y-pinta.html",
-   "tamano": 45486,
-   "hash": "9e401485628b"
+   "tamano": 46019,
+   "hash": "a11c23b4cd08"
   },
   {
    "ruta": "juegos/sacristan.html",
-   "tamano": 127016,
-   "hash": "38eef7d59ca1"
+   "tamano": 128071,
+   "hash": "ac6be44940fd"
   },
   {
    "ruta": "manifest.webmanifest",
-   "tamano": 947,
-   "hash": "d49dbe008f59"
+   "tamano": 984,
+   "hash": "445f745ac42e"
   },
   {
    "ruta": "oraciones.json",
-   "tamano": 9887,
-   "hash": "67606a37bfdb"
+   "tamano": 10205,
+   "hash": "b3f9ee3e8e9f"
   },
   {
    "ruta": "video/v-baile.jpg",
