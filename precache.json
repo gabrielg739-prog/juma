@@ -1,7 +1,7 @@
 {
- "version": "ad0fd9d21ba4",
+ "version": "ddd162d3b50f",
  "recursos": "juma-recursos-v1",
- "tamano": 235475001,
+ "tamano": 235482776,
  "archivos": [
   {
    "ruta": "audio/cumpleanos.mp3",
@@ -1350,8 +1350,8 @@
   },
   {
    "ruta": "juegos/piano-juma.html",
-   "tamano": 58211,
-   "hash": "ff6212909cd6"
+   "tamano": 65986,
+   "hash": "58442736e7a3"
   },
   {
    "ruta": "juegos/portadas/angel.jpg",
