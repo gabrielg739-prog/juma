@@ -2234,6 +2234,7 @@ function formHtml() {
           ${inputHtml('nombres', 'Nombres *', 'text', 'given-name')}
           ${inputHtml('apellidos', 'Apellidos *', 'text', 'family-name')}
           ${inputHtml('cedula', 'Cédula de identidad *', 'text', '', '', 'Ej.: 12.345.678')}
+          ${inputHtml('nac', 'Fecha de nacimiento (opcional)', 'date', 'bday')}
           ${inputHtml('celular', 'Teléfono / Celular de contacto', 'tel', 'tel')}
         </div>
       `;
@@ -3164,12 +3165,24 @@ function getInternalNotifications() {
   const hoy = todayIso();
   const mmdd = hoy.slice(5);
 
-  // 1. Cumpleaños de hoy (del directorio de miembros)
+  // 1. Cumpleaños de hoy (registrados: directorio de miembros + planillas)
   const yaCumple = new Set();
-  const fuentes = (miembros || []).slice();
+  const fuentes = [];
+  const insIds = new Set();
   (allInscripciones || []).forEach((r) => {
-    const nac = String((r && ((r.datos && r.datos.nac) || r.nac)) || '');
-    if (/^\d{4}-\d{2}-\d{2}$/.test(nac)) fuentes.push({ uid: r.uid || r.id, nombre: r.nombre || ((r.datos && ((r.datos.nombres || '') + ' ' + (r.datos.apellidos || '')).trim()) || ''), cumple: nac.slice(5), sexo: r.sexo || (r.datos && r.datos.sexo) || '' });
+    if (!r) return;
+    const rid = r.uid || r.id;
+    if (rid) insIds.add(rid);
+    const nac = String((r.datos && r.datos.nac) || r.nac || '');
+    const rRol = userRole(r);
+    const esPart = !(rRol === 'visitante' || rRol === 'colaborador' || r.tipoRegistro === 'visitante' || (r.datos && r.datos.tipoRegistro === 'visitante'));
+    if (/^\d{4}-\d{2}-\d{2}$/.test(nac)) fuentes.push({ uid: rid, nombre: r.nombre || ((r.datos && ((r.datos.nombres || '') + ' ' + (r.datos.apellidos || '')).trim()) || ''), cumple: nac.slice(5), sexo: r.sexo || (r.datos && r.datos.sexo) || '', esParticipante: esPart });
+  });
+  (miembros || []).forEach((m) => {
+    if (!m || !m.uid || insIds.has(m.uid)) return;
+    const mRol = userRole(m);
+    const esPart = mRol !== 'visitante' && mRol !== 'colaborador' && !(allInscripciones && allInscripciones.length);
+    fuentes.push(Object.assign({}, m, { esParticipante: esPart }));
   });
   fuentes.forEach((p) => {
     if (!p || !p.uid || p.cumple !== mmdd || p.uid === miUid() || yaCumple.has(p.uid)) return;
@@ -3180,8 +3193,8 @@ function getInternalNotifications() {
       icon: 'cake',
       iconBg: '#FEF3C7',
       iconColor: '#92400E',
-      title: isF ? '¡Cumpleaños de una hermana misionera!' : '¡Cumpleaños de un hermano misionero!',
-      body: `Hoy <b>${esc(p.nombre)}</b> está de cumpleaños. ¡Felicítale en su día!`,
+      title: p.esParticipante ? (isF ? '¡Cumpleaños de una hermana misionera!' : '¡Cumpleaños de un hermano misionero!') : '¡Cumpleaños de un registrado en JUMA!',
+      body: `Hoy <b>${esc(p.nombre)}</b> está de cumpleaños${p.esParticipante ? '' : ' <i>(No participante)</i>'}. ¡Felicítale en su día!`,
       time: 'Hoy',
       action: { type: 'dm', uid: p.uid, icon: 'msg', label: 'Felicitar por chat' }
     });
@@ -3574,66 +3587,6 @@ function renderJuegosView() {
     <h1 class="h-display h-lg">Juegos para compartir</h1>
     <p class="body" style="max-width:56ch;margin:10px 0 28px">Juega, aprende de la fe y de la misión, y suma puntos misioneros que aparecen en tu perfil.</p>
     <div class="lib-grid">
-      <article class="lib-card">
-        <div class="lib-cover con-img" style="--bk:#1F4FB0;background-image:url(juegos/portadas/camino.jpg)" role="img" aria-label="Portada de Camino del misionero"><b>Camino del misionero</b></div>
-        <div class="lib-info"><h2>Camino del misionero</h2><small>Aventura en 3D · 8 rutas · 3 dificultades</small><p>Aventura en 3D con 8 rutas, 64 personajes, 3 dificultades, doble salto, estrellas de gracia y discernimiento.</p>
-        <button type="button" class="btn btn-primary btn-sm" data-jugar-juego="juegos/camino-del-misionero.html">${ic('gamepad')}Jugar</button></div>
-      </article>
-      <article class="lib-card">
-        <div class="lib-cover con-img" style="--bk:#6A3A10;background-image:url(juegos/portadas/sacristan.jpg)" role="img" aria-label="Portada de Sacristán"><b>Sacristán</b></div>
-        <div class="lib-info"><h2>Sacristán</h2><small>La Misa y la misión · 20 Misas · rol de monaguillo</small><p>Prepara el altar, elige el color litúrgico y sirve como monaguillo en 20 Misas en 3D.</p>
-        <button type="button" class="btn btn-primary btn-sm" data-jugar-juego="juegos/sacristan.html">${ic('gamepad')}Jugar</button></div>
-      </article>
-      <article class="lib-card">
-        <div class="lib-cover con-img" style="--bk:#5A2A8E;background-image:url(juegos/portadas/bloques.jpg)" role="img" aria-label="Portada de Bloques de fe"><b>Bloques de fe</b></div>
-        <div class="lib-info"><h2>Bloques de fe</h2><small>Bloques · ¡Nuevo!</small><p>Encaja bloques, despeja filas y columnas, descubre versículos palabra por palabra y sube de rango.</p>
-        <button type="button" class="btn btn-primary btn-sm" data-jugar-juego="juegos/bloques-de-fe.html">${ic('gamepad')}Jugar</button></div>
-      </article>
-      <article class="lib-card">
-        <div class="lib-cover con-img" style="--bk:#0A235C;background-image:url(juegos/portadas/palabras.jpg)" role="img" aria-label="Portada de Palabras JUMA"><b>Palabras JUMA</b></div>
-        <div class="lib-info"><h2>Palabras JUMA</h2><small>Crucigrama y rueda de letras · 500 niveles · ¡Nuevo!</small><p>Forma palabras de la Biblia y la fe, completa crucigramas y arma cuadros de santos.</p>
-        <button type="button" class="btn btn-primary btn-sm" data-jugar-juego="juegos/palabras-juma.html">${ic('gamepad')}Jugar</button></div>
-      </article>
-      <article class="lib-card">
-        <div class="lib-cover con-img" style="--bk:#4A2A6E;background-image:url(juegos/portadas/memoria.jpg)" role="img" aria-label="Portada de Memoria de santos"><b>Memoria de santos</b></div>
-        <div class="lib-info"><h2>Memoria de santos</h2><small>Juego de memoria · 215 niveles · santos jóvenes · ¡Nuevo!</small><p>Encuentra parejas de santos jóvenes y símbolos de la fe en 215 niveles de memoria.</p>
-        <button type="button" class="btn btn-primary btn-sm" data-jugar-juego="juegos/memoria-santos.html">${ic('gamepad')}Jugar</button></div>
-      </article>
-      <article class="lib-card">
-        <div class="lib-cover con-img" style="--bk:#7A2E5C;background-image:url(juegos/portadas/cuentas.jpg)" role="img" aria-label="Portada de Cuentas de gracia"><b>Cuentas de gracia</b></div>
-        <div class="lib-info"><h2>Cuentas de gracia</h2><small>Tres en línea · símbolos de la fe</small><p>Une tres símbolos de la fe en línea y crea bendiciones especiales en 40 niveles.</p>
-        <button type="button" class="btn btn-primary btn-sm" data-jugar-juego="juegos/cuentas-de-gracia.html">${ic('gamepad')}Jugar</button></div>
-      </article>
-      <article class="lib-card">
-        <div class="lib-cover con-img" style="--bk:#2A1640;background-image:url(juegos/portadas/luz.jpg)" role="img" aria-label="Portada de Luz contra el pecado"><b>Luz contra el pecado</b></div>
-        <div class="lib-info"><h2>Luz contra el pecado</h2><small>Acción en primera persona · San José Allamano · con amigos</small><p>Acción en primera persona con cuatro armas de fe contra los siete pecados capitales.</p>
-        <button type="button" class="btn btn-primary btn-sm" data-jugar-juego="juegos/luz-contra-el-pecado.html">${ic('gamepad')}Jugar</button></div>
-      </article>
-      <article class="lib-card">
-        <div class="lib-cover con-img" style="--bk:#3B2A5E;background-image:url(juegos/portadas/huyendo.jpg)" role="img" aria-label="Portada de Huyendo del pecado"><b>Huyendo del pecado</b></div>
-        <div class="lib-info"><h2>Huyendo del pecado</h2><small>Edición Navidad · 6 corredores · patinetas · ¡Nuevo!</small><p>Corre bajo la nieve con los santos y Santa Claus, huye del Grinch, compra patinetas y recoge la gracia.</p>
-        <button type="button" class="btn btn-primary btn-sm" data-jugar-juego="juegos/huyendo-del-pecado.html">${ic('gamepad')}Jugar</button></div>
-      </article>
-      <article class="lib-card">
-        <div class="lib-cover con-img" style="--bk:#17675C;background-image:url(juegos/portadas/rueda.jpg)" role="img" aria-label="Portada de Rueda y pinta"><b>Rueda y pinta</b></div>
-        <div class="lib-info"><h2>Rueda y pinta</h2><small>Puzle de caminos · 260 niveles · ¡Nuevo!</small><p>Desliza la esfera y pinta todo el camino con los menos movimientos posibles.</p>
-        <button type="button" class="btn btn-primary btn-sm" data-jugar-juego="juegos/rueda-y-pinta.html">${ic('gamepad')}Jugar</button></div>
-      </article>
-      <article class="lib-card">
-        <div class="lib-cover con-img" style="--bk:#3A1F5A;background-image:url(juegos/portadas/granpremio.jpg)" role="img" aria-label="Portada de Gran Premio de la Fe"><b>Gran Premio de la Fe</b></div>
-        <div class="lib-info"><h2>Gran Premio de la Fe</h2><small>Carreras en 3D · poderes · santos al volante · con amigos · ¡Nuevo!</small><p>Carreras 3D con santos al volante, poderes especiales, siete mundos, cinco copas y modo con amigos.</p>
-        <button type="button" class="btn btn-primary btn-sm" data-jugar-juego="juegos/gran-premio-de-la-fe.html">${ic('gamepad')}Jugar</button></div>
-      </article>
-      <article class="lib-card">
-        <div class="lib-cover con-img" style="--bk:#3D7BC9;background-image:url(juegos/portadas/angel.jpg)" role="img" aria-label="Portada de Ángel que vuela"><b>Ángel que vuela</b></div>
-        <div class="lib-info"><h2>Ángel que vuela</h2><small>Vuelo de un toque · ¡Nuevo!</small><p>Vuela con tu ángel de la guarda, esquiva columnas y recoge gracias doradas.</p>
-        <button type="button" class="btn btn-primary btn-sm" data-jugar-juego="juegos/angel-que-vuela.html">${ic('gamepad')}Jugar</button></div>
-      </article>
-      <article class="lib-card">
-        <div class="lib-cover con-img" style="--bk:#0A235C;background-image:url(juegos/portadas/piano.jpg)" role="img" aria-label="Portada de Piano Tiles JUMA"><b>Piano Tiles JUMA</b></div>
-        <div class="lib-info"><h2>Piano Tiles JUMA</h2><small>Ritmo musical · 20 canciones · ¡Nuevo!</small><p>Toca las teclas al ritmo real de Hakuna, Siervas, Athenas, Alfareros, Son By Four y aguinaldos.</p>
-        <button type="button" class="btn btn-primary btn-sm" data-jugar-juego="juegos/piano-juma.html">${ic('gamepad')}Jugar</button></div>
-      </article>
       <article class="lib-card lib-soon"><div class="lib-cover lib-cover-empty" aria-hidden="true">${ic('gamepad')}</div><div class="lib-info"><h2>Próximamente</h2><p>Aquí aparecerán nuevos juegos.</p></div></article>
     </div></div>`;
 }
@@ -5074,8 +5027,8 @@ function chatModalHtml() {
           ${cumples.length ? `<div style="display:flex;flex-direction:column;gap:8px">${cumples.map((c) => `
             <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;background:#FFFDF5;border-radius:10px;border:1px solid #FDE68A">
               <div>
-                <b style="font-size:14px;color:var(--ink)">${esc(c.nombre)}</b>
-                <div style="font-size:12px;color:var(--muted)">${c.esHoy ? '🎉 ¡HOY ES SU CUMPLEAÑOS!' : (c.esManana ? 'Mañana ' : '') + c.dia + ' de ' + c.mesNombre}</div>
+                <b style="font-size:14px;color:var(--ink)">${esc(c.nombre)} ${c.esParticipante === false ? '<span style="display:inline-block;padding:1px 7px;border-radius:99px;font-size:10.5px;font-weight:800;background:#FEF3C7;color:#92400E;border:1px solid #F59E0B;vertical-align:middle;margin-left:4px">No participante</span>' : ''}</b>
+                <div style="font-size:12px;color:var(--muted)">${c.esHoy ? '🎉 ¡HOY ES SU CUMPLEAÑOS!' : (c.esManana ? 'Mañana ' : '') + c.dia + ' de ' + c.mesNombre} · ${esc(c.rolTxt)}</div>
               </div>
               ${c.waUrl ? `<a class="btn btn-soft btn-sm" target="_blank" rel="noopener" href="${esc(c.waUrl)}" style="min-height:34px;padding:0 10px;font-size:12.5px">${ic('share')}Felicitar</a>` : (c.id && !c.isExtra && c.id !== myUid ? `<button type="button" class="btn btn-soft btn-sm" data-open-dm="${esc(c.id)}" style="min-height:34px;padding:0 10px;font-size:12.5px">${ic('msg')}Felicitar</button>` : '')}
             </div>`).join('')}</div>` : `<p style="margin:0;font-size:13px;color:var(--muted)">No hay cumpleaños en los próximos 7 días.</p>`}
@@ -6204,14 +6157,22 @@ function getCumpleanosList(src = dr) {
   const todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const curY = todayMid.getFullYear();
   const out = [];
+  const seenIds = new Set();
+  const seenNames = new Set();
+  const normNom = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 
-  const addEntry = ({ id, nombre, nac, celular, rolTxt, foto, isExtra, extraIdx }) => {
+  const addEntry = ({ id, nombre, nac, celular, rolTxt, foto, isExtra, extraIdx, esParticipante }) => {
     const m = String(nac || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
     if (!m) return;
     const yNac = parseInt(m[1], 10);
     const mesIdx = parseInt(m[2], 10) - 1;
     const dia = parseInt(m[3], 10);
     if (mesIdx < 0 || mesIdx > 11 || dia < 1 || dia > 31) return;
+
+    const uidKey = id ? String(id) : '';
+    const nomKey = normNom(nombre);
+    if (uidKey && !isExtra) seenIds.add(uidKey);
+    if (nomKey && !isExtra) seenNames.add(nomKey);
 
     let nextBday = new Date(curY, mesIdx, dia);
     if (nextBday < todayMid) nextBday = new Date(curY + 1, mesIdx, dia);
@@ -6242,6 +6203,7 @@ function getCumpleanosList(src = dr) {
       esManana: diasFaltan === 1,
       celular: celular || '',
       rolTxt: rolTxt || 'Participante',
+      esParticipante: esParticipante !== false,
       foto: foto || '',
       waUrl,
       gcalUrl,
@@ -6250,38 +6212,62 @@ function getCumpleanosList(src = dr) {
     });
   };
 
-  /* Los miembros sin permisos no ven planillas: usan el directorio (solo día y mes, sin año ni teléfono) */
-  if (!allInscripciones.length && (miembros || []).length) {
-    miembros.forEach((x) => {
-      if (!x || !/^\d{2}-\d{2}$/.test(String(x.cumple || ''))) return;
-      addEntry({ id: x.uid, nombre: x.nombre || 'Misionero JUMA', nac: '1900-' + x.cumple, celular: '', rolTxt: roleLabel(userRole(x)), foto: x.foto || '', isExtra: false });
-    });
-  }
+  /* 1. Todas las planillas cargadas (participantes, coordinadores, asesores Y visitantes/colaboradores) */
   allInscripciones.forEach((x) => {
     const d = x.datos || {};
     const nac = d.nac || x.nac || '';
     if (!nac) return;
     const nom = x.nombre || ((d.nombres || '') + ' ' + (d.apellidos || '')).trim() || 'Sin nombre';
+    const rol = coordUI() ? rolEtiqueta(x) : userRole(x);
+    const esVis = rol === 'visitante' || rol === 'colaborador' || x.tipoRegistro === 'visitante' || d.tipoRegistro === 'visitante';
+    const rolDisplay = esVis && (x.categoriaVisitante || d.categoriaVisitante) ? (x.categoriaVisitante || d.categoriaVisitante) : roleLabel(rol);
     addEntry({
       id: x.id || x.uid,
       nombre: nom,
       nac,
       celular: x.celular || d.celular || '',
-      rolTxt: roleLabel(coordUI() ? rolEtiqueta(x) : userRole(x)),
+      rolTxt: rolDisplay,
+      esParticipante: !esVis,
       foto: x.foto || d.foto || '',
       isExtra: false
     });
   });
 
+  /* 2. También incluir a TODOS los usuarios registrados en el directorio (miembros) que aún no estén arriba */
+  const hasFullIns = (allInscripciones || []).length > 0;
+  (miembros || []).forEach((x) => {
+    if (!x || !/^\d{2}-\d{2}$/.test(String(x.cumple || ''))) return;
+    const uidM = String(x.uid || x.id || '');
+    const nomM = x.nombre || 'Registrado JUMA';
+    if ((uidM && seenIds.has(uidM)) || seenNames.has(normNom(nomM))) return;
+    const rM = userRole(x);
+    const esNoPart = rM === 'visitante' || rM === 'colaborador' || (hasFullIns && !seenIds.has(uidM));
+    const rolDisplay = esNoPart && !['visitante', 'colaborador'].includes(rM) ? 'Registrado (sin planilla)' : roleLabel(rM);
+    addEntry({
+      id: uidM,
+      nombre: nomM,
+      nac: '1900-' + x.cumple,
+      celular: '',
+      rolTxt: rolDisplay,
+      esParticipante: !esNoPart,
+      foto: x.foto || '',
+      isExtra: false
+    });
+  });
+
+  /* 3. Cumpleaños agregados manualmente (Sacerdotes, Hermanas, Asesores, Jóvenes sin planilla) */
   const extras = ((src && src.cumpleanosExtra) || (cfg && cfg.cumpleanosExtra) || []);
   extras.forEach((ex, idx) => {
     if (!ex || !ex.nombre || !ex.nac) return;
+    const rStr = String(ex.rol || 'Registrado JUMA');
+    const esPart = /\b(participante|coordinador)\b/i.test(rStr);
     addEntry({
       id: 'extra-' + idx,
       nombre: ex.nombre,
       nac: ex.nac,
       celular: ex.celular || '',
-      rolTxt: ex.rol || 'Miembro JUMA',
+      rolTxt: rStr,
+      esParticipante: esPart,
       foto: '',
       isExtra: true,
       extraIdx: idx
@@ -7116,7 +7102,7 @@ function editorBody() {
     const cumpleBanner = proxCumples.length ? `<div style="margin-bottom:16px;padding:14px 18px;border-radius:14px;background:linear-gradient(90deg,#FFF8E1 0%,#E8F1FF 100%);border:1.5px solid #F5C518;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
       <div>
         <b style="font-size:15px;color:#5C4300">🎂 ${proxCumples.some((c) => c.esHoy) ? '¡Hoy estamos de cumpleaños en JUMA!' : 'Cumpleaños de esta semana en JUMA:'}</b>
-        <div style="font-size:13.5px;color:var(--navy);margin-top:3px">${proxCumples.map((c) => `<b>${esc(c.nombre)}</b> (${c.esHoy ? '🎉 ¡HOY!' : (c.esManana ? 'Mañana ' : '') + c.dia + ' de ' + c.mesNombre})`).join(' · ')}</div>
+        <div style="font-size:13.5px;color:var(--navy);margin-top:3px">${proxCumples.map((c) => `<b>${esc(c.nombre)}</b>${c.esParticipante === false ? ' <span style="font-size:11px;padding:1px 6px;border-radius:99px;background:#FEF3C7;color:#92400E;font-weight:800">No participante</span>' : ''} (${c.esHoy ? '🎉 ¡HOY!' : (c.esManana ? 'Mañana ' : '') + c.dia + ' de ' + c.mesNombre})`).join(' · ')}</div>
       </div>
       <button type="button" class="btn btn-blue btn-sm" data-tab="cum">${ic('cake')}Abrir Calendario de Cumpleaños</button>
     </div>` : '';
@@ -7287,7 +7273,9 @@ function editorBody() {
     for (let i = 0; i < 12; i++) monthOrder.push((curMonth + i) % 12);
     const monthsToShow = cumpleMesFilter === 'todos' ? monthOrder : [parseInt(cumpleMesFilter, 10)];
 
-    return `<p class="ehint"><b>🎂 Calendario Privado de Cumpleaños (Exclusivo Coordinadores y Cuenta Maestra):</b> Este calendario toma automáticamente las fechas de nacimiento de todas las planillas registradas en la App y te avisa quién cumple años hoy o próximamente para felicitarlo por WhatsApp o agendar recordatorio.</p>
+    const totalPartCum = cumples.filter((c) => c.esParticipante !== false).length;
+    const totalNoPartCum = cumples.length - totalPartCum;
+    return `<p class="ehint"><b>🎂 Calendario Privado de Cumpleaños (Exclusivo Coordinadores y Cuenta Maestra):</b> Este calendario reúne automáticamente las fechas de nacimiento de <b>todos los registrados en la App</b> (participantes y también visitantes, colaboradores o cuentas registradas indicando claramente cuando no son participantes).<br><span style="display:inline-flex;flex-wrap:wrap;gap:6px;margin-top:6px"><span style="padding:2px 9px;border-radius:99px;background:#E4F5EA;color:#14532D;font-size:12px;font-weight:800">● Participantes: ${totalPartCum}</span><span style="padding:2px 9px;border-radius:99px;background:#FEF3C7;color:#92400E;font-size:12px;font-weight:800">⚠ No participantes / otros registrados: ${totalNoPartCum}</span></span></p>
       <div style="padding:18px 20px;border-radius:16px;background:#fff;border:2px solid var(--royal);margin-bottom:18px">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
           <div>
@@ -7314,6 +7302,7 @@ function editorBody() {
               </div>
               <div style="min-width:0;flex:1">
                 <span style="display:inline-block;padding:2px 8px;border-radius:99px;font-size:11.5px;font-weight:800;background:${c.esHoy ? '#F5C518;color:#061536' : '#8EC9FF;color:#061536'}">${c.esHoy ? '🎉 ¡CUMPLE HOY!' : (c.esManana ? '⏰ ¡MAÑANA!' : 'En ' + c.diasFaltan + ' días')}</span>
+                ${c.esParticipante === false ? '<span style="display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:800;background:#FEF3C7;color:#78350F;margin-left:4px">No participante</span>' : ''}
                 <b style="display:block;font-size:15.5px;color:#fff;margin-top:2px">${esc(c.nombre)}</b>
                 <span style="font-size:12.5px;color:#DCE7F8">📅 ${c.dia} de ${esc(c.mesNombre)}${c.edadCumple ? ' · Cumple ' + c.edadCumple + ' años' : ''} · ${esc(c.rolTxt)}</span>
               </div>
@@ -7355,7 +7344,7 @@ function editorBody() {
                   </div>
                   <div style="min-width:0">
                     <b style="display:block;font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.nombre)} ${c.esHoy ? '🎉' : ''}</b>
-                    <span style="font-size:12px;color:var(--muted)">${esc(c.rolTxt)}${c.edadCumple ? ' · ' + c.edadCumple + ' años' : ''}</span>
+                    <span style="font-size:12px;color:var(--muted)">${esc(c.rolTxt)}${c.edadCumple ? ' · ' + c.edadCumple + ' años' : ''} ${c.esParticipante === false ? '<span style="display:inline-block;padding:1px 7px;border-radius:99px;font-size:10.5px;font-weight:800;background:#FEF3C7;color:#92400E;border:1px solid #F59E0B;margin-left:4px">No participante</span>' : ''}</span>
                   </div>
                 </div>
                 <div style="display:flex;gap:4px;flex:0 0 auto">
@@ -8078,10 +8067,19 @@ document.addEventListener('click', (e) => {
 .jchat,.jchat-btn{font-family:var(--body,'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif)}
 .jchat *{font-family:inherit}
 .jchat-head b{font-family:var(--display,'Big Shoulders Display',sans-serif);font-size:20px;letter-spacing:.01em;text-transform:uppercase;line-height:1}
-.jchat-btn{position:fixed;left:16px;bottom:16px;z-index:41;display:flex;align-items:center;gap:10px;padding:6px 18px 6px 6px;border:0;border-radius:999px;background:#fff;color:var(--navy);font-weight:800;font-size:15px;box-shadow:0 14px 30px -10px rgba(6,21,54,.55);cursor:pointer;transition:transform 160ms cubic-bezier(0.23,1,0.32,1)}
+.jfab-wrap{position:fixed;left:16px;bottom:16px;z-index:41;display:inline-flex;align-items:center;touch-action:none;user-select:none;-webkit-user-select:none}
+.jfab-wrap.has-pos{right:auto;bottom:auto;transition:left 260ms cubic-bezier(0.22,1,0.36,1),top 260ms cubic-bezier(0.22,1,0.36,1)}
+.jfab-wrap.is-dragging{transition:none!important}
+.jfab-wrap.is-dragging .jchat-btn{transform:scale(1.06);box-shadow:0 20px 40px -10px rgba(6,21,54,.68);cursor:grabbing}
+.jchat-btn{position:relative;display:flex;align-items:center;gap:10px;padding:6px 18px 6px 6px;border:0;border-radius:999px;background:#fff;color:var(--navy);font-weight:800;font-size:15px;box-shadow:0 14px 30px -10px rgba(6,21,54,.55);cursor:grab;transition:transform 160ms cubic-bezier(0.23,1,0.32,1),box-shadow 160ms ease}
 .jchat-btn:active{transform:scale(.97)}
-.jchat-btn img{width:48px;height:48px;border-radius:50%;display:block;box-shadow:0 0 0 2px #8EC9FF}
-.jchat-btn .dot{position:absolute;left:44px;top:6px;width:12px;height:12px;border-radius:50%;background:#17824A;border:2px solid #fff}
+.jchat-btn img{width:48px;height:48px;border-radius:50%;display:block;box-shadow:0 0 0 2px #8EC9FF;pointer-events:none}
+.jchat-btn .dot{position:absolute;left:44px;top:6px;width:12px;height:12px;border-radius:50%;background:#17824A;border:2px solid #fff;pointer-events:none}
+.jchat-min{position:absolute;top:-5px;right:-4px;width:22px;height:22px;border-radius:50%;border:1.5px solid #D3DEF0;background:#fff;color:#3A4F75;font-size:13px;font-weight:900;line-height:1;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 10px rgba(6,21,54,.28);padding:0;transition:background-color .15s ease,color .15s ease,transform .15s ease;z-index:2}
+.jfab-wrap.on-right .jchat-min{right:auto;left:-4px}
+.jchat-min:hover{background:#FEE2E2;color:#B91C1C;border-color:#FCA5A5;transform:scale(1.08)}
+.jchat-min:active{transform:scale(.92)}
+#btn-top-joriel{color:var(--royal,#2452C8)}
 .jchat{position:fixed;left:16px;bottom:16px;z-index:70;width:min(380px,calc(100vw - 32px));height:min(600px,calc(100dvh - 32px));display:flex;flex-direction:column;background:var(--paper,#F6F9FE);border-radius:20px;overflow:hidden;box-shadow:0 30px 60px -20px rgba(6,21,54,.6);transform-origin:bottom left;animation:jchatIn 220ms cubic-bezier(0.23,1,0.32,1) both}
 @keyframes jchatIn{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:none}}
 .jchat-head{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;background:var(--navy,#061536);color:#fff}
@@ -8124,9 +8122,10 @@ document.addEventListener('click', (e) => {
 .jhello-x .ic{width:18px;height:18px}
 @media (prefers-reduced-motion:reduce){.jhello{animation:none}.jchat{animation:none}.jtyping i{animation:none;opacity:.6}}
 /* Diseño v2: en computadora, a la derecha del menú lateral; en el teléfono, encima de la barra inferior y el chat ocupa casi toda la pantalla */
-@media (min-width:1024px){.jchat-btn,.jhello,.jchat{left:calc(var(--side-w,264px) + 16px)}}
+@media (min-width:1024px){.jfab-wrap:not(.has-pos),.jhello,.jchat{left:calc(var(--side-w,264px) + 16px)}}
 @media (max-width:640px){
-.jchat-btn{bottom:calc(var(--tab-h,64px) + 12px + env(safe-area-inset-bottom));padding:5px;border-radius:50%}
+.jfab-wrap:not(.has-pos){bottom:calc(var(--tab-h,64px) + 12px + env(safe-area-inset-bottom))}
+.jchat-btn{padding:5px;border-radius:50%}
 .jchat-btn span.t{display:none}
 .jhello{bottom:calc(var(--tab-h,64px) + 76px + env(safe-area-inset-bottom))}
 .jchat{left:0;right:0;bottom:0;width:100%;height:calc(100dvh - 40px);border-radius:20px 20px 0 0;transform-origin:bottom center}
@@ -9084,11 +9083,139 @@ document.addEventListener('click', (e) => {
     if (typeof advMapOpen !== 'undefined') advMapOpen = false;
     switchSection('adviento');
   }
+  const J_HIDE_KEY = 'juma-joriel-hidden';
+  const J_POS_KEY = 'juma-joriel-pos';
+  const topJorielBtn = document.getElementById('btn-top-joriel');
+
+  const wrap = document.createElement('div');
+  wrap.className = 'jfab-wrap';
   const btn = document.createElement('button');
   btn.type = 'button'; btn.className = 'jchat-btn'; btn.setAttribute('aria-label', 'Hablar con Joriel, el asistente de JUMA');
   btn.innerHTML = `<img src="${AV}" alt=""><i class="dot" aria-hidden="true"></i><span class="t">Joriel</span>`;
-  document.body.appendChild(btn);
+  const minBtn = document.createElement('button');
+  minBtn.type = 'button'; minBtn.className = 'jchat-min';
+  minBtn.setAttribute('aria-label', 'Quitar ventana flotante de Joriel');
+  minBtn.setAttribute('title', 'Mover Joriel junto a Amigos');
+  minBtn.textContent = '×';
+  wrap.appendChild(btn);
+  wrap.appendChild(minBtn);
+  document.body.appendChild(wrap);
+
   let box = null, log = null, first = true, streamTimer = 0;
+  let suppressOpenUntil = 0;
+
+  function isJorielHidden() {
+    try { return localStorage.getItem(J_HIDE_KEY) === '1'; } catch (e) { return false; }
+  }
+  function getJorielBounds() {
+    const ww = window.innerWidth || 360;
+    const wh = window.innerHeight || 640;
+    const rect = wrap.getBoundingClientRect();
+    const w = rect.width || (ww <= 640 ? 58 : 132);
+    const h = rect.height || 58;
+    const minLeft = ww >= 1024 ? 276 : 12;
+    const maxLeft = Math.max(minLeft, ww - w - 12);
+    const minTop = 66;
+    const bottomReserve = ww <= 640 ? 80 : 14;
+    const maxTop = Math.max(minTop, wh - h - bottomReserve);
+    return { ww, wh, w, h, minLeft, maxLeft, minTop, maxTop };
+  }
+  function applySavedPos() {
+    let savedPos = null;
+    try { savedPos = JSON.parse(localStorage.getItem(J_POS_KEY) || 'null'); } catch (e) {}
+    if (!savedPos || (savedPos.side !== 'left' && savedPos.side !== 'right')) {
+      wrap.classList.remove('has-pos', 'on-right');
+      wrap.style.left = ''; wrap.style.top = '';
+      return;
+    }
+    wrap.classList.add('has-pos');
+    const b = getJorielBounds();
+    const x = savedPos.side === 'right' ? b.maxLeft : b.minLeft;
+    const ySpan = Math.max(1, b.maxTop - b.minTop);
+    const y = Math.round(b.minTop + Math.max(0, Math.min(1, Number(savedPos.yPct) || 0.82)) * ySpan);
+    wrap.classList.toggle('on-right', savedPos.side === 'right');
+    wrap.style.left = x + 'px';
+    wrap.style.top = Math.max(b.minTop, Math.min(b.maxTop, y)) + 'px';
+  }
+  function syncJorielDockUI() {
+    const hidden = isJorielHidden();
+    const chatOpen = !!(box && box.style.display !== 'none');
+    wrap.style.display = (hidden || chatOpen) ? 'none' : '';
+    if (topJorielBtn) topJorielBtn.classList.toggle('hide', !hidden);
+    if (!hidden && !chatOpen) applySavedPos();
+  }
+  function hideJorielToTopbar() {
+    try { localStorage.setItem(J_HIDE_KEY, '1'); } catch (e) {}
+    hideHello();
+    if (box && box.style.display !== 'none') box.style.display = 'none';
+    syncJorielDockUI();
+    if (topJorielBtn && !reduced() && topJorielBtn.animate) {
+      topJorielBtn.animate([{ transform: 'scale(0.65)', opacity: 0.4 }, { transform: 'scale(1)', opacity: 1 }], { duration: 220, easing: 'cubic-bezier(0.22,1,0.36,1)' });
+    }
+  }
+  function restoreJorielFromTopbar() {
+    try { localStorage.removeItem(J_HIDE_KEY); } catch (e) {}
+    syncJorielDockUI();
+    if (!reduced() && wrap.animate) {
+      wrap.animate([{ transform: 'scale(0.7)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 240, easing: 'cubic-bezier(0.22,1,0.36,1)' });
+    }
+  }
+
+  minBtn.addEventListener('click', (e) => { e.stopPropagation(); hideJorielToTopbar(); });
+  if (topJorielBtn) topJorielBtn.addEventListener('click', (e) => { e.preventDefault(); restoreJorielFromTopbar(); });
+
+  // Arrastre tipo burbuja de WhatsApp / Messenger con anclaje suave al borde
+  let jDrag = null;
+  wrap.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('.jchat-min')) return;
+    if (e.button && e.button !== 0) return;
+    const rect = wrap.getBoundingClientRect();
+    jDrag = { id: e.pointerId, startX: e.clientX, startY: e.clientY, startLeft: rect.left, startTop: rect.top, curLeft: rect.left, curTop: rect.top, moved: false };
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!jDrag || e.pointerId !== jDrag.id) return;
+    const dx = e.clientX - jDrag.startX;
+    const dy = e.clientY - jDrag.startY;
+    if (!jDrag.moved && Math.hypot(dx, dy) > 6) {
+      jDrag.moved = true;
+      wrap.classList.add('has-pos', 'is-dragging');
+      try { wrap.setPointerCapture(e.pointerId); } catch (err) {}
+    }
+    if (!jDrag.moved) return;
+    e.preventDefault();
+    const b = getJorielBounds();
+    const nx = Math.max(8, Math.min(b.ww - b.w - 8, jDrag.startLeft + dx));
+    const ny = Math.max(b.minTop, Math.min(b.maxTop, jDrag.startTop + dy));
+    jDrag.curLeft = nx;
+    jDrag.curTop = ny;
+    wrap.style.left = Math.round(nx) + 'px';
+    wrap.style.top = Math.round(ny) + 'px';
+    wrap.classList.toggle('on-right', (nx + b.w / 2) >= b.ww / 2);
+  }, { passive: false });
+  function endJorielDrag(e) {
+    if (!jDrag || (e.pointerId !== undefined && e.pointerId !== jDrag.id)) return;
+    const curLeft = jDrag.curLeft;
+    const curTop = jDrag.curTop;
+    const moved = jDrag.moved;
+    jDrag = null;
+    if (!moved) { wrap.classList.remove('is-dragging'); return; }
+    void wrap.offsetWidth; // confirma posición actual antes de reactivar la transición de anclaje
+    wrap.classList.remove('is-dragging');
+    suppressOpenUntil = Date.now() + 260;
+    const b = getJorielBounds();
+    const side = (curLeft + b.w / 2) >= b.ww / 2 ? 'right' : 'left';
+    const snapX = side === 'right' ? b.maxLeft : b.minLeft;
+    const clampedY = Math.max(b.minTop, Math.min(b.maxTop, curTop));
+    const yPct = (clampedY - b.minTop) / Math.max(1, b.maxTop - b.minTop);
+    wrap.classList.toggle('on-right', side === 'right');
+    wrap.style.left = Math.round(snapX) + 'px';
+    wrap.style.top = Math.round(clampedY) + 'px';
+    try { localStorage.setItem(J_POS_KEY, JSON.stringify({ side, yPct: +yPct.toFixed(4) })); } catch (err) {}
+  }
+  window.addEventListener('pointerup', endJorielDrag);
+  window.addEventListener('pointercancel', endJorielDrag);
+  window.addEventListener('resize', () => { if (!isJorielHidden()) applySavedPos(); });
+  syncJorielDockUI();
 
   function add(html, me) {
     const m = document.createElement('div'); m.className = 'jmsg' + (me ? ' me' : '');
@@ -9154,11 +9281,11 @@ document.addEventListener('click', (e) => {
   }
   function ask(q) { q = String(q || '').trim(); if (!q) return; add(esc(q), true); reply(q); }
   function open() {
-    if (box) { box.style.display = ''; btn.style.display = 'none'; setTimeout(() => { try { box.querySelector('input').focus({ preventScroll: true }); } catch (e) {} }, 50); return; }
+    if (box) { box.style.display = ''; syncJorielDockUI(); setTimeout(() => { try { box.querySelector('input').focus({ preventScroll: true }); } catch (e) {} }, 50); return; }
     const nnP = (window.JORIEL_NN && window.JORIEL_NN.params) ? (window.JORIEL_NN.params / 1e6).toFixed(1) : '34.0';
     box = document.createElement('section'); box.className = 'jchat'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Joriel, asistente de JUMA');
     box.innerHTML = `<div class="jchat-head"><img src="${AV}" alt=""><div><b>Joriel</b><small id="jchat-sub">Asistente Virtual · ${nnP}M parámetros + Motor JUMA</small></div><button type="button" class="jchat-x" aria-label="Cerrar">${ic('x')}</button></div><div class="jchat-log" aria-live="polite"></div><div class="jchips">${CHIPS.map((c) => `<button type="button">${esc(c)}</button>`).join('')}</div><form><label for="jchat-in" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Escribe tu pregunta</label><input id="jchat-in" type="text" autocomplete="off" placeholder="Pídeme cuentas, chistes, el Evangelio o abrir algo…"><button type="submit">Enviar</button></form>`;
-    document.body.appendChild(box); btn.style.display = 'none';
+    document.body.appendChild(box); syncJorielDockUI();
     log = box.querySelector('.jchat-log');
     box.querySelector('.jchat-x').addEventListener('click', close);
     box.querySelector('.jchips').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) ask(b.textContent); });
@@ -9239,13 +9366,14 @@ document.addEventListener('click', (e) => {
     }
     setTimeout(() => { try { box.querySelector('input').focus({ preventScroll: true }); } catch (e) {} }, 50);
   }
-  function close() { if (!box) return; box.style.display = 'none'; btn.style.display = ''; btn.focus(); }
-  btn.addEventListener('click', () => { hideHello(); open(); });
+  function close() { if (!box) return; box.style.display = 'none'; syncJorielDockUI(); if (!isJorielHidden()) btn.focus(); else if (topJorielBtn) topJorielBtn.focus(); }
+  btn.addEventListener('click', () => { if (Date.now() < suppressOpenUntil) return; hideHello(); open(); });
 
   /* Saludo de presentación al abrir la página (una vez por visita). */
   let hello = null;
   function hideHello() { if (!hello) return; hello.remove(); hello = null; try { sessionStorage.setItem('juma-hola', '1'); } catch (e) {} }
   function showHello() {
+    if (isJorielHidden()) return;
     try { if (sessionStorage.getItem('juma-hola')) return; } catch (e) {}
     if (box || hello || modalRoot.firstChild || $('#juma-cumple-modal')) return;
     const reg = getRegisteredUserRecord();

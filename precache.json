@@ -1,7 +1,7 @@
 {
- "version": "787f43a818be",
+ "version": "db2186352ea2",
  "recursos": "juma-recursos-v1",
- "tamano": 244815704,
+ "tamano": 244807175,
  "archivos": [
   {
    "ruta": "audio/cumpleanos.mp3",
@@ -775,13 +775,13 @@
   },
   {
    "ruta": "index.html",
-   "tamano": 169223,
-   "hash": "f9a6c1be33df"
+   "tamano": 167701,
+   "hash": "ec75b6706cf2"
   },
   {
    "ruta": "js/app.js",
-   "tamano": 758332,
-   "hash": "b14bf7ac2e18"
+   "tamano": 749812,
+   "hash": "27e024f251a6"
   },
   {
    "ruta": "js/fe.js",
@@ -1360,8 +1360,8 @@
   },
   {
    "ruta": "juegos/piano-juma.html",
-   "tamano": 67826,
-   "hash": "c2487a84cf7f"
+   "tamano": 69339,
+   "hash": "65483475f0b5"
   },
   {
    "ruta": "juegos/portadas/angel.jpg",
