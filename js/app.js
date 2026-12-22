@@ -5401,20 +5401,59 @@ async function initFirebase() {
       }, () => {});
       fb.onSnapshot(fb.doc(fb.db, 'site', 'sorteos'), (snap) => {
         if (snap.exists()) {
-          const d = snap.data() || {};
+          const d = typeof snap.data === 'function' ? (snap.data({ serverTimestamps: 'estimate' }) || {}) : {};
+          const incomingSpin = d.spin && typeof d.spin === 'object' ? d.spin : null;
           rifaData = {
             motivo: String(d.motivo || ''),
             visible: d.visible === true,
             excluidos: Array.isArray(d.excluidos) ? d.excluidos : [],
             ultimoGanador: d.ultimoGanador || null,
-            historial: Array.isArray(d.historial) ? d.historial : []
+            historial: Array.isArray(d.historial) ? d.historial : [],
+            spin: incomingSpin
           };
           if (!rifaMotivo && rifaData.motivo) rifaMotivo = rifaData.motivo;
           if (!rifaExcluidosTouched && Array.isArray(d.excluidos)) {
             rifaExcluidos = new Set(d.excluidos);
           }
+          if (!d.ultimoGanador && (!incomingSpin || incomingSpin.estado !== 'girando') && !rifaSpinning) {
+            rifaWinner = null;
+            rifaLastRest = null;
+            if (!incomingSpin && !coordUI()) rifaSlotsCache = [];
+          }
+          const fromCache = !!(snap.metadata && snap.metadata.fromCache);
+          if (incomingSpin && incomingSpin.id && incomingSpin.estado === 'girando') {
+            if (rifaSortListenReady && !fromCache && !rifaSpinArrivalPerf.has(incomingSpin.id)) {
+              rifaSpinArrivalPerf.set(incomingSpin.id, performance.now());
+            }
+            const elapsed = rifaSpinElapsedMs(incomingSpin);
+            const dur = Number(incomingSpin.durationMs) || 6400;
+            if (elapsed < dur && incomingSpin.id !== rifaActiveSpinId && !rifaHandledSpinIds.has(incomingSpin.id)) {
+              if (!rifaSpinning) {
+                rifaWinner = null;
+                rifaLastRest = null;
+              }
+              if (!coordUI() && rifaData.visible && rifaToastSpinId !== incomingSpin.id) {
+                rifaToastSpinId = incomingSpin.id;
+                if (currentSection === 'encuestas' && encVistaTab !== 'sorteo' && !encuestasList.length) {
+                  encVistaTab = 'sorteo';
+                } else if (currentSection !== 'encuestas' || encVistaTab !== 'sorteo') {
+                  showToast('🎰 ¡La ruleta del sorteo está girando en vivo!');
+                }
+              }
+            }
+          } else if (incomingSpin && incomingSpin.id && incomingSpin.estado === 'finalizado') {
+            if (incomingSpin.id !== rifaActiveSpinId) {
+              rifaHandledSpinIds.add(incomingSpin.id);
+            }
+          }
+          if (!fromCache) rifaSortListenReady = true;
           if (currentSection === 'encuestas' && !rifaSpinning && typeof renderEncuestasView === 'function') {
             renderEncuestasView();
+          } else if (currentSection === 'encuestas' && rifaSpinning) {
+            const tabEl = document.querySelector('[data-enc-tab="sorteo"]');
+            if (tabEl && incomingSpin && incomingSpin.estado === 'girando' && !tabEl.dataset.liveMarked) {
+              tabEl.dataset.liveMarked = '1';
+            }
           }
         }
       }, () => {});
@@ -9545,7 +9584,7 @@ let encVistaTab = 'votar'; // 'votar' | 'resultados' | 'crear' | 'sorteo'
 const encBorradores = new Map();
 const encErrores = new Set();
 let encEnviando = false;
-let rifaData = { motivo: '', visible: false, excluidos: [], ultimoGanador: null, historial: [] };
+let rifaData = { motivo: '', visible: false, excluidos: [], ultimoGanador: null, historial: [], spin: null };
 let rifaMotivo = '';
 let rifaSearch = '';
 let rifaExcluidos = new Set();
@@ -9554,6 +9593,12 @@ let rifaSpinning = false;
 let rifaWinner = null;
 let rifaSlotsCache = [];
 let rifaAnimRaf = 0;
+let rifaActiveSpinId = '';
+let rifaHandledSpinIds = new Set();
+let rifaSpinArrivalPerf = new Map();
+let rifaSortListenReady = false;
+let rifaToastSpinId = '';
+let rifaLastRest = null;
 const misVotosEncuestas = new Map();
 const misVotosUnsubs = new Map();
 let encListUnsub = null;
@@ -9752,7 +9797,7 @@ function iniciarEscuchasEncuestas() {
       encuestasCargadas = true;
       sincronizarMisVotosListeners();
       refreshBadges();
-      if (currentSection === 'encuestas' && encVistaTab !== 'crear') {
+      if (currentSection === 'encuestas' && encVistaTab !== 'crear' && !rifaSpinning) {
         if (coordUI() && encVistaTab === 'resultados') syncEncuestaCoordVotos();
         renderEncuestasView();
       }
@@ -9763,6 +9808,8 @@ function pararEscuchasEncuestas() {
   if (encTickTimer) { clearInterval(encTickTimer); encTickTimer = 0; }
   if (rifaAnimRaf) { cancelAnimationFrame(rifaAnimRaf); rifaAnimRaf = 0; }
   rifaSpinning = false;
+  rifaActiveSpinId = '';
+  rifaLastRest = null;
   if (encListUnsub) { try { encListUnsub(); } catch (e) {} encListUnsub = null; }
   for (const un of misVotosUnsubs.values()) { try { un(); } catch (e) {} }
   misVotosUnsubs.clear();
@@ -10298,14 +10345,73 @@ function rifaBuildDisplaySlots(pool) {
   return slots.slice(0, Math.max(18, pool.length));
 }
 
+function rifaSpinServerMs(spin) {
+  if (!spin || typeof spin !== 'object') return 0;
+  const sv = spin.iniciadoServer;
+  if (sv && typeof sv.toMillis === 'function') return sv.toMillis();
+  if (sv && typeof sv.seconds === 'number') return sv.seconds * 1000;
+  return Number(spin.iniciadoEnMs) || 0;
+}
+
+function rifaSpinElapsedMs(spin) {
+  if (!spin || !spin.id) return Infinity;
+  if (rifaSpinArrivalPerf.has(spin.id)) {
+    return Math.max(0, performance.now() - rifaSpinArrivalPerf.get(spin.id));
+  }
+  const serverMs = rifaSpinServerMs(spin);
+  const dur = Number(spin.durationMs) || 6400;
+  if (!serverMs) return Infinity;
+  const age = Date.now() - serverMs;
+  if (age > dur + 6000) return Infinity;
+  return Math.max(0, age);
+}
+
+function rifaHasLiveSpin() {
+  const sp = rifaData && rifaData.spin;
+  if (!sp || !sp.id || sp.estado !== 'girando') return false;
+  if (rifaHandledSpinIds.has(sp.id)) return false;
+  const dur = Number(sp.durationMs) || 6400;
+  return rifaSpinElapsedMs(sp) < dur;
+}
+
+function rifaResolverSlotsDesdeSpin(spin) {
+  if (!spin || !Array.isArray(spin.slotUids) || !spin.slotUids.length) return [];
+  const all = encInscritosUnicos();
+  const byUid = new Map();
+  for (const m of all) {
+    if (m && m.uid) byUid.set(m.uid, m);
+  }
+  const g = spin.ganador && spin.ganador.uid ? spin.ganador : null;
+  const resolved = spin.slotUids.map((uid) => {
+    const found = byUid.get(uid);
+    if (found) return found;
+    if (g && g.uid === uid) return { uid: g.uid, nombre: g.nombre || 'Ganador', foto: g.foto || '' };
+    return { uid: String(uid || ''), nombre: 'Participante', foto: '' };
+  });
+  const tIdx = Number(spin.targetSlotIdx);
+  if (g && Number.isInteger(tIdx) && tIdx >= 0 && tIdx < resolved.length) {
+    resolved[tIdx] = { uid: g.uid, nombre: g.nombre || resolved[tIdx].nombre, foto: g.foto || resolved[tIdx].foto || '' };
+  }
+  return resolved;
+}
+
 function encRenderSorteoHtml() {
   const isCoord = coordUI();
   const sorteoVisible = !!rifaData.visible;
+  const liveSpin = rifaHasLiveSpin() ? rifaData.spin : null;
+  const isSpinNow = rifaSpinning || !!liveSpin;
   const allMembers = encInscritosUnicos();
   const eligibles = allMembers.filter((m) => !rifaExcluidos.has(m.uid));
-  const motivoActual = rifaMotivo || rifaData.motivo || '';
-  const shownWinner = rifaWinner || rifaData.ultimoGanador || null;
-  const slots = rifaSlotsCache.length ? rifaSlotsCache : rifaBuildDisplaySlots(eligibles);
+  const motivoActual = (liveSpin && liveSpin.motivo) || rifaMotivo || rifaData.motivo || '';
+  const shownWinner = isSpinNow ? null : (rifaWinner || rifaData.ultimoGanador || null);
+  let slots = [];
+  if (liveSpin) {
+    slots = rifaResolverSlotsDesdeSpin(liveSpin);
+    if (slots.length) rifaSlotsCache = slots;
+  }
+  if (!slots.length) {
+    slots = rifaSlotsCache.length ? rifaSlotsCache : rifaBuildDisplaySlots(eligibles);
+  }
 
   if (!isCoord && !sorteoVisible) {
     return `<div class="com-card" style="text-align:center;padding:36px 20px">
@@ -10331,7 +10437,7 @@ function encRenderSorteoHtml() {
         ${shownWinner.motivo ? `<p style="margin:4px 0 0;font-size:14.5px;font-weight:700;color:#92400E">🎁 Motivo: ${esc(shownWinner.motivo)}</p>` : ''}
         ${shownWinner.fecha ? `<small style="display:block;margin-top:4px;color:var(--muted)">Sorteado el ${esc(encFmtMs(Date.parse(shownWinner.fecha)))}</small>` : ''}
       </div>
-      ${isCoord && !rifaSpinning ? `<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px">
+      ${isCoord && !isSpinNow ? `<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px">
         <button type="button" class="btn btn-ghost btn-sm" data-rifa-exclude-uid="${esc(shownWinner.uid || '')}">Excluir este ganador</button>
         <button type="button" class="btn btn-primary btn-sm" data-rifa-spin>Girar de nuevo</button>
       </div>` : ''}
@@ -10367,9 +10473,10 @@ function encRenderSorteoHtml() {
         <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px">
           <div>
             <span class="enc-pill open">🎲 100% al azar</span>
+            ${isSpinNow ? `<span class="enc-pill win" style="margin-left:6px">🔴 Girando en vivo…</span>` : ''}
             ${isCoord ? `<span class="enc-pill ${sorteoVisible ? 'open' : 'closed'}" style="margin-left:6px">${sorteoVisible ? '👁️ Visible para todos' : '🔒 Oculto (solo coordinadores)'}</span>` : ''}
             <h2 style="margin:6px 0 2px;font-size:21px;color:var(--navy)">Sorteo y Ruleta de Participantes</h2>
-            <small style="color:var(--muted)">La ruleta gira mostrando las caras de los registrados activos y se detiene progresivamente hasta revelar al ganador.</small>
+            <small style="color:var(--muted)">La ruleta gira en vivo mostrando las caras de los registrados activos y se detiene progresivamente hasta revelar al ganador.</small>
           </div>
           <span class="enc-pill voted" id="rifa-count-pill">Participan ${eligibles.length} de ${allMembers.length}</span>
         </div>
@@ -10378,19 +10485,19 @@ function encRenderSorteoHtml() {
           <div style="padding:12px 14px;border-radius:14px;background:${sorteoVisible ? '#ECFDF5' : '#FEF3C7'};border:1px solid ${sorteoVisible ? '#A7F3D0' : '#FDE68A'};margin-bottom:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
             <div style="min-width:0;flex:1 1 220px">
               <b style="display:block;font-size:13.5px;color:${sorteoVisible ? '#065F46' : '#92400E'}">${sorteoVisible ? 'El sorteo está habilitado y visible para todos los inscritos.' : 'El sorteo está oculto: nadie más puede verlo todavía.'}</b>
-              <small style="color:${sorteoVisible ? '#047857' : '#B45309'}">${sorteoVisible ? 'Puedes ocultarlo en cualquier momento cuando termine la rifa.' : 'Configura el premio y participantes; cuando estés listo, pulsa «Habilitar para todos».'}</small>
+              <small style="color:${sorteoVisible ? '#047857' : '#B45309'}">${sorteoVisible ? 'Cuando pulses Girar ruleta, todos los conectados verán la ruleta girar en vivo.' : 'Configura el premio y participantes; cuando estés listo, pulsa «Habilitar para todos».'}</small>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button type="button" class="btn btn-sm ${sorteoVisible ? 'btn-ghost' : 'btn-primary'}" style="${sorteoVisible ? 'color:#B91C1C;border-color:#FCA5A5' : ''}" data-rifa-toggle-vis ${rifaSpinning ? 'disabled' : ''}>${sorteoVisible ? '🔒 Ocultar a todos' : '👁️ Habilitar para todos'}</button>
-              <button type="button" class="btn btn-ghost btn-sm" data-rifa-new ${rifaSpinning ? 'disabled' : ''}>➕ Crear nuevo</button>
+              <button type="button" class="btn btn-sm ${sorteoVisible ? 'btn-ghost' : 'btn-primary'}" style="${sorteoVisible ? 'color:#B91C1C;border-color:#FCA5A5' : ''}" data-rifa-toggle-vis ${isSpinNow ? 'disabled' : ''}>${sorteoVisible ? '🔒 Ocultar a todos' : '👁️ Habilitar para todos'}</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-rifa-new ${isSpinNow ? 'disabled' : ''}>➕ Crear nuevo</button>
             </div>
           </div>
           <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px">
             <div>
               <label for="rifa-motivo" style="display:block;font-size:13px;font-weight:800;color:var(--navy);margin-bottom:4px">Motivo de la rifa o premio *</label>
               <div style="display:flex;gap:8px;flex-wrap:wrap">
-                <input id="rifa-motivo" type="text" maxlength="140" value="${esc(motivoActual)}" placeholder="Ej. Rifa navideña de Adviento · Premio sorpresa" class="chat-input" style="flex:1 1 220px;min-height:44px;background:var(--paper)" ${rifaSpinning ? 'disabled' : ''}>
-                <button type="button" class="btn btn-soft btn-sm" data-rifa-save ${rifaSpinning ? 'disabled' : ''}>💾 Guardar sorteo</button>
+                <input id="rifa-motivo" type="text" maxlength="140" value="${esc(motivoActual)}" placeholder="Ej. Rifa navideña de Adviento · Premio sorpresa" class="chat-input" style="flex:1 1 220px;min-height:44px;background:var(--paper)" ${isSpinNow ? 'disabled' : ''}>
+                <button type="button" class="btn btn-soft btn-sm" data-rifa-save ${isSpinNow ? 'disabled' : ''}>💾 Guardar sorteo</button>
               </div>
             </div>
           </div>` : (motivoActual ? `<div style="margin-bottom:12px;padding:10px 14px;border-radius:12px;background:#EEF4FF;border:1px solid #BFDBFE;font-weight:700;color:var(--navy)">🎁 Motivo: ${esc(motivoActual)}</div>` : '')}
@@ -10403,8 +10510,8 @@ function encRenderSorteoHtml() {
 
         ${isCoord ? `
           <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:14px">
-            <button type="button" class="btn btn-primary" style="min-width:220px;font-size:15.5px" data-rifa-spin ${rifaSpinning || eligibles.length < 2 ? 'disabled' : ''}>
-              ${rifaSpinning ? 'Girando ruleta…' : '🎰 Girar ruleta al azar'}
+            <button type="button" class="btn btn-primary" style="min-width:220px;font-size:15.5px" data-rifa-spin ${isSpinNow || eligibles.length < 2 ? 'disabled' : ''}>
+              ${isSpinNow ? 'Girando ruleta en vivo…' : '🎰 Girar ruleta al azar'}
             </button>
           </div>` : ''}
 
@@ -10419,8 +10526,8 @@ function encRenderSorteoHtml() {
               <small style="display:block;font-size:12.5px;color:var(--muted)">Toca a una persona registrada para excluirla o volverla a incluir en el sorteo.</small>
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap">
-              <button type="button" class="btn btn-ghost btn-sm" data-rifa-all-in ${rifaSpinning ? 'disabled' : ''}>Participan todos</button>
-              <button type="button" class="btn btn-ghost btn-sm" data-rifa-all-out ${rifaSpinning ? 'disabled' : ''}>Excluir todos</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-rifa-all-in ${isSpinNow ? 'disabled' : ''}>Participan todos</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-rifa-all-out ${isSpinNow ? 'disabled' : ''}>Excluir todos</button>
             </div>
           </div>
           <input type="search" id="rifa-search" value="${esc(rifaSearch)}" placeholder="Buscar registrado por nombre…" class="chat-input" style="width:100%;min-height:40px;background:var(--paper);margin-bottom:10px">
@@ -10431,8 +10538,124 @@ function encRenderSorteoHtml() {
     </div>`;
 }
 
+function rifaAplicarPosFinalEnDom() {
+  if (!rifaLastRest) return;
+  const stage = $('#rifa-stage');
+  const track = $('#rifa-track');
+  if (!stage || !track) return;
+  const slotW = 124;
+  const stageW = stage.clientWidth || 320;
+  const endX = -(rifaLastRest.targetSlotIdx * slotW + slotW / 2 - stageW / 2) + (Number(rifaLastRest.jitter) || 0);
+  track.style.transform = `translate3d(${endX.toFixed(2)}px,0,0)`;
+  const winSlotEl = track.querySelector(`[data-rifa-slot="${rifaLastRest.targetSlotIdx}"]`);
+  if (winSlotEl) winSlotEl.classList.add('is-win');
+}
+
+function rifaMontarLoopRuleta(opts) {
+  const { spinId, targetSlotIdx, durationMs, jitter, initialElapsedMs, onComplete } = opts;
+  const stage = $('#rifa-stage');
+  const track = $('#rifa-track');
+  const needle = $('#rifa-needle');
+  if (!stage || !track) {
+    rifaSpinning = false;
+    return;
+  }
+
+  const slotW = 124;
+  const stageW = stage.clientWidth || 320;
+  const startX = -(2 * slotW + slotW / 2 - stageW / 2);
+  const endX = -(targetSlotIdx * slotW + slotW / 2 - stageW / 2) + (Number(jitter) || 0);
+
+  const elapsed0 = Math.max(0, Number(initialElapsedMs) || 0);
+  const t0 = performance.now() - elapsed0;
+  const initialEase = 1 - Math.pow(1 - Math.min(1, elapsed0 / durationMs), 4.35);
+  track.style.transform = `translate3d(${(startX + (endX - startX) * initialEase).toFixed(2)}px,0,0)`;
+  let lastCenter = -1;
+  let finished = false;
+
+  if (rifaAnimRaf) cancelAnimationFrame(rifaAnimRaf);
+  rifaSpinning = true;
+  rifaActiveSpinId = spinId;
+
+  const step = (now) => {
+    if (finished) return;
+    const t = Math.min(1, (now - t0) / durationMs);
+    const inSorteoView = currentSection === 'encuestas' && encVistaTab === 'sorteo' && document.body.contains(track);
+    if (!inSorteoView && t < 1 && !opts.isOwner) {
+      /* Si el participante sale de la pestaña, detenemos el bucle sin marcar como finalizado para poder retomarlo si vuelve a tiempo */
+      rifaAnimRaf = 0;
+      rifaSpinning = false;
+      rifaActiveSpinId = '';
+      return;
+    }
+
+    const ease = 1 - Math.pow(1 - t, 4.35);
+    const curX = startX + (endX - startX) * ease;
+    if (document.body.contains(track)) {
+      track.style.transform = `translate3d(${curX.toFixed(2)}px,0,0)`;
+      const centerSlot = Math.round((-curX + stageW / 2 - slotW / 2) / slotW);
+      if (centerSlot !== lastCenter) {
+        lastCenter = centerSlot;
+        if (needle) {
+          needle.classList.add('tick');
+          setTimeout(() => needle && needle.classList.remove('tick'), 75);
+        }
+      }
+    }
+
+    if (t < 1) {
+      rifaAnimRaf = requestAnimationFrame(step);
+      return;
+    }
+
+    finished = true;
+    rifaAnimRaf = 0;
+    const winSlotEl = document.body.contains(track) ? track.querySelector(`[data-rifa-slot="${targetSlotIdx}"]`) : null;
+    if (winSlotEl) winSlotEl.classList.add('is-win');
+    onComplete();
+  };
+  rifaAnimRaf = requestAnimationFrame(step);
+}
+
+function rifaSyncAnimacionEnDom() {
+  if (currentSection !== 'encuestas' || encVistaTab !== 'sorteo') return;
+  const liveSpin = rifaHasLiveSpin() ? rifaData.spin : null;
+  if (liveSpin) {
+    if (rifaSpinning && rifaActiveSpinId === liveSpin.id && rifaAnimRaf) return;
+    const elapsed = rifaSpinElapsedMs(liveSpin);
+    const dur = Number(liveSpin.durationMs) || 6400;
+    if (elapsed >= dur) return;
+    const winRecord = liveSpin.ganador || null;
+    rifaMontarLoopRuleta({
+      spinId: liveSpin.id,
+      targetSlotIdx: Number(liveSpin.targetSlotIdx) || 0,
+      durationMs: dur,
+      jitter: Number(liveSpin.jitter) || 0,
+      initialElapsedMs: elapsed,
+      isOwner: false,
+      onComplete: () => {
+        rifaSpinning = false;
+        rifaHandledSpinIds.add(liveSpin.id);
+        rifaActiveSpinId = '';
+        rifaLastRest = {
+          targetSlotIdx: Number(liveSpin.targetSlotIdx) || 0,
+          jitter: Number(liveSpin.jitter) || 0
+        };
+        rifaWinner = (rifaData && rifaData.ultimoGanador) || winRecord;
+        renderEncuestasView();
+        const wBox = $('#rifa-winner-slot');
+        if (wBox) wBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    });
+    return;
+  }
+  if (!rifaSpinning && rifaLastRest && rifaWinner) {
+    rifaAplicarPosFinalEnDom();
+  }
+}
+
 async function rifaGuardarEstado(nextData) {
-  rifaData = nextData;
+  rifaData = Object.assign({ spin: null }, nextData);
   if (!coordUI() || !fb || !fb.db) return;
   try {
     await fb.setDoc(fb.doc(fb.db, 'site', 'sorteos'), Object.assign({}, nextData, { actualizado: new Date().toISOString() }), { merge: true });
@@ -10466,75 +10689,95 @@ function rifaIniciarRuleta() {
     }
   }
 
+  const durationMs = 6400;
+  const jitter = rifaRandomInt(23) - 11;
+  const startedAt = Date.now();
+  const spinId = `${startedAt}_${rifaRandomInt(999999)}`;
+  const winRecord = {
+    uid: ganador.uid,
+    nombre: ganador.nombre,
+    foto: ganador.foto || '',
+    motivo,
+    fecha: new Date(startedAt + durationMs).toISOString()
+  };
+  const spinBase = {
+    id: spinId,
+    estado: 'girando',
+    durationMs,
+    jitter,
+    targetSlotIdx,
+    slotUids: slots.map((s) => s.uid),
+    motivo,
+    ganador: winRecord,
+    iniciadoEnMs: startedAt
+  };
+  const spinWrite = Object.assign({}, spinBase, {
+    iniciadoServer: fb && fb.serverTimestamp ? fb.serverTimestamp() : startedAt
+  });
+
   rifaSlotsCache = slots;
   rifaWinner = null;
+  rifaLastRest = null;
   rifaSpinning = true;
-  renderEncuestasView();
+  rifaActiveSpinId = spinId;
+  rifaSpinArrivalPerf.set(spinId, performance.now());
 
-  const stage = $('#rifa-stage');
-  const track = $('#rifa-track');
-  const needle = $('#rifa-needle');
-  if (!stage || !track) { rifaSpinning = false; return; }
+  const prevWinner = rifaData && rifaData.ultimoGanador ? rifaData.ultimoGanador : null;
+  const prevHist = Array.isArray(rifaData.historial) ? rifaData.historial : [];
+  const nextExcl = Array.from(rifaExcluidos);
 
-  const slotW = 124;
-  const stageW = stage.clientWidth || 320;
-  const startX = -(2 * slotW + slotW / 2 - stageW / 2);
-  const jitter = rifaRandomInt(23) - 11;
-  const endX = -(targetSlotIdx * slotW + slotW / 2 - stageW / 2) + jitter;
-
-  track.style.transform = `translate3d(${startX.toFixed(2)}px,0,0)`;
-  const durationMs = 6400;
-  const t0 = performance.now();
-  let lastCenter = -1;
-
-  if (rifaAnimRaf) cancelAnimationFrame(rifaAnimRaf);
-  const step = (now) => {
-    const t = Math.min(1, (now - t0) / durationMs);
-    /* Desaceleración progresiva suave hasta detenerse */
-    const ease = 1 - Math.pow(1 - t, 4.35);
-    const curX = startX + (endX - startX) * ease;
-    track.style.transform = `translate3d(${curX.toFixed(2)}px,0,0)`;
-
-    const centerSlot = Math.round((-curX + stageW / 2 - slotW / 2) / slotW);
-    if (centerSlot !== lastCenter) {
-      lastCenter = centerSlot;
-      if (needle) {
-        needle.classList.add('tick');
-        setTimeout(() => needle && needle.classList.remove('tick'), 75);
-      }
-    }
-
-    if (t < 1) {
-      rifaAnimRaf = requestAnimationFrame(step);
-      return;
-    }
-
-    rifaAnimRaf = 0;
-    rifaSpinning = false;
-    const winSlotEl = track.querySelector(`[data-rifa-slot="${targetSlotIdx}"]`);
-    if (winSlotEl) winSlotEl.classList.add('is-win');
-
-    const winRecord = {
-      uid: ganador.uid,
-      nombre: ganador.nombre,
-      foto: ganador.foto || '',
-      motivo,
-      fecha: new Date().toISOString()
-    };
-    rifaWinner = winRecord;
-    const nextHist = [winRecord].concat(rifaData.historial || []).slice(0, 20);
-    rifaGuardarEstado({
+  /* Publica el giro en vivo a Firestore de inmediato para que los demás vean la misma ruleta girando */
+  rifaData = {
+    motivo,
+    visible: !!rifaData.visible,
+    excluidos: nextExcl,
+    ultimoGanador: prevWinner,
+    historial: prevHist,
+    spin: spinBase
+  };
+  if (coordUI() && fb && fb.db) {
+    fb.setDoc(fb.doc(fb.db, 'site', 'sorteos'), {
       motivo,
       visible: !!rifaData.visible,
-      excluidos: Array.from(rifaExcluidos),
-      ultimoGanador: winRecord,
-      historial: nextHist
-    });
-    renderEncuestasView();
-    const wBox = $('#rifa-winner-slot');
-    if (wBox) wBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  };
-  rifaAnimRaf = requestAnimationFrame(step);
+      excluidos: nextExcl,
+      ultimoGanador: prevWinner,
+      historial: prevHist,
+      spin: spinWrite,
+      actualizado: new Date(startedAt).toISOString()
+    }, { merge: true }).catch(() => {});
+  }
+
+  renderEncuestasView();
+
+  rifaMontarLoopRuleta({
+    spinId,
+    targetSlotIdx,
+    durationMs,
+    jitter,
+    initialElapsedMs: 0,
+    isOwner: true,
+    onComplete: () => {
+      rifaSpinning = false;
+      rifaHandledSpinIds.add(spinId);
+      rifaActiveSpinId = '';
+      rifaLastRest = { targetSlotIdx, jitter };
+      rifaWinner = winRecord;
+      const nextHist = [winRecord].concat(rifaData.historial || []).slice(0, 20);
+      rifaGuardarEstado({
+        motivo,
+        visible: !!rifaData.visible,
+        excluidos: Array.from(rifaExcluidos),
+        ultimoGanador: winRecord,
+        historial: nextHist,
+        spin: Object.assign({}, spinBase, { estado: 'finalizado' })
+      });
+      if (currentSection === 'encuestas' && encVistaTab === 'sorteo') {
+        renderEncuestasView();
+        const wBox = $('#rifa-winner-slot');
+        if (wBox) wBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+  });
 }
 
 function renderEncuestasView() {
@@ -10600,7 +10843,7 @@ function renderEncuestasView() {
       </div>` : (sorteoVisible ? `
       <div class="enc-subtabs">
         <button type="button" class="enc-tab${encVistaTab !== 'sorteo' ? ' active' : ''}" data-enc-tab="votar">${ic('vote')}Votaciones</button>
-        <button type="button" class="enc-tab${encVistaTab === 'sorteo' ? ' active' : ''}" data-enc-tab="sorteo">${ic('star')}Sorteo / Rifa</button>
+        <button type="button" class="enc-tab${encVistaTab === 'sorteo' ? ' active' : ''}" data-enc-tab="sorteo">${ic('star')}Sorteo / Rifa${rifaHasLiveSpin() ? ' 🔴 En vivo' : ''}</button>
       </div>` : '')}`;
 
   if (isCoord && encVistaTab === 'crear') {
@@ -10610,6 +10853,7 @@ function renderEncuestasView() {
 
   if (encVistaTab === 'sorteo') {
     el.innerHTML = `<div class="enc-wrap">${headerHtml}${encRenderSorteoHtml()}</div>`;
+    if (typeof rifaSyncAnimacionEnDom === 'function') rifaSyncAnimacionEnDom();
     return;
   }
 
@@ -10803,7 +11047,8 @@ document.addEventListener('click', async (e) => {
       visible: nextVis,
       excluidos: Array.from(rifaExcluidos),
       ultimoGanador: rifaWinner || rifaData.ultimoGanador || null,
-      historial: Array.isArray(rifaData.historial) ? rifaData.historial : []
+      historial: Array.isArray(rifaData.historial) ? rifaData.historial : [],
+      spin: rifaData.spin || null
     });
     showToast(nextVis ? 'Sorteo habilitado: ahora todos pueden verlo.' : 'Sorteo oculto: nadie más puede verlo.');
     renderEncuestasView();
@@ -10815,7 +11060,8 @@ document.addEventListener('click', async (e) => {
       visible: !!rifaData.visible,
       excluidos: Array.from(rifaExcluidos),
       ultimoGanador: rifaWinner || rifaData.ultimoGanador || null,
-      historial: Array.isArray(rifaData.historial) ? rifaData.historial : []
+      historial: Array.isArray(rifaData.historial) ? rifaData.historial : [],
+      spin: rifaData.spin || null
     });
     showToast('Configuración del sorteo guardada.');
     renderEncuestasView();
@@ -10825,12 +11071,14 @@ document.addEventListener('click', async (e) => {
     rifaWinner = null;
     rifaMotivo = '';
     rifaSlotsCache = [];
+    rifaLastRest = null;
     await rifaGuardarEstado({
       motivo: '',
       visible: !!rifaData.visible,
       excluidos: Array.from(rifaExcluidos),
       ultimoGanador: null,
-      historial: Array.isArray(rifaData.historial) ? rifaData.historial : []
+      historial: Array.isArray(rifaData.historial) ? rifaData.historial : [],
+      spin: null
     });
     showToast('Nuevo sorteo preparado. Escribe el motivo y habilítalo cuando quieras.');
     renderEncuestasView();
@@ -10846,6 +11094,7 @@ document.addEventListener('click', async (e) => {
     rifaExcluidosTouched = true;
     if (rifaExcluidos.has(uid)) rifaExcluidos.delete(uid); else rifaExcluidos.add(uid);
     rifaSlotsCache = [];
+    rifaLastRest = null;
     renderEncuestasView();
     return;
   }
@@ -10853,6 +11102,7 @@ document.addEventListener('click', async (e) => {
     rifaExcluidosTouched = true;
     rifaExcluidos.clear();
     rifaSlotsCache = [];
+    rifaLastRest = null;
     renderEncuestasView();
     return;
   }
@@ -10860,6 +11110,7 @@ document.addEventListener('click', async (e) => {
     rifaExcluidosTouched = true;
     rifaExcluidos = new Set(encInscritosUnicos().map((m) => m.uid));
     rifaSlotsCache = [];
+    rifaLastRest = null;
     renderEncuestasView();
     return;
   }
@@ -10870,6 +11121,7 @@ document.addEventListener('click', async (e) => {
       rifaExcluidosTouched = true;
       rifaExcluidos.add(uid);
       rifaSlotsCache = [];
+      rifaLastRest = null;
       showToast('Ganador excluido del próximo sorteo.');
       renderEncuestasView();
     }
@@ -10877,7 +11129,8 @@ document.addEventListener('click', async (e) => {
   }
   if (e.target.closest('[data-rifa-clear-hist]') && coordUI() && !rifaSpinning) {
     rifaWinner = null;
-    await rifaGuardarEstado({ motivo: rifaMotivo || '', visible: !!rifaData.visible, excluidos: Array.from(rifaExcluidos), ultimoGanador: null, historial: [] });
+    rifaLastRest = null;
+    await rifaGuardarEstado({ motivo: rifaMotivo || '', visible: !!rifaData.visible, excluidos: Array.from(rifaExcluidos), ultimoGanador: null, historial: [], spin: null });
     showToast('Historial del sorteo limpiado.');
     renderEncuestasView();
     return;
