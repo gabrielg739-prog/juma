@@ -3668,6 +3668,11 @@ function renderJuegosView() {
         <div class="lib-info"><h2>UNO JUMA</h2><small>Cartas clásico · hasta 12 jugadores · ¡Nuevo!</small><p>El UNO clásico para jugar solo con bots o con hasta 12 amigos por código/QR: regla 7-0, +2/+4 acumulables, reto trivia opcional y ¡JUMA!</p>
         <button type="button" class="btn btn-primary btn-sm" data-jugar-juego="juegos/uno-juma.html">${ic('gamepad')}Jugar</button></div>
       </article>
+      <article class="lib-card">
+        <div class="lib-cover con-img" style="--bk:#0a2a38;background-image:url(juegos/portadas/chinchon.jpg)" role="img" aria-label="Portada de Chinchón JUMA"><b>Chinchón JUMA</b></div>
+        <div class="lib-info"><h2>Chinchón JUMA</h2><small>Baraja inglesa y española · 2 a 6 jugadores · ¡Nuevo!</small><p>Forma tríos y escaleras eligiendo entre baraja inglesa (52 cartas) o española (40/48), con comodines opcionales, bots o sala con amigos.</p>
+        <button type="button" class="btn btn-primary btn-sm" data-jugar-juego="juegos/chinchon.html">${ic('gamepad')}Jugar</button></div>
+      </article>
       <article class="lib-card lib-soon"><div class="lib-cover lib-cover-empty" aria-hidden="true">${ic('gamepad')}</div><div class="lib-info"><h2>Próximamente</h2><p>Aquí aparecerán nuevos juegos.</p></div></article>
     </div></div>`;
 }
@@ -10089,6 +10094,9 @@ document.addEventListener('click', (e) => {
         return P(['Cada joven tiene un don para servir. Nuestras áreas en JUMA son:', (ar.length ? ar.join(', ') : 'Coro, Liturgia, Logística, Animación') + '.', 'Cada área cuenta con un encargado y un auxiliar.']);
       }
       case 'juegos': {
+        if (has(t, ['chinchon', 'baraja espanola', 'baraja inglesa', 'conga'])) {
+          return P(['🃏 <b>Chinchón JUMA (2 a 6 jugadores):</b> elige entre la <b>Baraja Inglesa</b> (52 cartas, predeterminada) o la <b>Baraja Española</b> (40 o 48 cartas), con o sin comodines, contra bots o en línea con amigos por código/QR.']) + '<button type="button" class="jbtn" data-launch-game="juegos/chinchon.html">🃏 Jugar Chinchón JUMA</button>';
+        }
         if (has(t, ['uno', 'cartas', '7 0', 'siete cero'])) {
           return P(['🃏 <b>UNO JUMA (hasta 12 jugadores):</b> juega con bots o con tus amigos por código o QR, con +2/+4 acumulables, regla 7-0, reto trivia opcional y el botón <b>«¡JUMA!»</b> cuando te quede 1 carta.']) + '<button type="button" class="jbtn" data-launch-game="juegos/uno-juma.html">🃏 Jugar UNO JUMA</button>';
         }

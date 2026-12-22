@@ -36,6 +36,8 @@ export const JUEGOS = {
   camino: { nombre: 'Camino del misionero', tope: 450 },
   palabras: { nombre: 'Palabras JUMA', tope: 200 },
   piano: { nombre: 'Piano Tiles JUMA', tope: 250 },
+  uno: { nombre: 'UNO JUMA', tope: 200 },
+  chinchon: { nombre: 'Chinchón JUMA', tope: 220 },
 };
 
 const CLAVE = 'juma-mis-v1';

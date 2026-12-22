@@ -72,7 +72,10 @@
   .stack-badge{position:absolute;top:-10px;right:-10px;padding:4px 9px;border-radius:999px;background:#ef4444;border:2px solid #fff;color:#fff;font-size:12px;font-weight:900;box-shadow:0 4px 12px rgba(0,0,0,.45)}
 
   /* UNO Cards */
-  .ucard{width:82px;height:120px;border-radius:14px;border:3px solid #fff;position:relative;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 22px rgba(0,0,0,.48);overflow:hidden;flex:0 0 auto;color:#fff;font-weight:900}
+  .ucard{width:82px;height:122px;border-radius:14px;border:3px solid #fff;position:relative;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 22px rgba(0,0,0,.48);overflow:hidden;flex:0 0 auto;color:#fff;font-weight:900}
+  .ucard.has-img{border:0;background:transparent;border-radius:11px;box-shadow:0 10px 22px rgba(0,0,0,.55)}
+  .ucard.has-img::before,.ucard.has-img .tl,.ucard.has-img .mid,.ucard.has-img .br{display:none}
+  .ucard-img{width:100%;height:100%;object-fit:fill;display:block;border-radius:inherit;pointer-events:none}
   .ucard.rojo{background:linear-gradient(160deg,#f43f5e,#be123c)}
   .ucard.azul{background:linear-gradient(160deg,#3b82f6,#1d4ed8)}
   .ucard.amarillo{background:linear-gradient(160deg,#facc15,#ca8a04);color:#1e1b04;text-shadow:0 1px 0 rgba(255,255,255,.45)}
@@ -432,7 +435,9 @@ import { abrirSala } from './lib/sala.js';
   function cardHtml(card, extraCls = '') {
     const sym = cardSymbol(card);
     const corner = card.val === 'skip' ? '⊘' : (card.val === 'rev' ? '⇄' : (card.val === 'wild' ? '★' : card.val));
-    return `<div class="ucard ${card.color} ${extraCls}" data-cid="${card.id || ''}" title="${cardLabel(card)}">
+    const sprite = `${card.color}_${card.kind === 'num' ? card.val : card.kind}.webp`;
+    return `<div class="ucard ${card.color} has-img ${extraCls}" data-cid="${card.id || ''}" title="${cardLabel(card)}">
+      <img class="ucard-img" src="cartas/uno/${sprite}" alt="${cardLabel(card)}" draggable="false" onerror="this.parentElement.classList.remove('has-img');this.remove()">
       <span class="tl">${corner}</span>
       <span class="mid">${sym}</span>
       <span class="br">${corner}</span>

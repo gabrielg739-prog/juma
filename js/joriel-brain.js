@@ -459,6 +459,7 @@
   ];
 
   const APP_GAMES = [
+    { url: 'juegos/chinchon.html', label: 'Chinchón JUMA', kw: ['chinchon', 'baraja espanola', 'conga', 'jugar chinchon'] },
     { url: 'juegos/uno-juma.html', label: 'UNO JUMA', kw: ['uno juma', 'jugar uno', 'cartas uno', 'regla 7 0'] },
     { url: 'juegos/piano-juma.html', label: 'Piano Tiles JUMA', kw: ['piano', 'tiles', 'teclas', 'canciones de piano'] },
     { url: 'juegos/huyendo-del-pecado.html', label: 'Huyendo del pecado', kw: ['huyendo', 'grinch', 'patineta', 'subway', 'santa claus'] },
@@ -855,6 +856,12 @@
         • <b>Cuaresma (40 días):</b> desde Miércoles de Ceniza, tiempo de oración, ayuno y limosna.<br>
         • <b>Triduo Pascual:</b> Jueves Santo (Eucaristía y Lavatorio), Viernes Santo (Pasión y Cruz) y Vigilia Pascual / Domingo de Resurrección.<br>
         • <b>Pentecostés (50 días después):</b> venida del Espíritu Santo.<div class="jact"><button type="button" class="jact-btn" data-feopen="col">🎨 Ver colores litúrgicos</button></div>`
+    },
+    {
+      test: (f) => /\b(chinchon|baraja espanola|baraja inglesa|como se juega chinchon|reglas.*chinchon|conga)\b/.test(f),
+      html: () => `🃏 <b>Chinchón JUMA (2 a 6 jugadores):</b><br>
+        • Puedes elegir entre <b>Baraja Inglesa (52 cartas, predeterminada)</b> y <b>Baraja Española (40 o 48 cartas)</b>, con opción de 2 comodines, contra <b>Bots</b> o con amigos por código/QR.<br>
+        • Forma tríos, cuartetos o escaleras del mismo palo, usa <b>✨ Agrupar</b> para ver tus ligues, cierra con una carta baja (o resta <b>−10 pts</b> ligando las 7) y haz <b>¡Chinchón!</b> para ganar al instante.<div class="jact"><button type="button" class="jact-btn" data-launch-game="juegos/chinchon.html">🃏 Abrir Chinchón JUMA</button></div>`
     },
     {
       test: (f) => /\b(uno juma|juego uno|como se juega uno|reglas.*uno|regla 7)\b/.test(f),

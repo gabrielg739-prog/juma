@@ -266,7 +266,7 @@ service cloud.firestore {
       allow get: if true;
       allow create: if codigo.matches('^[A-Z0-9]{4}$')
         && request.resource.data.keys().hasOnly(['juego', 'creado'])
-        && request.resource.data.juego in ['granpremio', 'luz', 'unojuma']
+        && request.resource.data.juego in ['granpremio', 'luz', 'unojuma', 'chinchon']
         && request.resource.data.creado is timestamp;
       allow delete: if true;
 
