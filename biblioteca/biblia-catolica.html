@@ -199,6 +199,7 @@ main{min-width:0}
   var curBook = 46; // San Mateo por defecto (o guardado)
   var curChap = 0;
   var hlVerse = 0;
+  var hlTo = 0;
 
   try {
     var saved = JSON.parse(localStorage.getItem('juma.bib.pos') || 'null');
@@ -264,7 +265,8 @@ main{min-width:0}
     var vs = bk.c[curChap];
     versesBox.innerHTML = vs.map(function(pair){
       var vnum = pair[0], vtxt = pair[1];
-      return '<div class="v-row' + (hlVerse === vnum ? ' mark' : '') + '" id="v-' + vnum + '"><span class="v-num">' + vnum + '</span><span class="v-txt">' + esc(vtxt) + '</span></div>';
+      var isMark = hlVerse && (hlTo >= hlVerse ? (vnum >= hlVerse && vnum <= hlTo) : (vnum === hlVerse));
+      return '<div class="v-row' + (isMark ? ' mark' : '') + '" id="v-' + vnum + '"><span class="v-num">' + vnum + '</span><span class="v-txt">' + esc(vtxt) + '</span></div>';
     }).join('');
 
     renderToc();
@@ -274,10 +276,10 @@ main{min-width:0}
     }
   }
 
-  function goBook(bIdx, cIdx, vNum){
+  function goBook(bIdx, cIdx, vNum, vTo){
     searchPanel.classList.add('hide');
     readerCard.classList.remove('hide');
-    curBook = bIdx; curChap = cIdx || 0; hlVerse = vNum || 0;
+    curBook = bIdx; curChap = cIdx || 0; hlVerse = vNum || 0; hlTo = vTo || 0;
     renderChapter(!!vNum);
   }
 
@@ -324,16 +326,30 @@ main{min-width:0}
   };
 
   var ALIAS = {
-    'gen':'gn','genesis':'gn','ex':'ex','exodo':'ex','lev':'lv','levitico':'lv','num':'nm','numeros':'nm','deut':'dt','deuteronomio':'dt',
-    'jos':'jos','jue':'jue','rut':'rt','1sam':'1sam','2sam':'2sam','1re':'1re','2re':'2re','1cro':'1cro','2cro':'2cro',
-    'tob':'tob','tobias':'tob','jdt':'jdt','judit':'jdt','est':'est','ester':'est','job':'job',
-    'sal':'sal','salmo':'sal','salmos':'sal','prov':'prov','proverbios':'prov','sab':'sab','sabiduria':'sab',
-    'eclo':'eclo','siracida':'eclo','eclesiastico':'eclo','is':'is','isaias':'is','jer':'jer','jeremias':'jer',
-    'bar':'bar','baruc':'bar','ez':'ez','ezequiel':'ez','dn':'dn','dan':'dn','daniel':'dn',
+    'gn':'gn','gen':'gn','genesis':'gn','ex':'ex','exodo':'ex','lv':'lv','lev':'lv','levitico':'lv','nm':'nm','num':'nm','numeros':'nm','dt':'dt','deut':'dt','deuteronomio':'dt',
+    'jos':'jos','josue':'jos','jue':'jue','jueces':'jue','rt':'rt','rut':'rt',
+    '1s':'1sam','1sam':'1sam','1 samuel':'1sam','2s':'2sam','2sam':'2sam','2 samuel':'2sam',
+    '1r':'1re','1re':'1re','1 reyes':'1re','2r':'2re','2re':'2re','2 reyes':'2re',
+    '1cr':'1cro','1cro':'1cro','1 cronicas':'1cro','2cr':'2cro','2cro':'2cro','2 cronicas':'2cro',
+    'esd':'esd','esdras':'esd','neh':'neh','nehemias':'neh','tob':'tob','tb':'tob','tobias':'tob','jdt':'jdt','judit':'jdt','est':'est','ester':'est',
+    '1mac':'1mac','1m':'1mac','1 macabeos':'1mac','2mac':'2mac','2m':'2mac','2 macabeos':'2mac',
+    'job':'job','jb':'job','sal':'sal','ps':'sal','salmo':'sal','salmos':'sal','prov':'prov','pr':'prov','proverbios':'prov',
+    'ec':'ec','ecl':'ec','eclesiastes':'ec','qohelet':'ec','ct':'cant','cant':'cant','cantar':'cant','cantar de los cantares':'cant',
+    'sab':'sab','sabiduria':'sab','eclo':'eclo','si':'eclo','sir':'eclo','siracida':'eclo','eclesiastico':'eclo',
+    'is':'is','isaias':'is','jer':'jer','jr':'jer','jeremias':'jer','lam':'lam','lamentaciones':'lam','bar':'bar','ba':'bar','baruc':'bar',
+    'ez':'ez','ezequiel':'ez','dn':'dn','dan':'dn','daniel':'dn','os':'os','oseas':'os','jl':'jl','joel':'jl','am':'am','amos':'am',
+    'abd':'abd','abdias':'abd','jon':'jon','jonas':'jon','miq':'miq','mi':'miq','miqueas':'miq','nah':'nah','na':'nah','nahum':'nah',
+    'hab':'hab','ha':'hab','habacuc':'hab','sof':'sof','sofonias':'sof','ag':'ag','ageo':'ag','zac':'zac','za':'zac','zacarias':'zac','mal':'mal','malaquias':'mal',
     'mt':'mt','mateo':'mt','san mateo':'mt','mc':'mc','marcos':'mc','san marcos':'mc',
     'lc':'lc','lucas':'lc','san lucas':'lc','jn':'jn','juan':'jn','san juan':'jn',
-    'hch':'hch','hechos':'hch','rom':'rom','romanos':'rom','1co':'1co','1 corintios':'1co','2co':'2co','gal':'gal','ef':'ef','flp':'flp','col':'col',
-    'heb':'heb','stgo':'stgo','santiago':'stgo','1pe':'1pe','2pe':'2pe','1jn':'1jn','2jn':'2jn','3jn':'3jn','ap':'ap','apocalipsis':'ap'
+    'hch':'hch','hechos':'hch','rom':'rom','rm':'rom','romanos':'rom',
+    '1co':'1co','1 cor':'1co','1 corintios':'1co','2co':'2co','2 cor':'2co','2 corintios':'2co',
+    'gal':'gal','ga':'gal','galatas':'gal','ef':'ef','efesios':'ef','flp':'flp','fil':'flp','filipenses':'flp','col':'col','colosenses':'col',
+    '1ts':'1ts','1 tes':'1ts','1 tesalonicenses':'1ts','2ts':'2ts','2 tes':'2ts','2 tesalonicenses':'2ts',
+    '1tim':'1tim','1tm':'1tim','1 timoteo':'1tim','2tim':'2tim','2tm':'2tim','2 timoteo':'2tim','tit':'tit','tt':'tit','tito':'tit','flm':'flm','filemon':'flm',
+    'heb':'heb','hb':'heb','hebreos':'heb','stgo':'stgo','stg':'stgo','santiago':'stgo',
+    '1pe':'1pe','1p':'1pe','1 pedro':'1pe','2pe':'2pe','2p':'2pe','2 pedro':'2pe',
+    '1jn':'1jn','1 juan':'1jn','2jn':'2jn','2 juan':'2jn','3jn':'3jn','3 juan':'3jn','jds':'jds','judas':'jds','ap':'ap','apocalipsis':'ap'
   };
 
   var sTimer = null;
@@ -347,12 +363,13 @@ main{min-width:0}
     }
     var nq = norm(raw);
     // Detectar cita biblica tipo "Lucas 1:26", "Lc 1, 26", "Salmo 23", "1 Corintios 13"
-    var citeM = nq.match(/^([1-3]?\s*[a-z]+(?:\s+[a-z]+)?)\s+(\d+)(?:[,:\s]+(\d+))?/);
+    var citeM = nq.match(/^([1-3]?\s*[a-z]+(?:\s+[a-z]+)?)\s+(\d+)(?:[,:\s]+(\d+)(?:\s*-\s*(\d+))?)?/);
     if (citeM) {
       var bookQ = citeM[1].replace(/\s+/g,' ').trim();
       var bCompact = bookQ.replace(/\s+/g,'');
       var capN = Math.max(1, parseInt(citeM[2], 10)) - 1;
       var verN = citeM[3] ? parseInt(citeM[3], 10) : 0;
+      var verTo = citeM[4] ? parseInt(citeM[4], 10) : 0;
       var aliasId = ALIAS[bookQ] || ALIAS[bCompact];
       var bIdx = DATA.b.findIndex(function(bk){
         if (aliasId && bk.id === aliasId) return true;
@@ -360,7 +377,7 @@ main{min-width:0}
         return bk.id === bCompact || bn.indexOf(bookQ) !== -1;
       });
       if (bIdx !== -1) {
-        goBook(bIdx, capN, verN);
+        goBook(bIdx, capN, verN, verTo);
         return;
       }
     }
@@ -409,7 +426,7 @@ main{min-width:0}
     h.split('&').forEach(function(kv){ var a = kv.split('='); if (a[0]) p[a[0]] = decodeURIComponent(a[1] || ''); });
     if (p.book) {
       var idx = DATA.b.findIndex(function(x){ return x.id === p.book; });
-      if (idx !== -1) { curBook = idx; curChap = Math.max(0, (parseInt(p.cap||'1',10)||1)-1); hlVerse = parseInt(p.v||'0',10)||0; }
+      if (idx !== -1) { curBook = idx; curChap = Math.max(0, (parseInt(p.cap||'1',10)||1)-1); hlVerse = parseInt(p.v||'0',10)||0; hlTo = parseInt(p.to||'0',10)||0; }
     }
   }
 

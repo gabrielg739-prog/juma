@@ -2812,7 +2812,7 @@ function bajarA(id, smooth) {
   clearTimeout(ajusteScroll);
   ajusteScroll = setTimeout(() => { reajustarDestino(); setTimeout(reajustarDestino, 1200); }, 1000);
 }
-const VISTAS = ['comunidad', 'biblioteca', 'juegos', 'encuestas', 'adviento', 'musica'];
+const VISTAS = ['comunidad', 'biblioteca', 'juegos', 'encuestas', 'adviento', 'musica', 'lecturas'];
 function mostrarPagina(cual) {
   const feed = $('#feed');
   if (feed) feed.classList.toggle('hide', VISTAS.includes(cual));
@@ -2837,6 +2837,7 @@ function irA(destino, opt = {}) {
     else if (id === 'encuestas') renderEncuestasView();
     else if (id === 'adviento') renderAdvientoView();
     else if (id === 'musica') renderMusicaView();
+    else if (id === 'lecturas') renderLecturasView();
     else renderJuegosView();
     if (opt.scroll !== false) window.scrollTo({ top: 0, behavior: 'auto' });
     marcarNav(id);
@@ -2915,6 +2916,7 @@ const NAV_CONOCENOS = [
   ['novedades', 'Noticias', 'news'],
   ['galeria', 'Galería', 'image'],
   ['biblioteca', 'Biblioteca', 'library'],
+  ['lecturas', 'Palabra Viva', 'book'],
   ['musica', 'Música Católica', 'music'],
   ['juegos', 'Juegos', 'gamepad'],
   ['encuestas', 'Encuestas y votaciones', 'vote'],
@@ -2922,7 +2924,7 @@ const NAV_CONOCENOS = [
   ['unete', 'Únete a JUMA', 'userplus']
 ];
 /* Qué entrada del menú se ilumina según la parte de la página que se está viendo */
-const NAV_DE_SECCION = { biblioteca: 'biblioteca', musica: 'musica', juegos: 'juegos', encuestas: 'encuestas', adviento: 'adviento', inicio: 'inicio', quienes: 'quienes', vive: 'vive', domingos: 'domingos', pilares: 'domingos', consolata: 'consolata', mapa: 'consolata', identidad: 'consolata', santos: 'santos', formacion: 'formacion', fe: 'fe', areas: 'fe', novedades: 'novedades', testimonios: 'novedades', galeria: 'galeria', 'muro-sec': 'galeria', logo: 'unete', unete: 'unete', comunidad: 'comunidad' };
+const NAV_DE_SECCION = { biblioteca: 'biblioteca', lecturas: 'lecturas', musica: 'musica', juegos: 'juegos', encuestas: 'encuestas', adviento: 'adviento', inicio: 'inicio', quienes: 'quienes', vive: 'vive', domingos: 'domingos', pilares: 'domingos', consolata: 'consolata', mapa: 'consolata', identidad: 'consolata', santos: 'santos', formacion: 'formacion', fe: 'fe', areas: 'fe', novedades: 'novedades', testimonios: 'novedades', galeria: 'galeria', 'muro-sec': 'galeria', logo: 'unete', unete: 'unete', comunidad: 'comunidad' };
 let navActual = 'inicio';
 function seccionDeElemento(id) {
   if (NAV_DE_SECCION[id]) return NAV_DE_SECCION[id];
@@ -2938,7 +2940,7 @@ function marcarNav(id) {
   $$('#tabbar [data-tb]').forEach((t) => {
     const on = (t.dataset.tb === 'noticias' && navActual === 'novedades')
       || (t.dataset.tb === 'musica' && navActual === 'musica')
-      || (t.dataset.tb === 'inicio' && navActual !== 'novedades' && navActual !== 'comunidad' && navActual !== 'biblioteca' && navActual !== 'juegos' && navActual !== 'encuestas' && navActual !== 'adviento' && navActual !== 'musica');
+      || (t.dataset.tb === 'inicio' && navActual !== 'novedades' && navActual !== 'comunidad' && navActual !== 'biblioteca' && navActual !== 'juegos' && navActual !== 'encuestas' && navActual !== 'adviento' && navActual !== 'musica' && navActual !== 'lecturas');
     if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
   });
 }
@@ -3481,7 +3483,10 @@ function renderBibliotecaView() {
     <h1 class="h-display h-lg">Libros para leer y crecer</h1>
     <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:10px 0 28px">
       <p class="body" style="max-width:56ch;margin:0">Aquí iremos cargando libros poco a poco. Puedes leerlos aquí mismo como un libro de verdad o descargarlos en formato ebook (EPUB).</p>
-      <button type="button" class="btn btn-primary btn-sm" data-view-target="musica">${ic('music')}Escuchar Música Católica</button>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        <button type="button" class="btn btn-primary btn-sm" data-view-target="lecturas">${ic('book')}Palabra Viva (Lecturas de hoy)</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-view-target="musica">${ic('music')}Música Católica</button>
+      </div>
     </div>
     <div class="lib-grid">
       ${LIBROS.map((b) => `<article class="lib-card">
@@ -3496,13 +3501,13 @@ function renderBibliotecaView() {
       <article class="lib-card lib-soon"><div class="lib-cover lib-cover-empty" aria-hidden="true">${ic('library')}</div><div class="lib-info"><h2>Próximamente</h2><p>Nuevos libros se agregarán aquí.</p></div></article>
     </div></div>`;
 }
-function abrirLibro(id) {
+function abrirLibro(id, hash = '') {
   const b = LIBROS.find((x) => x.id === id); if (!b) return;
   if ($('#lib-reader')) return;
   const r = document.createElement('div');
   r.id = 'lib-reader';
   r.setAttribute('role', 'dialog'); r.setAttribute('aria-modal', 'true'); r.setAttribute('aria-label', b.titulo);
-  r.innerHTML = `<button type="button" class="lib-close" data-cerrar-libro aria-label="Cerrar libro">${ic('x')}<span>Cerrar</span></button><iframe title="${esc(b.titulo)}" src="${esc(b.url)}" allow="fullscreen"></iframe>`;
+  r.innerHTML = `<button type="button" class="lib-close" data-cerrar-libro aria-label="Cerrar libro">${ic('x')}<span>Cerrar</span></button><iframe title="${esc(b.titulo)}" src="${esc(b.url + (hash || ''))}" allow="fullscreen"></iframe>`;
   document.body.appendChild(r);
   document.documentElement.style.overflow = 'hidden';
 }
@@ -3692,9 +3697,13 @@ const MUS_CATALOGO = [
 ];
 
 const MUS_FAV_KEY = 'juma-mus-favs-v1';
+const MUS_RECENT_KEY = 'juma-mus-recent-v1';
 const musFavs = new Set((() => { try { return JSON.parse(localStorage.getItem(MUS_FAV_KEY) || '[]') || []; } catch (e) { return []; } })());
+let musRecentIds = (() => { try { const a = JSON.parse(localStorage.getItem(MUS_RECENT_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } })();
 let musTracks = MUS_CATALOGO.slice();
 let musCurrentIdx = -1;
+let musSubView = 'explorar'; // 'explorar' | 'reproductor' | 'artista'
+let musArtistSel = '';
 let musCatFilter = 'Todas';
 let musQuery = '';
 let musShuffle = false;
@@ -3705,6 +3714,28 @@ let musSleepEndsAt = 0;
 let musAudio = null;
 let musMiniDismissed = false;
 let musGhChecked = false;
+
+const MUS_ARTIST_BIOS = {
+  'Hakuna': 'Movimiento católico nacido en Madrid en 2012 rumbo a la JMJ de Río. Sus cantos de adoración y alegría nacen de la oración ante Jesús Eucaristía para vivir la fe en lo cotidiano.',
+  'Hakuna Group Music': 'Grupo musical formado por jóvenes cristianos que comparten canciones nacidas en las Horas Santas, uniendo música moderna, letra profunda y alegría misionera.',
+  'Siervas': 'Banda católica de religiosas pertenecientes a las Siervas del Plan de Dios, reconocidas internacionalmente por su música llena de esperanza, dinamismo y evangelización.',
+  'Athenas': 'Cantautora católica argentina nominada al Latin Grammy, cuya música acompaña momentos de oración, adoración y encuentro personal con Jesús en toda Latinoamérica.',
+  'Alfareros': 'Ministerio católico pionero originario de República Dominicana, ganador del Latin Grammy, que anuncia la alegría del Evangelio con ritmos latinos y adoración.',
+  'Son By Four': 'Reconocido grupo vocal puertorriqueño dedicado hoy a evangelizar a través de alabanzas, música mariana y testimonio de conversión familiar.',
+  'Verónica Sanfilippo': 'Cantante y compositora católica argentina dedicada a la música de adoración y alabanza, acompañando retiros y horas santas juveniles.',
+  'Trisagión': 'Proyecto de música sacra y contemplativa enfocado en cantos bíblicos y marianos para orar en comunidad.',
+  'Gabriel Eshel · DJ Católico': 'Productor y DJ católico que mezcla música electrónica juvenil con mensajes de fe y misión para encuentros y festivales cristianos.',
+  'Efrén Jr · Aguinaldos JUMA': 'Tradición navideña venezolana y larense presente en las Posadas de Adviento de JUMA Duaca para cantar con alegría el nacimiento de Jesús.',
+  'Aguinaldo JUMA': 'Canto alegre de nuestras posadas y parrandas navideñas venezolanas en Duaca, incluido también en el Cancionero oficial de la Biblioteca JUMA.',
+  'Versión Rock Católico': 'Arreglo juvenil con energía rock del clásico canto misionero «Alma Misionera», recordando el llamado de ir hasta los confines de la tierra.',
+  'María Magdalena': 'Canto contemplativo inspirado en el encuentro de María Magdalena con Jesús Resucitado junto al sepulcro vacío (Jn 20).'
+};
+
+function musArtistKey(artistStr) {
+  const s = String(artistStr || '').trim();
+  if (/hakuna/i.test(s)) return 'Hakuna Group Music';
+  return s || 'JUMA Duaca';
+}
 
 function musFmtSec(s) {
   s = Math.max(0, Math.floor(Number(s) || 0));
@@ -3776,6 +3807,8 @@ function musPlayIndex(idx) {
   const tr = musTracks[idx];
   musCurrentIdx = idx;
   musMiniDismissed = false;
+  musRecentIds = [tr.id].concat(musRecentIds.filter((x) => x !== tr.id)).slice(0, 8);
+  try { localStorage.setItem(MUS_RECENT_KEY, JSON.stringify(musRecentIds)); } catch (e) {}
   if (au.getAttribute('data-sid') !== tr.id) {
     au.setAttribute('data-sid', tr.id);
     au.src = tr.mp3;
@@ -3908,15 +3941,15 @@ function musEnsureMiniEl() {
 }
 
 function musSyncUIState() {
-  const hero = $('#mus-hero-card');
-  const playBtn = $('#mus-play-btn');
-  if (hero) hero.classList.toggle('is-playing', musPlaying);
-  if (playBtn) {
-    playBtn.textContent = musPlaying ? '⏸' : '▶';
-    playBtn.setAttribute('aria-label', musPlaying ? 'Pausar' : 'Reproducir');
-  }
-  $$('#view-musica .mus-row').forEach((r) => {
-    const isAct = musTracks[musCurrentIdx] && r.dataset.musId === musTracks[musCurrentIdx].id;
+  const shell = $('#mus-shell-card');
+  const playBtns = $$('#view-musica [data-mus-toggle]');
+  if (shell) shell.classList.toggle('is-playing', musPlaying);
+  playBtns.forEach((b) => {
+    b.textContent = musPlaying ? '⏸' : '▶';
+    b.setAttribute('aria-label', musPlaying ? 'Pausar' : 'Reproducir');
+  });
+  $$('#view-musica [data-mus-play-idx]').forEach((r) => {
+    const isAct = musTracks[musCurrentIdx] && Number(r.dataset.musPlayIdx) === musCurrentIdx;
     r.classList.toggle('is-active', !!isAct);
     r.classList.toggle('is-playing', !!(isAct && musPlaying));
   });
@@ -3955,8 +3988,8 @@ async function musScanExtraGithubMp3() {
         artista: 'Música Católica JUMA',
         cat: 'Alabanza',
         dur: 0,
-        col1: '#1E3A8A',
-        col2: '#93C5FD',
+        col1: '#2452C8',
+        col2: '#8EC9FF',
         mp3: 'musica/mp3/' + encodeURIComponent(f.name),
         ghFallback: f.download_url || '',
         verso: '«Canten al Señor un cántico nuevo» (Sal 96, 1)'
@@ -3965,6 +3998,30 @@ async function musScanExtraGithubMp3() {
     }
     if (added && currentSection === 'musica') renderMusicaView();
   } catch (e) {}
+}
+
+function musGradStyle(tr) {
+  const c1 = (tr && tr.col1) || '#2452C8';
+  const c2 = (tr && tr.col2) || '#8EC9FF';
+  return `background:linear-gradient(135deg,${esc(c1)} 0%,${esc(c2)} 100%)`;
+}
+
+function musTrackNumRowHtml(tr, numIdx) {
+  const realIdx = musTracks.indexOf(tr);
+  const isAct = realIdx === musCurrentIdx;
+  const fav = musFavs.has(tr.id);
+  const numTxt = pad2(numIdx + 1) + '.';
+  return `<div class="mus-num-row${isAct ? ' is-active' : ''}" data-mus-play-idx="${realIdx}" role="button" tabindex="0">
+    <span class="mus-num-idx">${isAct ? '<span class="mus-eq"><i></i><i></i><i></i></span>' : numTxt}</span>
+    <div class="mus-num-info">
+      <b>${esc(tr.titulo)}</b>
+      <small><span data-mus-open-artist="${esc(tr.artista)}" style="text-decoration:underline;text-decoration-color:rgba(142,201,255,.4)">${esc(tr.artista)}</span> · ${esc(tr.cat)} · ${musFmtSec(tr.dur)}</small>
+    </div>
+    <div class="mus-num-acts">
+      <button type="button" class="mus-mini-ic${fav ? ' on' : ''}" data-mus-fav="${esc(tr.id)}" aria-label="Marcar como favorita">${fav ? '♥' : '♡'}</button>
+      <button type="button" class="mus-mini-ic plus" data-mus-play-idx="${realIdx}" aria-label="Reproducir">${isAct && musPlaying ? '⏸' : '+'}</button>
+    </div>
+  </div>`;
 }
 
 function renderMusicaView() {
@@ -3978,26 +4035,28 @@ function renderMusicaView() {
   const durSecs = (musAudio && musCurrentIdx >= 0 && Number.isFinite(musAudio.duration) && musAudio.duration > 0) ? musAudio.duration : ((active && active.dur) || 0);
   const sleepMinLeft = musSleepEndsAt > Date.now() ? Math.ceil((musSleepEndsAt - Date.now()) / 60000) : 0;
 
-  el.innerHTML = `<div class="mus-wrap">
-    <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px">
-      <div>
-        <p class="eyebrow" style="margin:0 0 4px">Música Católica JUMA</p>
-        <h1 class="h-display h-lg" style="margin:0">Reproductor para orar y alegrarse</h1>
-      </div>
-      <span class="enc-pill voted">${musTracks.length} cantos católicos</span>
-    </div>
+  let bodyHtml = '';
 
-    <div class="mus-hero${musPlaying ? ' is-playing' : ''}" id="mus-hero-card">
-      <div class="mus-hero-top">
-        <div class="mus-disc" style="background:linear-gradient(135deg,${esc(active.col1)},${esc(active.col2)})">
-          <div class="mus-disc-vinyl"><span class="mus-eq" aria-hidden="true"><i></i><i></i><i></i></span></div>
+  if (musSubView === 'reproductor') {
+    bodyHtml = `<div class="mus-now">
+      <div class="mus-topbar">
+        <button type="button" class="mus-ico-btn" data-mus-sub="explorar" aria-label="Volver a explorar">⌄</button>
+        <div class="mus-topbar-center">${esc(active.cat)} · Música Católica JUMA</div>
+        <button type="button" class="mus-ico-btn${sleepMinLeft ? ' on' : ''}" data-mus-sleep title="Temporizador" aria-label="Temporizador">${sleepMinLeft ? `${sleepMinLeft}m` : '⚙'}</button>
+      </div>
+
+      <div class="mus-cover-lg" style="${musGradStyle(active)}">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span class="mus-sq-tag" style="background:rgba(6,21,54,.5);color:#fff;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:800">🎵 ${esc(active.cat)}</span>
+          <span style="font-size:12px;font-weight:800;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.4)">JUMA Duaca</span>
         </div>
-        <div class="mus-meta">
-          <span class="mus-badge">🎵 ${esc(active.cat)}</span>
-          <h2 class="mus-title">${esc(active.titulo)}</h2>
-          <p class="mus-artist">${esc(active.artista)}</p>
-          ${active.verso ? `<p class="mus-verse">${esc(active.verso)}</p>` : ''}
-        </div>
+        <div class="mus-cover-center"><span class="mus-eq" aria-hidden="true"><i></i><i></i><i></i></span></div>
+        ${active.verso ? `<p class="mus-now-verse">${esc(active.verso)}</p>` : '<span></span>'}
+      </div>
+
+      <div class="mus-now-meta">
+        <h2>${esc(active.titulo)}</h2>
+        <button type="button" class="mus-now-artist" data-mus-open-artist="${esc(active.artista)}">${esc(active.artista)} ›</button>
       </div>
 
       <div class="mus-seek-box">
@@ -4005,54 +4064,154 @@ function renderMusicaView() {
         <div class="mus-times"><span id="mus-cur-time">${musFmtSec(curSecs)}</span><span id="mus-dur-time">${musFmtSec(durSecs)}</span></div>
       </div>
 
-      <div class="mus-ctrls">
-        <div class="mus-main-btns">
-          <button type="button" class="mus-btn${musShuffle ? ' on' : ''}" data-mus-shuffle title="Aleatorio" aria-label="Modo aleatorio">🔀</button>
-          <button type="button" class="mus-btn" data-mus-prev title="Anterior" aria-label="Canción anterior">⏮</button>
-          <button type="button" class="mus-btn play" id="mus-play-btn" data-mus-toggle aria-label="${musPlaying ? 'Pausar' : 'Reproducir'}">${musPlaying ? '⏸' : '▶'}</button>
-          <button type="button" class="mus-btn" data-mus-next title="Siguiente" aria-label="Siguiente canción">⏭</button>
-          <button type="button" class="mus-btn${musRepeat !== 'off' ? ' on' : ''}" data-mus-repeat title="Repetir (${esc(musRepeat)})" aria-label="Modo repetir">${musRepeat === 'one' ? '🔂' : '🔁'}</button>
+      <div class="mus-transport">
+        <button type="button" class="mus-tr-btn${isFavActive ? ' on' : ''}" data-mus-fav="${esc(active.id)}" title="Favorita" aria-label="Marcar como favorita">${isFavActive ? '♥' : '♡'}</button>
+        <button type="button" class="mus-tr-btn" data-mus-prev title="Anterior" aria-label="Canción anterior">⏮</button>
+        <button type="button" class="mus-tr-play" id="mus-play-btn" data-mus-toggle aria-label="${musPlaying ? 'Pausar' : 'Reproducir'}">${musPlaying ? '⏸' : '▶'}</button>
+        <button type="button" class="mus-tr-btn" data-mus-next title="Siguiente" aria-label="Siguiente canción">⏭</button>
+        <button type="button" class="mus-tr-btn" data-jugar-juego="juegos/piano-juma.html" title="Tocar en Piano Tiles JUMA" aria-label="Tocar en Piano Tiles">⊕</button>
+      </div>
+
+      <div class="mus-now-foot">
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" class="mus-foot-chip${musShuffle ? ' on' : ''}" data-mus-shuffle>🔀 Aleatorio</button>
+          <button type="button" class="mus-foot-chip${musRepeat !== 'off' ? ' on' : ''}" data-mus-repeat>${musRepeat === 'one' ? '🔂 Repetir 1' : (musRepeat === 'all' ? '🔁 Repetir' : '🔁 Normal')}</button>
         </div>
-        <div class="mus-extra-btns">
-          <button type="button" class="mus-pill${isFavActive ? ' on' : ''}" data-mus-fav="${esc(active.id)}">${isFavActive ? '❤️ Favorita' : '🤍 Guardar'}</button>
-          <button type="button" class="mus-pill${sleepMinLeft ? ' on' : ''}" data-mus-sleep>${sleepMinLeft ? `⏱️ ${sleepMinLeft}m` : '⏱️ Temporizador'}</button>
-          <button type="button" class="mus-pill" data-jugar-juego="juegos/piano-juma.html">🎹 Tocar en Piano</button>
+        <button type="button" class="mus-foot-chip" data-mus-sub="explorar">☰ Lista (${musTracks.length})</button>
+      </div>
+    </div>`;
+  } else if (musSubView === 'artista') {
+    const artistName = musArtistKey(musArtistSel || active.artista);
+    const artistSongs = musTracks.filter((t) => musArtistKey(t.artista) === artistName);
+    const leadTrack = artistSongs[0] || active;
+    const bioTxt = MUS_ARTIST_BIOS[artistName] || 'Ministerio y canto católico presente en la comunidad de JUMA Duaca para orar, animar encuentros y evangelizar con alegría.';
+    const catList = ['Adoración', 'Alabanza', 'Alegría', 'Navidad'].map((c) => musTracks.find((x) => x.cat === c)).filter(Boolean);
+    bodyHtml = `<div class="mus-pad">
+      <div class="mus-art-banner" style="${musGradStyle(leadTrack)}">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <button type="button" class="mus-ico-btn" data-mus-sub="explorar" style="background:rgba(6,21,54,.45)" aria-label="Volver">←</button>
+          <button type="button" class="mus-ico-btn" data-mus-sub="reproductor" style="background:rgba(6,21,54,.45)" aria-label="Ir al reproductor">☰</button>
+        </div>
+        <h2>${esc(artistName)}</h2>
+      </div>
+
+      <div style="margin-top:16px">
+        <b style="display:block;font-size:15px;margin-bottom:6px;color:#fff">Biografía</b>
+        <p class="mus-bio">${esc(bioTxt)}</p>
+      </div>
+
+      <div class="mus-sec-head" style="margin-top:18px">
+        <b>Canciones populares (${artistSongs.length})</b>
+        <button type="button" class="mus-sec-link" data-mus-play-artist="${esc(artistName)}">▶ Reproducir todo</button>
+      </div>
+      <div class="mus-num-list">
+        ${artistSongs.map((tr, i) => musTrackNumRowHtml(tr, i)).join('')}
+      </div>
+
+      <div class="mus-sec-head" style="margin-top:18px">
+        <b>Explorar categorías</b>
+        <button type="button" class="mus-sec-link" data-mus-sub="explorar">Ver todas ›</button>
+      </div>
+      <div class="mus-cards-row">
+        ${catList.map((tr) => `<button type="button" class="mus-sq-card" data-mus-jump-cat="${esc(tr.cat)}">
+          <div class="mus-sq-art" style="${musGradStyle(tr)}">
+            <span class="mus-sq-tag">${esc(tr.cat)}</span>
+            <span class="mus-sq-sym">♫</span>
+          </div>
+          <span class="mus-sq-title">${esc(tr.cat)}</span>
+          <span class="mus-sq-sub">JUMA Playlist</span>
+        </button>`).join('')}
+      </div>
+    </div>`;
+  } else {
+    const recIds = musRecentIds.length ? musRecentIds : ['sencillamente', 'te-seguire', 'baila-hakuna', 'la-fe-maria', 'alma-rock'];
+    const recentTracks = recIds.map((id) => musTracks.find((t) => t.id === id)).filter(Boolean).slice(0, 6);
+    const recommended = ['sencillamente', 'hoy-despierto', 'forofos', 'derrama-gracia', 'seremos-santos', 'travolta']
+      .map((id) => musTracks.find((t) => t.id === id)).filter(Boolean);
+    const showQuickSections = !musQuery.trim() && musCatFilter === 'Todas';
+
+    bodyHtml = `<div class="mus-pad">
+      <div class="mus-topbar">
+        <h1 class="mus-topbar-title">Buscar</h1>
+        <div style="display:flex;align-items:center;gap:6px">
+          <button type="button" class="mus-ico-btn${sleepMinLeft ? ' on' : ''}" data-mus-sleep title="Temporizador de sueño/oración" aria-label="Temporizador">${sleepMinLeft ? `${sleepMinLeft}m` : '⚙'}</button>
+          <button type="button" class="mus-ico-btn" data-mus-sub="reproductor" title="Ver pantalla del reproductor" aria-label="Pantalla del reproductor">🎧</button>
         </div>
       </div>
-    </div>
 
-    <div class="mus-toolbar">
-      <input id="mus-search" type="search" value="${esc(musQuery)}" placeholder="Buscar canción o artista (ej. Hakuna, Siervas, Athenas, María)…" class="chat-input" style="width:100%;min-height:44px;background:#fff">
+      <div class="mus-search-pill">
+        <input id="mus-search" type="search" value="${esc(musQuery)}" placeholder="Buscar canto o artista (Hakuna, Siervas…)" aria-label="Buscar música católica">
+        <span class="mus-s-ico" aria-hidden="true">🔍</span>
+      </div>
+
+      <div class="mus-divider"></div>
+
+      ${showQuickSections ? `
+        <div class="mus-sec-head">
+          <b>Recomendado para ti</b>
+          <button type="button" class="mus-sec-link" data-mus-sub="reproductor">Abrir reproductor ›</button>
+        </div>
+        <div class="mus-cards-row">
+          ${recommended.map((tr) => {
+            const idx = musTracks.indexOf(tr);
+            return `<button type="button" class="mus-sq-card" data-mus-play-idx="${idx}">
+              <div class="mus-sq-art" style="${musGradStyle(tr)}">
+                <span class="mus-sq-tag">${esc(tr.cat)}</span>
+                <span class="mus-sq-sym">${idx === musCurrentIdx && musPlaying ? '❚❚' : '▶'}</span>
+              </div>
+              <span class="mus-sq-title">${esc(tr.titulo)}</span>
+              <span class="mus-sq-sub" data-mus-open-artist="${esc(tr.artista)}">${esc(tr.artista)}</span>
+            </button>`;
+          }).join('')}
+        </div>
+
+        <div class="mus-divider"></div>
+
+        <div class="mus-sec-head">
+          <b>Escuchadas recientemente</b>
+          <button type="button" class="mus-sec-link" data-mus-cat="Favoritas">Favoritas (${musFavs.size}) ›</button>
+        </div>
+        <div class="mus-cards-row">
+          ${recentTracks.map((tr) => {
+            const idx = musTracks.indexOf(tr);
+            return `<button type="button" class="mus-sq-card" data-mus-play-idx="${idx}">
+              <div class="mus-sq-art" style="${musGradStyle(tr)}">
+                <span class="mus-sq-tag">${esc(tr.cat)}</span>
+                <span class="mus-sq-sym">♫</span>
+              </div>
+              <span class="mus-sq-title">${esc(tr.titulo)}</span>
+              <span class="mus-sq-sub">${esc(tr.artista)}</span>
+            </button>`;
+          }).join('')}
+        </div>
+
+        <div class="mus-divider"></div>
+      ` : ''}
+
       <div class="mus-cats">
-        ${cats.map((c) => `<button type="button" class="mus-cat${musCatFilter === c ? ' on' : ''}" data-mus-cat="${esc(c)}">${c === 'Favoritas' ? `❤️ Favoritas (${musFavs.size})` : esc(c)}</button>`).join('')}
+        ${cats.map((c) => `<button type="button" class="mus-cat${musCatFilter === c ? ' on' : ''}" data-mus-cat="${esc(c)}">${c === 'Favoritas' ? `♥ Favoritas (${musFavs.size})` : esc(c)}</button>`).join('')}
       </div>
-    </div>
 
-    <div class="mus-list">
-      ${filtered.length ? filtered.map((tr) => {
-        const realIdx = musTracks.indexOf(tr);
-        const isAct = realIdx === musCurrentIdx;
-        const fav = musFavs.has(tr.id);
-        return `<div class="mus-row${isAct ? ' is-active' : ''}${isAct && musPlaying ? ' is-playing' : ''}" data-mus-id="${esc(tr.id)}" data-mus-play-idx="${realIdx}" role="button" tabindex="0">
-          <div class="mus-row-num" style="background:linear-gradient(135deg,${esc(tr.col1)},${esc(tr.col2)})">
-            ${isAct ? '<span class="mus-eq"><i></i><i></i><i></i></span>' : '🎵'}
-          </div>
-          <div class="mus-row-info">
-            <b>${esc(tr.titulo)}</b>
-            <small>${esc(tr.artista)} · ${esc(tr.cat)} · ${musFmtSec(tr.dur)}</small>
-          </div>
-          <button type="button" class="mus-row-fav" data-mus-fav="${esc(tr.id)}" aria-label="Marcar como favorita">${fav ? '❤️' : '🤍'}</button>
-        </div>`;
-      }).join('') : `<div class="com-card" style="grid-column:1/-1;text-align:center;padding:30px 16px"><b style="color:var(--navy)">No hay canciones con ese filtro</b><p style="margin:6px 0 0;color:var(--muted);font-size:14px">Prueba cambiando la categoría o borrando la búsqueda.</p></div>`}
-    </div>
-  </div>`;
+      <div class="mus-num-list">
+        ${filtered.length ? filtered.map((tr, i) => musTrackNumRowHtml(tr, i)).join('') : `<div style="text-align:center;padding:24px 12px;color:#BFD3F2">No hay cantos con ese filtro.</div>`}
+      </div>
+    </div>`;
+  }
+
+  const dockHtml = musSubView !== 'reproductor' ? `
+    <div class="mus-dock" data-mus-sub="reproductor" role="button" tabindex="0" aria-label="Expandir reproductor">
+      <div class="mus-dock-thumb" style="${musGradStyle(active)}"><span class="mus-eq" aria-hidden="true"><i></i><i></i><i></i></span></div>
+      <button type="button" class="mus-mini-ic${isFavActive ? ' on' : ''}" data-mus-fav="${esc(active.id)}" aria-label="Favorita">${isFavActive ? '♥' : '♡'}</button>
+      <div class="mus-dock-txt">${esc(active.titulo)} · <span style="color:#8EC9FF;font-weight:600">${esc(active.artista)}</span></div>
+      <button type="button" class="mus-dock-play" id="mus-play-btn" data-mus-toggle aria-label="${musPlaying ? 'Pausar' : 'Reproducir'}">${musPlaying ? '⏸' : '▶'}</button>
+    </div>` : '';
+
+  el.innerHTML = `<div class="mus-wrap"><div class="mus-shell${musPlaying ? ' is-playing' : ''}" id="mus-shell-card">${bodyHtml}${dockHtml}</div></div>`;
 
   const seekEl = $('#mus-seek');
   if (seekEl) {
     seekEl.addEventListener('input', (e) => {
-      if (musCurrentIdx < 0) {
-        musPlayIndex(musTracks.indexOf(active));
-      }
+      if (musCurrentIdx < 0) musPlayIndex(musTracks.indexOf(active));
       const au = musEnsureAudio();
       au.currentTime = Number(e.target.value) || 0;
       musUpdateProgressDOM();
@@ -4071,8 +4230,39 @@ function renderMusicaView() {
 }
 
 document.addEventListener('click', (e) => {
+  const openArt = e.target.closest('[data-mus-open-artist]');
+  if (openArt) {
+    e.stopPropagation();
+    musArtistSel = openArt.dataset.musOpenArtist || '';
+    musSubView = 'artista';
+    renderMusicaView();
+    return;
+  }
+  const playArt = e.target.closest('[data-mus-play-artist]');
+  if (playArt) {
+    const k = playArt.dataset.musPlayArtist;
+    const hit = musTracks.find((t) => musArtistKey(t.artista) === k);
+    if (hit) {
+      musSubView = 'reproductor';
+      musPlayIndex(musTracks.indexOf(hit));
+    }
+    return;
+  }
+  const jumpCat = e.target.closest('[data-mus-jump-cat]');
+  if (jumpCat) {
+    musCatFilter = jumpCat.dataset.musJumpCat || 'Todas';
+    musSubView = 'explorar';
+    renderMusicaView();
+    return;
+  }
+  const subB = e.target.closest('[data-mus-sub]');
+  if (subB && !e.target.closest('[data-mus-toggle]') && !e.target.closest('[data-mus-fav]')) {
+    musSubView = subB.dataset.musSub || 'explorar';
+    renderMusicaView();
+    return;
+  }
   const catB = e.target.closest('[data-mus-cat]');
-  if (catB) { musCatFilter = catB.dataset.musCat; renderMusicaView(); return; }
+  if (catB) { musCatFilter = catB.dataset.musCat; musSubView = 'explorar'; renderMusicaView(); return; }
   const favB = e.target.closest('[data-mus-fav]');
   if (favB) {
     e.stopPropagation();
@@ -4084,12 +4274,13 @@ document.addEventListener('click', (e) => {
   }
   const rowB = e.target.closest('[data-mus-play-idx]');
   if (rowB) {
+    e.stopPropagation();
     const idx = Number(rowB.dataset.musPlayIdx);
     if (idx === musCurrentIdx && musAudio) musTogglePlay();
     else musPlayIndex(idx);
     return;
   }
-  if (e.target.closest('#view-musica [data-mus-toggle]')) { musTogglePlay(); return; }
+  if (e.target.closest('#view-musica [data-mus-toggle]')) { e.stopPropagation(); musTogglePlay(); return; }
   if (e.target.closest('#view-musica [data-mus-next]')) { musNextTrack(true); return; }
   if (e.target.closest('#view-musica [data-mus-prev]')) { musPrevTrack(); return; }
   if (e.target.closest('[data-mus-shuffle]')) {
@@ -4122,6 +4313,7 @@ window.JUMA_MUSICA = {
     if (matchedCat) {
       musCatFilter = matchedCat;
       musQuery = '';
+      musSubView = 'reproductor';
       switchSection('musica');
       const firstInCat = musTracks.find((t) => t.cat === matchedCat);
       if (firstInCat) musPlayIndex(musTracks.indexOf(firstInCat));
@@ -4132,6 +4324,7 @@ window.JUMA_MUSICA = {
       const hit = musTracks.find((t) => `${t.titulo} ${t.artista}`.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(f));
       musCatFilter = 'Todas';
       musQuery = hit ? '' : raw;
+      musSubView = hit ? 'reproductor' : 'explorar';
       switchSection('musica');
       if (hit) musPlayIndex(musTracks.indexOf(hit));
       else musTogglePlay();
@@ -4139,9 +4332,504 @@ window.JUMA_MUSICA = {
     }
     musCatFilter = 'Todas';
     musQuery = '';
+    musSubView = 'explorar';
     switchSection('musica');
   }
 };
+
+/* ===================== Palabra Viva · Lecturas de Hoy (Liturgia + Biblia Católica) ===================== */
+const LEC_CACHE_KEY = 'juma-lec-cache-v1';
+const LEC_MODE_KEY = 'juma-lec-mode-v1';
+const LEC_SZ_KEY = 'juma-lec-sz-v1';
+let lecDate = new Date();
+let lecTab = 'misa'; // 'misa' | 'horas'
+let lecMode = (() => { try { return localStorage.getItem(LEC_MODE_KEY) || 'biblia'; } catch (e) { return 'biblia'; } })();
+let lecFontSz = (() => { try { return parseFloat(localStorage.getItem(LEC_SZ_KEY) || '17') || 17; } catch (e) { return 17; } })();
+let lecBibliaData = null;
+let lecBibliaPromise = null;
+const lecFeedCache = (() => { try { return JSON.parse(localStorage.getItem(LEC_CACHE_KEY) || '{}') || {}; } catch (e) { return {}; } })();
+const lecFeedInFlight = new Map();
+
+const LEC_BOOK_MAP = [
+  ['cantar de los cantares', 'cant'], ['cantares', 'cant'], ['cantar', 'cant'], ['ct', 'cant'], ['cant', 'cant'],
+  ['sabiduria', 'sab'], ['sab', 'sab'], ['wis', 'sab'],
+  ['eclesiastico', 'eclo'], ['siracida', 'eclo'], ['sirac', 'eclo'], ['eclo', 'eclo'], ['si', 'eclo'], ['sir', 'eclo'],
+  ['eclesiastes', 'ec'], ['qohelet', 'ec'], ['ec', 'ec'], ['ecl', 'ec'],
+  ['1 samuel', '1sam'], ['1 sam', '1sam'], ['1sam', '1sam'], ['1 s', '1sam'], ['1s', '1sam'],
+  ['2 samuel', '2sam'], ['2 sam', '2sam'], ['2sam', '2sam'], ['2 s', '2sam'], ['2s', '2sam'],
+  ['1 reyes', '1re'], ['1 re', '1re'], ['1re', '1re'], ['1 r', '1re'], ['1r', '1re'],
+  ['2 reyes', '2re'], ['2 re', '2re'], ['2re', '2re'], ['2 r', '2re'], ['2r', '2re'],
+  ['1 cronicas', '1cro'], ['1 cro', '1cro'], ['1cro', '1cro'], ['1 cr', '1cro'], ['1cr', '1cro'],
+  ['2 cronicas', '2cro'], ['2 cro', '2cro'], ['2cro', '2cro'], ['2 cr', '2cro'], ['2cr', '2cro'],
+  ['1 macabeos', '1mac'], ['1 mac', '1mac'], ['1mac', '1mac'], ['1 m', '1mac'], ['1m', '1mac'],
+  ['2 macabeos', '2mac'], ['2 mac', '2mac'], ['2mac', '2mac'], ['2 m', '2mac'], ['2m', '2mac'],
+  ['1 corintios', '1co'], ['1 cor', '1co'], ['1cor', '1co'], ['1 co', '1co'], ['1co', '1co'],
+  ['2 corintios', '2co'], ['2 cor', '2co'], ['2cor', '2co'], ['2 co', '2co'], ['2co', '2co'],
+  ['1 tesalonicenses', '1ts'], ['1 tes', '1ts'], ['1 ts', '1ts'], ['1ts', '1ts'],
+  ['2 tesalonicenses', '2ts'], ['2 tes', '2ts'], ['2 ts', '2ts'], ['2ts', '2ts'],
+  ['1 timoteo', '1tim'], ['1 tim', '1tim'], ['1tim', '1tim'], ['1 tm', '1tim'], ['1tm', '1tim'],
+  ['2 timoteo', '2tim'], ['2 tim', '2tim'], ['2tim', '2tim'], ['2 tm', '2tim'], ['2tm', '2tim'],
+  ['1 pedro', '1pe'], ['1 pe', '1pe'], ['1pe', '1pe'], ['1 p', '1pe'], ['1p', '1pe'],
+  ['2 pedro', '2pe'], ['2 pe', '2pe'], ['2pe', '2pe'], ['2 p', '2pe'], ['2p', '2pe'],
+  ['1 juan', '1jn'], ['1 jn', '1jn'], ['1jn', '1jn'],
+  ['2 juan', '2jn'], ['2 jn', '2jn'], ['2jn', '2jn'],
+  ['3 juan', '3jn'], ['3 jn', '3jn'], ['3jn', '3jn'],
+  ['hechos de los apostoles', 'hch'], ['hechos', 'hch'], ['hch', 'hch'], ['ac', 'hch'],
+  ['mateo', 'mt'], ['mt', 'mt'],
+  ['marcos', 'mc'], ['mc', 'mc'],
+  ['lucas', 'lc'], ['lc', 'lc'],
+  ['juan', 'jn'], ['jn', 'jn'],
+  ['genesis', 'gn'], ['gn', 'gn'], ['gen', 'gn'],
+  ['exodo', 'ex'], ['ex', 'ex'],
+  ['levitico', 'lv'], ['lv', 'lv'], ['lev', 'lv'],
+  ['numeros', 'nm'], ['nm', 'nm'], ['num', 'nm'],
+  ['deuteronomio', 'dt'], ['dt', 'dt'], ['deut', 'dt'],
+  ['josue', 'jos'], ['jos', 'jos'], ['jueces', 'jue'], ['jue', 'jue'], ['rut', 'rt'], ['rt', 'rt'],
+  ['esdras', 'esd'], ['esd', 'esd'], ['nehemias', 'neh'], ['neh', 'neh'],
+  ['tobias', 'tob'], ['tob', 'tob'], ['tb', 'tob'], ['judit', 'jdt'], ['jdt', 'jdt'], ['ester', 'est'], ['est', 'est'],
+  ['job', 'job'], ['jb', 'job'],
+  ['salmos', 'sal'], ['salmo', 'sal'], ['sal', 'sal'], ['ps', 'sal'],
+  ['proverbios', 'prov'], ['prov', 'prov'], ['pr', 'prov'],
+  ['isaias', 'is'], ['is', 'is'], ['jeremias', 'jer'], ['jer', 'jer'], ['jr', 'jer'],
+  ['lamentaciones', 'lam'], ['lam', 'lam'], ['baruc', 'bar'], ['bar', 'bar'], ['ba', 'bar'],
+  ['ezequiel', 'ez'], ['ez', 'ez'], ['daniel', 'dn'], ['dn', 'dn'], ['dan', 'dn'],
+  ['oseas', 'os'], ['os', 'os'], ['joel', 'jl'], ['jl', 'jl'], ['amos', 'am'], ['am', 'am'],
+  ['abdias', 'abd'], ['abd', 'abd'], ['ab', 'abd'], ['jonas', 'jon'], ['jon', 'jon'], ['miqueas', 'miq'], ['miq', 'miq'],
+  ['nahum', 'nah'], ['nah', 'nah'], ['habacuc', 'hab'], ['hab', 'hab'], ['sofonias', 'sof'], ['sof', 'sof'],
+  ['ageo', 'ag'], ['ag', 'ag'], ['zacarias', 'zac'], ['zac', 'zac'], ['malaquias', 'mal'], ['mal', 'mal'],
+  ['romanos', 'rom'], ['rom', 'rom'], ['rm', 'rom'],
+  ['galatas', 'gal'], ['gal', 'gal'], ['efesios', 'ef'], ['ef', 'ef'],
+  ['filipenses', 'flp'], ['flp', 'flp'], ['fil', 'flp'], ['colosenses', 'col'], ['col', 'col'],
+  ['tito', 'tit'], ['tit', 'tit'], ['filemon', 'flm'], ['flm', 'flm'],
+  ['hebreos', 'heb'], ['heb', 'heb'], ['santiago', 'stgo'], ['stgo', 'stgo'],
+  ['judas', 'jds'], ['jds', 'jds'], ['apocalipsis', 'ap'], ['ap', 'ap']
+];
+
+const LEC_OFFLINE_FIJAS = {
+  '12-17': { l1: 'Gn 49, 2.8-10', sal: 'Sal 71, 1-4.7-8.17', ev: 'Mt 1, 1-17', santo: 'Feria Mayor de Adviento' },
+  '12-18': { l1: 'Jer 23, 5-8', sal: 'Sal 71, 1-2.12-13.18-19', ev: 'Mt 1, 18-24', santo: 'Feria Mayor de Adviento' },
+  '12-19': { l1: 'Jue 13, 2-7.24-25', sal: 'Sal 70, 3-6.16-17', ev: 'Lc 1, 5-25', santo: 'Feria Mayor de Adviento' },
+  '12-20': { l1: 'Is 7, 10-14', sal: 'Sal 23, 1-6', ev: 'Lc 1, 26-38', santo: 'Feria Mayor de Adviento' },
+  '12-21': { l1: 'Cant 2, 8-14', sal: 'Sal 32, 2-3.11-12.20-21', ev: 'Lc 1, 39-45', santo: 'San Pedro Canisio' },
+  '12-22': { l1: '1 Sam 1, 24-28', sal: '1 Sam 2, 1.4-8', ev: 'Lc 1, 46-56', santo: 'Feria Mayor de Adviento' },
+  '12-23': { l1: 'Mal 3, 1-4.23-24', sal: 'Sal 24, 4-5.8-10.14', ev: 'Lc 1, 57-66', santo: 'San Juan de Kety' },
+  '12-24': { l1: '2 Sam 7, 1-5.8-12.14.16', sal: 'Sal 88, 2-5.27.29', ev: 'Lc 1, 67-79', santo: 'Víspera de Navidad' },
+  '12-25': { l1: 'Is 52, 7-10', sal: 'Sal 97, 1-6', l2: 'Heb 1, 1-6', ev: 'Jn 1, 1-18', santo: 'Natividad del Señor (Navidad)' },
+  '12-26': { l1: 'Hch 6, 8-10; 7, 54-59', sal: 'Sal 30, 3-4.6.8.16-17', ev: 'Mt 10, 17-22', santo: 'San Esteban, protomártir' },
+  '12-27': { l1: '1 Jn 1, 1-4', sal: 'Sal 96, 1-2.5-6.11-12', ev: 'Jn 20, 2-8', santo: 'San Juan, apóstol y evangelista' },
+  '12-28': { l1: '1 Jn 1, 5-2, 2', sal: 'Sal 123, 2-5.7-8', ev: 'Mt 2, 13-18', santo: 'Santos Inocentes, mártires' },
+  '1-1':   { l1: 'Nm 6, 22-27', sal: 'Sal 66, 2-3.5-6.8', l2: 'Gal 4, 4-7', ev: 'Lc 2, 16-21', santo: 'Santa María, Madre de Dios' },
+  '1-6':   { l1: 'Is 60, 1-6', sal: 'Sal 71, 1-2.7-8.10-13', l2: 'Ef 3, 2-3.5-6', ev: 'Mt 2, 1-12', santo: 'Epifanía del Señor' },
+  '2-16':  { l1: '1 Ts 2, 2-8', sal: 'Sal 95, 1-3.7-8.10', ev: 'Mt 9, 35-38', santo: 'San José Allamano, fundador' },
+  '3-19':  { l1: '2 Sam 7, 4-5.12-14.16', sal: 'Sal 88, 2-5.27.29', l2: 'Rom 4, 13.16-18.22', ev: 'Mt 1, 16.18-21.24', santo: 'San José, esposo de la Virgen María' },
+  '3-25':  { l1: 'Is 7, 10-14', sal: 'Sal 39, 7-11', l2: 'Heb 10, 4-10', ev: 'Lc 1, 26-38', santo: 'La Anunciación del Señor' },
+  '6-20':  { l1: 'Is 61, 9-11', sal: 'Sal 112, 1-8', ev: 'Jn 19, 25-27', santo: 'Nuestra Señora de la Consolata' },
+  '6-29':  { l1: 'Hch 12, 1-11', sal: 'Sal 33, 2-9', l2: '2 Tim 4, 6-8.17-18', ev: 'Mt 16, 13-19', santo: 'San Pedro y San Pablo' },
+  '8-15':  { l1: 'Ap 11, 19; 12, 1-6.10', sal: 'Sal 44, 10-12.16', l2: '1 Co 15, 20-27', ev: 'Lc 1, 39-56', santo: 'Asunción de la Virgen María' },
+  '11-1':  { l1: 'Ap 7, 2-4.9-14', sal: 'Sal 23, 1-6', l2: '1 Jn 3, 1-3', ev: 'Mt 5, 1-12', santo: 'Todos los Santos' },
+  '12-8':  { l1: 'Gn 3, 9-15.20', sal: 'Sal 97, 1-4', l2: 'Ef 1, 3-6.11-12', ev: 'Lc 1, 26-38', santo: 'Inmaculada Concepción' },
+  '12-12': { l1: 'Eclo 24, 23-31', sal: 'Sal 44, 11-12.14-17', ev: 'Lc 1, 39-47', santo: 'Nuestra Señora de Guadalupe' }
+};
+
+function lecDateKey(dt) {
+  const y = dt.getFullYear();
+  const m = String(dt.getMonth() + 1).padStart(2, '0');
+  const d = String(dt.getDate()).padStart(2, '0');
+  return `${y}${m}${d}`;
+}
+
+function lecEnsureBiblia() {
+  if (lecBibliaData) return Promise.resolve(lecBibliaData);
+  if (lecBibliaPromise) return lecBibliaPromise;
+  lecBibliaPromise = fetch('biblioteca/biblia-catolica.json')
+    .then((r) => { if (!r.ok) throw new Error('Biblia JSON'); return r.json(); })
+    .then((d) => { lecBibliaData = d; return d; })
+    .catch(() => null);
+  return lecBibliaPromise;
+}
+
+function lecParseCitation(rawCite) {
+  let clean = String(rawCite || '')
+    .replace(/^(?:Lectura\s+de(?:l)?\s+(?:santo\s+evangelio\s+según|libro\s+de(?:l| la| los| las)?(?:\s+profeta)?|la\s+carta(?:\s+del\s+apóstol\s+san|\s+a\s+los)?|los(?:\s+hechos)?)|Del\s+libro\s+de(?:l| la)?(?:\s+profeta)?|Santo\s+Evangelio\s+según|Evangelio\s+según|Del\s+evangelio\s+según)\s+/i, '')
+    .replace(/^Salmo\s+responsorial\s+/i, 'Salmo ')
+    .replace(/\bSan\s+/gi, '')
+    .replace(/\.\s*$/, '')
+    .trim();
+  const folded = clean.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+  let bookId = '';
+  let rest = clean;
+  for (const [alias, id] of LEC_BOOK_MAP) {
+    const re = new RegExp('^' + alias.replace(/\s+/g, '\\s+') + '\\b\\s*(.*)$', 'i');
+    const m = folded.match(re);
+    if (m) {
+      bookId = id;
+      rest = m[1].trim();
+      break;
+    }
+  }
+  if (!bookId && /^sal/i.test(folded)) {
+    bookId = 'sal';
+    rest = folded.replace(/^salmo(?:s)?\s*/i, '').trim();
+  }
+  if (!bookId) return null;
+
+  // En Salmos tipo "33(32),2-3.11-12", la Biblia Platense (Straubinger) usa la numeración litúrgica entre paréntesis (32)
+  if (bookId === 'sal') {
+    const mPs = rest.match(/^\d+\s*\((\d+)\)\s*[,:]?\s*(.*)$/);
+    if (mPs) rest = mPs[1] + (mPs[2] ? ',' + mPs[2] : '');
+  } else {
+    rest = rest.replace(/\(\d+\)/g, '');
+  }
+
+  // Soportar segmentos separados por ";" (ej. "6,8-10; 7,54-59")
+  const segs = rest.split(';').map((s) => s.trim()).filter(Boolean);
+  const ranges = [];
+  let lastCap = 1;
+  for (const seg of segs) {
+    const m = seg.match(/^(\d+)\s*[,:]\s*(.+)$/);
+    let cap = lastCap;
+    let vPart = seg;
+    if (m) {
+      cap = parseInt(m[1], 10);
+      vPart = m[2];
+    } else if (/^\d+$/.test(seg)) {
+      cap = parseInt(seg, 10);
+      ranges.push({ cap, from: 1, to: 999 });
+      lastCap = cap;
+      continue;
+    }
+    lastCap = cap;
+
+    // Rango entre capítulos tipo "1,5-2,2"
+    const mCross = vPart.match(/^(\d+)[a-z]?\s*-\s*(\d+)\s*,\s*(\d+)[a-z]?$/i);
+    if (mCross) {
+      const v1 = parseInt(mCross[1], 10);
+      const cap2 = parseInt(mCross[2], 10);
+      const v2 = parseInt(mCross[3], 10);
+      ranges.push({ cap, from: v1, to: 999 });
+      for (let cc = cap + 1; cc < cap2; cc++) ranges.push({ cap: cc, from: 1, to: 999 });
+      ranges.push({ cap: cap2, from: 1, to: v2 });
+      lastCap = cap2;
+      continue;
+    }
+
+    const parts = vPart.split(/[.,]+/).map((p) => p.trim()).filter(Boolean);
+    for (const p of parts) {
+      const mr = p.match(/^(\d+)[a-z]?(?:\s*-\s*(\d+)[a-z]?)?$/i);
+      if (mr) {
+        const a = parseInt(mr[1], 10);
+        const b = mr[2] ? parseInt(mr[2], 10) : a;
+        ranges.push({ cap, from: a, to: b });
+      }
+    }
+  }
+  if (!ranges.length) return null;
+  return { bookId, ranges, firstCap: ranges[0].cap, firstV: ranges[0].from, firstTo: ranges[0].to };
+}
+
+function lecExtractVerses(biblia, citeStr) {
+  if (!biblia || !Array.isArray(biblia.b)) return null;
+  const parsed = lecParseCitation(citeStr);
+  if (!parsed) return null;
+  const bk = biblia.b.find((x) => x.id === parsed.bookId);
+  if (!bk || !Array.isArray(bk.c)) return null;
+  const out = [];
+  for (const rg of parsed.ranges) {
+    const ch = bk.c[rg.cap - 1];
+    if (!Array.isArray(ch)) continue;
+    for (const pair of ch) {
+      const vn = Number(pair[0]);
+      if (vn >= rg.from && vn <= rg.to) {
+        out.push({ cap: rg.cap, v: vn, txt: pair[1] });
+      }
+    }
+  }
+  if (!out.length) return null;
+  const hash = `#book=${encodeURIComponent(bk.id)}&cap=${parsed.firstCap}&v=${parsed.firstV}&to=${parsed.firstTo >= 999 ? parsed.firstV : parsed.firstTo}`;
+  return { bookName: bk.n, bookId: bk.id, cap: parsed.firstCap, verses: out, hash };
+}
+
+function lecOfflineDay(dt) {
+  const L = window.JUMA_FE ? window.JUMA_FE.liturgia(dt) : { texto: '', tiempo: 'Ordinario', nombre: 'Día litúrgico', color: { n: 'Verde', hex: '#17824A' }, ciclo: 'A', par: 'I' };
+  const key = (dt.getMonth() + 1) + '-' + dt.getDate();
+  const f = LEC_OFFLINE_FIJAS[key];
+  if (f) {
+    return {
+      source: 'offline',
+      title: L.fiesta || L.nombre,
+      saint: f.santo || '',
+      readings: [
+        f.l1 ? { role: 'Primera Lectura', cite: f.l1, text: '' } : null,
+        f.sal ? { role: 'Salmo Responsorial', cite: f.sal, text: '' } : null,
+        f.l2 ? { role: 'Segunda Lectura', cite: f.l2, text: '' } : null,
+        f.ev ? { role: 'Santo Evangelio', cite: f.ev, text: '', isGospel: true } : null
+      ].filter(Boolean),
+      comment: null
+    };
+  }
+  const doy = Math.floor((dt - new Date(dt.getFullYear(), 0, 0)) / 86400000);
+  const pools = {
+    Adviento: [
+      { l1: 'Is 11, 1-10', sal: 'Sal 71, 1-2.7-8.12-13.17', ev: 'Lc 10, 21-24' },
+      { l1: 'Is 40, 1-11', sal: 'Sal 95, 1-3.10-13', ev: 'Mt 18, 12-14' }
+    ],
+    Navidad: [
+      { l1: '1 Jn 2, 18-21', sal: 'Sal 95, 1-2.11-13', ev: 'Jn 1, 1-18' },
+      { l1: '1 Jn 3, 7-10', sal: 'Sal 97, 1.7-9', ev: 'Jn 1, 35-42' }
+    ],
+    Cuaresma: [
+      { l1: 'Is 55, 10-11', sal: 'Sal 33, 4-7.16-19', ev: 'Mt 6, 7-15' },
+      { l1: 'Jon 3, 1-10', sal: 'Sal 50, 3-4.12-13.18-19', ev: 'Lc 11, 29-32' }
+    ],
+    Pascua: [
+      { l1: 'Hch 4, 32-37', sal: 'Sal 92, 1-2.5', ev: 'Jn 3, 7-15' },
+      { l1: 'Hch 5, 17-26', sal: 'Sal 33, 2-9', ev: 'Jn 3, 16-21' }
+    ],
+    Ordinario: [
+      { l1: 'Sant 1, 1-11', sal: 'Sal 118, 67-68.71-72.75-77', ev: 'Mc 8, 11-13' },
+      { l1: 'Ef 2, 1-10', sal: 'Sal 99, 1-5', ev: 'Lc 12, 13-21' },
+      { l1: 'Flp 4, 4-9', sal: 'Sal 111, 1-9', ev: 'Mt 5, 13-16' }
+    ]
+  };
+  const tk = /Adviento/i.test(L.tiempo) ? 'Adviento' : (/Navidad/i.test(L.tiempo) ? 'Navidad' : (/Cuaresma|Semana/i.test(L.tiempo) ? 'Cuaresma' : (/Pascua/i.test(L.tiempo) ? 'Pascua' : 'Ordinario')));
+  const pick = pools[tk][doy % pools[tk].length];
+  return {
+    source: 'offline',
+    title: L.fiesta || L.nombre,
+    saint: '',
+    readings: [
+      { role: 'Primera Lectura', cite: pick.l1, text: '' },
+      { role: 'Salmo Responsorial', cite: pick.sal, text: '' },
+      { role: 'Santo Evangelio', cite: pick.ev, text: '', isGospel: true }
+    ],
+    comment: null
+  };
+}
+
+function lecFetchDay(dt) {
+  const dk = lecDateKey(dt);
+  if (lecFeedCache[dk]) return Promise.resolve(lecFeedCache[dk]);
+  if (lecFeedInFlight.has(dk)) return lecFeedInFlight.get(dk);
+
+  const prom = fetch(`https://feed.evangelizo.org/v2/reader.php?date=${dk}&lang=SP&type=xml`, { cache: 'no-store' })
+    .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+    .then((xmlTxt) => {
+      const doc = new DOMParser().parseFromString(xmlTxt, 'text/xml');
+      const getT = (tag) => {
+        const n = doc.querySelector(tag);
+        return n ? String(n.textContent || '').trim() : '';
+      };
+      const r1c = getT('reading_text1_lt');
+      const r1t = getT('reading_text1');
+      const r2c = getT('reading_text2_lt');
+      const r2t = getT('reading_text2');
+      const r3c = getT('reading_text3_lt');
+      const r3t = getT('reading_text3');
+      const evc = getT('reading_gospel_lt');
+      const evt = getT('reading_gospel');
+      if (!r1c && !evc) return null;
+      const readings = [];
+      if (r1c || r1t) readings.push({ role: 'Primera Lectura', cite: r1c || getT('reading_text1_st'), text: r1t });
+      if (r2c || r2t) readings.push({ role: 'Salmo Responsorial', cite: r2c || getT('reading_text2_st'), text: r2t });
+      if (r3c || r3t) readings.push({ role: 'Segunda Lectura', cite: r3c || getT('reading_text3_st'), text: r3t });
+      if (evc || evt) readings.push({ role: 'Santo Evangelio', cite: evc || getT('reading_gospel_st'), text: evt, isGospel: true });
+      const comBody = getT('comment');
+      const obj = {
+        source: 'live',
+        title: getT('litugic_t'),
+        saint: getT('saint'),
+        readings,
+        comment: comBody ? { title: getT('comment_t'), author: getT('comment_a'), text: comBody } : null
+      };
+      lecFeedCache[dk] = obj;
+      try {
+        const keys = Object.keys(lecFeedCache);
+        if (keys.length > 14) delete lecFeedCache[keys[0]];
+        localStorage.setItem(LEC_CACHE_KEY, JSON.stringify(lecFeedCache));
+      } catch (e) {}
+      return obj;
+    })
+    .catch(() => null)
+    .finally(() => lecFeedInFlight.delete(dk));
+
+  lecFeedInFlight.set(dk, prom);
+  return prom;
+}
+
+function lecFormatPlainText(txt) {
+  return String(txt || '')
+    .split(/\n{2,}/)
+    .map((p) => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`)
+    .join('');
+}
+
+async function renderLecturasView() {
+  const el = $('#view-lecturas'); if (!el) return;
+  const FE = window.JUMA_FE;
+  const L = FE ? FE.liturgia(lecDate) : { texto: lecDate.toLocaleDateString('es-VE'), tiempo: 'Ordinario', nombre: 'Liturgia del día', fiesta: '', color: { n: 'Verde', hex: '#17824A' }, ciclo: 'A', par: 'I' };
+  const mis = FE ? FE.misteriosHoy(lecDate) : null;
+  const dk = lecDateKey(lecDate);
+  const isoVal = `${dk.slice(0, 4)}-${dk.slice(4, 6)}-${dk.slice(6, 8)}`;
+  const cachedOrOffline = lecFeedCache[dk] || lecOfflineDay(lecDate);
+
+  const paint = (dayData, biblia, loadingLive) => {
+    if (currentSection !== 'lecturas') return;
+    const borderHex = L.color && L.color.hex === '#FFFFFF' ? '#B9C8E4' : (L.color && L.color.hex ? L.color.hex : '#17824A');
+    const readingsHtml = (dayData.readings || []).map((rd) => {
+      const bib = lecExtractVerses(biblia, rd.cite);
+      const useBib = (lecMode === 'biblia' || !rd.text) && bib && bib.verses.length;
+      const bodyHtml = useBib
+        ? bib.verses.map((v) => `<div class="lec-v"><span class="lec-vn">${v.v}</span><span class="lec-vt">${esc(v.txt)}</span></div>`).join('')
+        : (rd.text ? lecFormatPlainText(rd.text) : `<p style="color:var(--muted)">Cargando texto desde la Biblia Católica…</p>`);
+      const cierreLit = rd.isGospel ? 'Palabra del Señor. — <b>Gloria a ti, Señor Jesús.</b>' : (/Salmo/i.test(rd.role) ? 'Respondemos con fe al Señor.' : 'Palabra de Dios. — <b>Te alabamos, Señor.</b>');
+      return `<article class="lec-card">
+        <div class="lec-card-head">
+          <div>
+            <span class="lec-card-tag">${esc(rd.role)}${useBib ? ' · Biblia Platense (Straubinger)' : (rd.text ? ' · Texto Litúrgico' : '')}</span>
+            <h2 class="lec-card-cite">${esc(rd.cite)}</h2>
+          </div>
+          ${bib ? `<button type="button" class="btn btn-soft btn-sm" data-lec-bib="${esc(bib.hash)}">📖 Abrir capítulo</button>` : ''}
+        </div>
+        ${rd.isGospel ? `<div class="lec-aclam">✨ <i>«Lectura del santo Evangelio según ${esc(bib ? bib.bookName : rd.cite)}»</i></div>` : ''}
+        <div class="lec-body" style="--lec-sz:${lecFontSz}px">${bodyHtml}</div>
+        <div class="lec-foot">
+          <small style="color:var(--muted);font-size:13px">${cierreLit}</small>
+          ${bib ? `<button type="button" class="btn btn-ghost btn-sm" data-lec-bib="${esc(bib.hash)}">Ver en Sagrada Biblia →</button>` : ''}
+        </div>
+      </article>`;
+    }).join('');
+
+    const comHtml = dayData.comment ? `<article class="lec-card" style="background:#F8FAFF">
+      <div class="lec-card-head">
+        <div>
+          <span class="lec-card-tag">✨ Reflexión del Evangelio</span>
+          <h2 class="lec-card-cite">${esc(dayData.comment.title || 'Meditación del día')}</h2>
+          ${dayData.comment.author ? `<small style="color:var(--muted)">${esc(dayData.comment.author)}</small>` : ''}
+        </div>
+      </div>
+      <div class="lec-body" style="--lec-sz:${lecFontSz}px">${lecFormatPlainText(dayData.comment.text)}</div>
+    </article>` : '';
+
+    const horasHtml = `<div style="display:flex;flex-direction:column;gap:14px">
+      <article class="lec-card">
+        <div class="lec-card-head"><div><span class="lec-card-tag">🌅 Oración de la Mañana (Laudes)</span><h2 class="lec-card-cite">Ofrecimiento del día misionero</h2></div></div>
+        <div class="lec-body" style="--lec-sz:${lecFontSz}px">
+          <p><i>Señor, ábreme los labios, y mi boca proclamará tu alabanza.</i></p>
+          <p>Señor Dios nuestro, al comenzar este día te ofrecemos nuestras fuerzas, estudios, familias y el servicio en JUMA Duaca. Haz que caminemos hoy guiados por tu Palabra y el ejemplo de la Virgen Consolata y San José Allamano. Amén.</p>
+        </div>
+        <div class="lec-foot"><button type="button" class="btn btn-soft btn-sm" data-feopen="ora">📿 Ver todas las oraciones</button></div>
+      </article>
+      <article class="lec-card">
+        <div class="lec-card-head"><div><span class="lec-card-tag">☀️ Mediodía · Tradición Católica</span><h2 class="lec-card-cite">${/Pascua/i.test(L.tiempo) ? 'Reina del Cielo (Regina Caeli)' : 'El Ángelus'}</h2></div></div>
+        <div class="lec-body" style="--lec-sz:${lecFontSz}px">
+          ${/Pascua/i.test(L.tiempo)
+            ? '<p><b>V.</b> Alégrate, Reina del cielo, aleluya.<br><b>R.</b> Porque el que mereciste llevar en tu seno, aleluya,<br><b>V.</b> Resucitó según su palabra, aleluya.<br><b>R.</b> Ruega al Señor por nosotros, aleluya.</p>'
+            : '<p><b>V.</b> El ángel del Señor anunció a María.<br><b>R.</b> Y concibió por obra del Espíritu Santo. <i>(Avemaría)</i><br><b>V.</b> He aquí la esclava del Señor.<br><b>R.</b> Hágase en mí según tu palabra. <i>(Avemaría)</i><br><b>V.</b> Y el Verbo se hizo carne.<br><b>R.</b> Y habitó entre nosotros. <i>(Avemaría)</i></p>'}
+        </div>
+      </article>
+      ${mis ? `<article class="lec-card">
+        <div class="lec-card-head"><div><span class="lec-card-tag">📿 Santo Rosario de hoy</span><h2 class="lec-card-cite">${esc(mis.n)}</h2></div><button type="button" class="btn btn-ghost btn-sm" data-feopen="ros">Guía del Rosario</button></div>
+        <div class="lec-body" style="--lec-sz:${lecFontSz}px"><ol style="margin:0;padding-left:20px">${mis.l.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></div>
+      </article>` : ''}
+      <article class="lec-card">
+        <div class="lec-card-head"><div><span class="lec-card-tag">🌙 Oración de la Noche (Completas)</span><h2 class="lec-card-cite">Examen breve y Acto de Contrición</h2></div></div>
+        <div class="lec-body" style="--lec-sz:${lecFontSz}px">
+          <p><i>En tus manos, Señor, encomiendo mi espíritu.</i></p>
+          <p>«Jesús, mi Señor y Redentor: yo me arrepiento de todos los pecados que he cometido hasta hoy, y me pesa de todo corazón porque con ellos he ofendido a un Dios tan bueno. Propongo firmemente no volver a pecar y confío en que, por tu infinita misericordia, me has de conceder el perdón de mis culpas y me has de llevar a la vida eterna. Amén.»</p>
+        </div>
+      </article>
+    </div>`;
+
+    el.innerHTML = `<div class="lec-wrap">
+      <div class="lec-hero" style="border-left-color:${esc(borderHex)}">
+        <div class="lec-datebar">
+          <div>
+            <p class="eyebrow" style="margin:0 0 2px">Palabra Viva · Misal y Biblia JUMA</p>
+            <h1 class="h-display h-lg" style="margin:0">${esc(dayData.title || L.fiesta || L.nombre)}</h1>
+            <small style="color:var(--muted);font-weight:700">${esc(L.texto)}${dayData.saint ? ' · 🌟 ' + esc(dayData.saint) : ''}</small>
+          </div>
+          <div class="lec-date-nav">
+            <button type="button" class="btn btn-ghost btn-sm" data-lec-day="-1" aria-label="Día anterior">‹ Ayer</button>
+            <input type="date" class="lec-date-in" id="lec-date-pick" value="${esc(isoVal)}" aria-label="Elegir fecha">
+            <button type="button" class="btn btn-ghost btn-sm" data-lec-day="0">Hoy</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-lec-day="1" aria-label="Día siguiente">Mañana ›</button>
+          </div>
+        </div>
+        <div class="lec-meta">
+          <span class="lec-badge">🎨 Color: ${esc((L.color && L.color.n) || 'Litúrgico')}</span>
+          <span class="lec-badge">📅 Ciclo ${esc(L.ciclo)} · Año ${esc(L.par)}</span>
+          <span class="lec-badge">${dayData.source === 'live' ? '✅ Lecturas oficiales del día' : (loadingLive ? '⏳ Sincronizando lecturas…' : '📴 Leccionario offline + Biblia')}</span>
+        </div>
+        <div class="lec-tabs">
+          <div class="lec-seg" role="tablist">
+            <button type="button" class="${lecTab === 'misa' ? 'on' : ''}" data-lec-tab="misa">📖 Lecturas de la Misa</button>
+            <button type="button" class="${lecTab === 'horas' ? 'on' : ''}" data-lec-tab="horas">🙏 Oración del día</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            ${lecTab === 'misa' ? `<div class="lec-seg">
+              <button type="button" class="${lecMode === 'biblia' ? 'on' : ''}" data-lec-mode="biblia" title="Muestra los versículos exactos de tu Biblia Católica JUMA">Biblia Católica</button>
+              <button type="button" class="${lecMode === 'misal' ? 'on' : ''}" data-lec-mode="misal" title="Muestra el texto corrido del Leccionario litúrgico">Texto Misal</button>
+            </div>` : ''}
+            <button type="button" class="btn btn-ghost btn-sm" data-lec-sz="-1" title="Reducir letra">A−</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-lec-sz="1" title="Aumentar letra">A+</button>
+          </div>
+        </div>
+      </div>
+
+      ${lecTab === 'misa' ? readingsHtml + comHtml : horasHtml}
+    </div>`;
+
+    const dp = $('#lec-date-pick');
+    if (dp) {
+      dp.addEventListener('change', (e) => {
+        const val = String(e.target.value || '');
+        const m = val.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (m) {
+          lecDate = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+          renderLecturasView();
+        }
+      });
+    }
+  };
+
+  const bibliaSync = lecBibliaData;
+  paint(cachedOrOffline, bibliaSync, !lecFeedCache[dk]);
+
+  Promise.all([lecEnsureBiblia(), lecFeedCache[dk] ? Promise.resolve(lecFeedCache[dk]) : lecFetchDay(lecDate)])
+    .then(([bib, live]) => {
+      paint(live || lecFeedCache[dk] || lecOfflineDay(lecDate), bib, false);
+    });
+}
+
+document.addEventListener('click', (e) => {
+  const dayB = e.target.closest('[data-lec-day]');
+  if (dayB) {
+    const delta = Number(dayB.dataset.lecDay);
+    if (delta === 0) lecDate = new Date();
+    else lecDate = new Date(lecDate.getFullYear(), lecDate.getMonth(), lecDate.getDate() + delta);
+    renderLecturasView();
+    return;
+  }
+  const tabB = e.target.closest('[data-lec-tab]');
+  if (tabB) { lecTab = tabB.dataset.lecTab || 'misa'; renderLecturasView(); return; }
+  const modeB = e.target.closest('[data-lec-mode]');
+  if (modeB) {
+    lecMode = modeB.dataset.lecMode || 'biblia';
+    try { localStorage.setItem(LEC_MODE_KEY, lecMode); } catch (err) {}
+    renderLecturasView();
+    return;
+  }
+  const szB = e.target.closest('[data-lec-sz]');
+  if (szB) {
+    lecFontSz = Math.max(14, Math.min(24, lecFontSz + Number(szB.dataset.lecSz || 0)));
+    try { localStorage.setItem(LEC_SZ_KEY, String(lecFontSz)); } catch (err) {}
+    renderLecturasView();
+    return;
+  }
+  const bibB = e.target.closest('[data-lec-bib]');
+  if (bibB) { abrirLibro('biblia-catolica', bibB.dataset.lecBib || ''); }
+});
 /* Juego a pantalla completa (mismo marco que la Biblioteca) */
 function abrirJuego(url) {
   /* Sin internet y sin sesión también se puede jugar (los puntos misioneros se cuentan con cuenta) */

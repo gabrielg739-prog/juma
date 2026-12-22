@@ -362,8 +362,8 @@ let tab = 'hoy';
 function vHoy() {
   const L = liturgia(new Date()), m = misteriosHoy(new Date());
   return `<div class="fe-hoy" style="border-left:10px solid ${L.color.hex === '#FFFFFF' ? '#D3DEF0' : L.color.hex}"><div class="fe-sw" style="background:${L.color.hex}" role="img" aria-label="Color litúrgico: ${esc(L.color.n)}"></div><div><small>${esc(L.texto)}</small><h3>${esc(L.fiesta || L.nombre)}</h3>${L.fiesta ? `<p>${esc(L.nombre)}</p>` : ''}<p><b>Tiempo:</b> ${esc(L.tiempo)} · <b>Color:</b> ${esc(L.color.n)} · <b>Ciclo dominical:</b> ${L.ciclo} · <b>Año:</b> ${L.par}</p><p><b>Rosario de hoy:</b> ${esc(m.n)}</p>
-<div class="fe-btns"><a class="fe-btn" href="https://www.vaticannews.va/es/evangelio-de-hoy.html" target="_blank" rel="noopener">Lecturas y Evangelio de hoy</a><a class="fe-btn alt" href="https://evangeliodeldia.org/" target="_blank" rel="noopener">Evangelio y reflexión del día</a></div></div></div>
-<p class="fe-note">El día litúrgico y su color se calculan solos cada día. Las lecturas, el Evangelio y la reflexión se abren en sitios oficiales de la Iglesia. Algunas fiestas propias de cada país o diócesis pueden variar.</p>`;
+<div class="fe-btns"><button type="button" class="fe-btn" onclick="window.JUMA_NAV&&window.JUMA_NAV.ir('lecturas')">📖 Palabra Viva · Lecturas de hoy</button><a class="fe-btn alt" href="https://www.vaticannews.va/es/evangelio-de-hoy.html" target="_blank" rel="noopener">Vatican News</a></div></div></div>
+<p class="fe-note">El día litúrgico y su color se calculan solos cada día. En <b>Palabra Viva</b> puedes leer las lecturas completas de la Misa directamente desde nuestra Sagrada Biblia Católica (sin salir de la app).</p>`;
 }
 function card(o, img) {
   const im = img || IMGS[o.id] || ['img/liturgia.jpg', 'img/liturgia.jpg'];

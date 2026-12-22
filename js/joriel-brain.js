@@ -430,8 +430,9 @@
       </div>
       <div class="jact">
         ${extraBtn}
-        <button type="button" class="jact-btn" data-feopen="hoy">📅 Abrir sección Fe hoy</button>
-        <a class="jact-btn" href="https://www.vaticannews.va/es/evangelio-de-hoy.html" target="_blank" rel="noopener">🌐 Texto completo en Vatican News</a>
+        <button type="button" class="jact-btn" data-goto="#lecturas">📖 Palabra Viva (Lecturas de hoy)</button>
+        <button type="button" class="jact-btn" data-feopen="hoy">📅 Sección Fe</button>
+        <button type="button" class="jact-btn" data-launch-book="biblia-catolica">📚 Abrir Biblia</button>
       </div>`;
 
     return { titulo, cita, resumen, html, L };
@@ -441,6 +442,7 @@
      3. CONTROL TOTAL DE LA APP (Juegos, Libros, Secciones, Posadas, Tablas)
      ========================================================================= */
   const APP_SECTIONS = [
+    { id: 'lecturas', label: 'Palabra Viva · Lecturas de Hoy', kw: ['palabra viva', 'lecturas de hoy', 'lecturas del dia', 'misal', 'liturgia de las horas', 'evangelio completo'] },
     { id: 'musica', label: 'Música Católica JUMA', kw: ['musica catolica', 'reproductor', 'escuchar musica', 'canciones catolicas', 'playlist', 'radio juma', 'alabanzas'] },
     { id: 'adviento', label: 'Adviento y Posadas', kw: ['adviento', 'posada', 'posadas', 'pesebre', 'novena'] },
     { id: 'juegos', label: 'Juegos Misioneros', kw: ['juegos', 'juego', 'arcade', 'jugar algo', 'seccion de juegos'] },
