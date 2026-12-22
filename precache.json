@@ -1,7 +1,7 @@
 {
- "version": "db2186352ea2",
+ "version": "4a61b005f86e",
  "recursos": "juma-recursos-v1",
- "tamano": 244807175,
+ "tamano": 244816406,
  "archivos": [
   {
    "ruta": "audio/cumpleanos.mp3",
@@ -775,13 +775,13 @@
   },
   {
    "ruta": "index.html",
-   "tamano": 167701,
-   "hash": "ec75b6706cf2"
+   "tamano": 169703,
+   "hash": "a243398a766b"
   },
   {
    "ruta": "js/app.js",
-   "tamano": 749812,
-   "hash": "27e024f251a6"
+   "tamano": 757041,
+   "hash": "f7b428b94308"
   },
   {
    "ruta": "js/fe.js",

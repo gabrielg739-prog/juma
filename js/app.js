@@ -3587,6 +3587,66 @@ function renderJuegosView() {
     <h1 class="h-display h-lg">Juegos para compartir</h1>
     <p class="body" style="max-width:56ch;margin:10px 0 28px">Juega, aprende de la fe y de la misión, y suma puntos misioneros que aparecen en tu perfil.</p>
     <div class="lib-grid">
+      <article class="lib-card">
+        <div class="lib-cover con-img" style="--bk:#1F4FB0;background-image:url(juegos/portadas/camino.jpg)" role="img" aria-label="Portada de Camino del misionero"><b>Camino del misionero</b></div>
+        <div class="lib-info"><h2>Camino del misionero</h2><small>Aventura en 3D · 8 rutas · 3 dificultades</small><p>Aventura en 3D con 8 rutas, 64 personajes, 3 dificultades, doble salto, estrellas de gracia y discernimiento.</p>
+        <button type="button" class="btn btn-primary btn-sm" data-jugar-juego="juegos/camino-del-misionero.html">${ic('gamepad')}Jugar</button></div>
+      </article>
+      <article class="lib-card">
+        <div class="lib-cover con-img" style="--bk:#6A3A10;background-image:url(juegos/portadas/sacristan.jpg)" role="img" aria-label="Portada de Sacristán"><b>Sacristán</b></div>
+        <div class="lib-info"><h2>Sacristán</h2><small>La Misa y la misión · 20 Misas · rol de monaguillo</small><p>Prepara el altar, elige el color litúrgico y sirve como monaguillo en 20 Misas en 3D.</p>
+        <button type="button" class="btn btn-primary btn-sm" data-jugar-juego="juegos/sacristan.html">${ic('gamepad')}Jugar</button></div>
+      </article>
+      <article class="lib-card">
+        <div class="lib-cover con-img" style="--bk:#5A2A8E;background-image:url(juegos/portadas/bloques.jpg)" role="img" aria-label="Portada de Bloques de fe"><b>Bloques de fe</b></div>
+        <div class="lib-info"><h2>Bloques de fe</h2><small>Bloques · ¡Nuevo!</small><p>Encaja bloques, despeja filas y columnas, descubre versículos palabra por palabra y sube de rango.</p>
+        <button type="button" class="btn btn-primary btn-sm" data-jugar-juego="juegos/bloques-de-fe.html">${ic('gamepad')}Jugar</button></div>
+      </article>
+      <article class="lib-card">
+        <div class="lib-cover con-img" style="--bk:#0A235C;background-image:url(juegos/portadas/palabras.jpg)" role="img" aria-label="Portada de Palabras JUMA"><b>Palabras JUMA</b></div>
+        <div class="lib-info"><h2>Palabras JUMA</h2><small>Crucigrama y rueda de letras · 500 niveles · ¡Nuevo!</small><p>Forma palabras de la Biblia y la fe, completa crucigramas y arma cuadros de santos.</p>
+        <button type="button" class="btn btn-primary btn-sm" data-jugar-juego="juegos/palabras-juma.html">${ic('gamepad')}Jugar</button></div>
+      </article>
+      <article class="lib-card">
+        <div class="lib-cover con-img" style="--bk:#4A2A6E;background-image:url(juegos/portadas/memoria.jpg)" role="img" aria-label="Portada de Memoria de santos"><b>Memoria de santos</b></div>
+        <div class="lib-info"><h2>Memoria de santos</h2><small>Juego de memoria · 215 niveles · santos jóvenes · ¡Nuevo!</small><p>Encuentra parejas de santos jóvenes y símbolos de la fe en 215 niveles de memoria.</p>
+        <button type="button" class="btn btn-primary btn-sm" data-jugar-juego="juegos/memoria-santos.html">${ic('gamepad')}Jugar</button></div>
+      </article>
+      <article class="lib-card">
+        <div class="lib-cover con-img" style="--bk:#7A2E5C;background-image:url(juegos/portadas/cuentas.jpg)" role="img" aria-label="Portada de Cuentas de gracia"><b>Cuentas de gracia</b></div>
+        <div class="lib-info"><h2>Cuentas de gracia</h2><small>Tres en línea · símbolos de la fe</small><p>Une tres símbolos de la fe en línea y crea bendiciones especiales en 40 niveles.</p>
+        <button type="button" class="btn btn-primary btn-sm" data-jugar-juego="juegos/cuentas-de-gracia.html">${ic('gamepad')}Jugar</button></div>
+      </article>
+      <article class="lib-card">
+        <div class="lib-cover con-img" style="--bk:#2A1640;background-image:url(juegos/portadas/luz.jpg)" role="img" aria-label="Portada de Luz contra el pecado"><b>Luz contra el pecado</b></div>
+        <div class="lib-info"><h2>Luz contra el pecado</h2><small>Acción en primera persona · San José Allamano · con amigos</small><p>Acción en primera persona con cuatro armas de fe contra los siete pecados capitales.</p>
+        <button type="button" class="btn btn-primary btn-sm" data-jugar-juego="juegos/luz-contra-el-pecado.html">${ic('gamepad')}Jugar</button></div>
+      </article>
+      <article class="lib-card">
+        <div class="lib-cover con-img" style="--bk:#3B2A5E;background-image:url(juegos/portadas/huyendo.jpg)" role="img" aria-label="Portada de Huyendo del pecado"><b>Huyendo del pecado</b></div>
+        <div class="lib-info"><h2>Huyendo del pecado</h2><small>Edición Navidad · 6 corredores · patinetas · ¡Nuevo!</small><p>Corre bajo la nieve con los santos y Santa Claus, huye del Grinch, compra patinetas y recoge la gracia.</p>
+        <button type="button" class="btn btn-primary btn-sm" data-jugar-juego="juegos/huyendo-del-pecado.html">${ic('gamepad')}Jugar</button></div>
+      </article>
+      <article class="lib-card">
+        <div class="lib-cover con-img" style="--bk:#17675C;background-image:url(juegos/portadas/rueda.jpg)" role="img" aria-label="Portada de Rueda y pinta"><b>Rueda y pinta</b></div>
+        <div class="lib-info"><h2>Rueda y pinta</h2><small>Puzle de caminos · 260 niveles · ¡Nuevo!</small><p>Desliza la esfera y pinta todo el camino con los menos movimientos posibles.</p>
+        <button type="button" class="btn btn-primary btn-sm" data-jugar-juego="juegos/rueda-y-pinta.html">${ic('gamepad')}Jugar</button></div>
+      </article>
+      <article class="lib-card">
+        <div class="lib-cover con-img" style="--bk:#3A1F5A;background-image:url(juegos/portadas/granpremio.jpg)" role="img" aria-label="Portada de Gran Premio de la Fe"><b>Gran Premio de la Fe</b></div>
+        <div class="lib-info"><h2>Gran Premio de la Fe</h2><small>Carreras en 3D · poderes · santos al volante · con amigos · ¡Nuevo!</small><p>Carreras 3D con santos al volante, poderes especiales, siete mundos, cinco copas y modo con amigos.</p>
+        <button type="button" class="btn btn-primary btn-sm" data-jugar-juego="juegos/gran-premio-de-la-fe.html">${ic('gamepad')}Jugar</button></div>
+      </article>
+      <article class="lib-card">
+        <div class="lib-cover con-img" style="--bk:#3D7BC9;background-image:url(juegos/portadas/angel.jpg)" role="img" aria-label="Portada de Ángel que vuela"><b>Ángel que vuela</b></div>
+        <div class="lib-info"><h2>Ángel que vuela</h2><small>Vuelo de un toque · ¡Nuevo!</small><p>Vuela con tu ángel de la guarda, esquiva columnas y recoge gracias doradas.</p>
+        <button type="button" class="btn btn-primary btn-sm" data-jugar-juego="juegos/angel-que-vuela.html">${ic('gamepad')}Jugar</button></div>
+      </article>
+      <article class="lib-card">
+        <div class="lib-cover con-img" style="--bk:#0A235C;background-image:url(juegos/portadas/piano.jpg)" role="img" aria-label="Portada de Piano Tiles JUMA"><b>Piano Tiles JUMA</b></div>
+        <div class="lib-info"><h2>Piano Tiles JUMA</h2><small>Ritmo musical · 20 canciones · ¡Nuevo!</small><p>Toca las teclas al ritmo real de Hakuna, Siervas, Athenas, Alfareros, Son By Four y aguinaldos.</p>
+        <button type="button" class="btn btn-primary btn-sm" data-jugar-juego="juegos/piano-juma.html">${ic('gamepad')}Jugar</button></div>
+      </article>
       <article class="lib-card lib-soon"><div class="lib-cover lib-cover-empty" aria-hidden="true">${ic('gamepad')}</div><div class="lib-info"><h2>Próximamente</h2><p>Aquí aparecerán nuevos juegos.</p></div></article>
     </div></div>`;
 }
