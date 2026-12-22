@@ -3647,6 +3647,11 @@ function renderJuegosView() {
         <div class="lib-info"><h2>Piano Tiles JUMA</h2><small>Ritmo musical · 20 canciones · ¡Nuevo!</small><p>Toca las teclas al ritmo real de Hakuna, Siervas, Athenas, Alfareros, Son By Four y aguinaldos.</p>
         <button type="button" class="btn btn-primary btn-sm" data-jugar-juego="juegos/piano-juma.html">${ic('gamepad')}Jugar</button></div>
       </article>
+      <article class="lib-card">
+        <div class="lib-cover con-img" style="--bk:#06132b;background-image:url(juegos/portadas/uno.jpg)" role="img" aria-label="Portada de UNO JUMA"><b>UNO JUMA</b></div>
+        <div class="lib-info"><h2>UNO JUMA</h2><small>Cartas clásico · hasta 12 jugadores · ¡Nuevo!</small><p>El UNO clásico para jugar solo con bots o con hasta 12 amigos por código/QR: regla 7-0, +2/+4 acumulables, reto trivia opcional y ¡JUMA!</p>
+        <button type="button" class="btn btn-primary btn-sm" data-jugar-juego="juegos/uno-juma.html">${ic('gamepad')}Jugar</button></div>
+      </article>
       <article class="lib-card lib-soon"><div class="lib-cover lib-cover-empty" aria-hidden="true">${ic('gamepad')}</div><div class="lib-info"><h2>Próximamente</h2><p>Aquí aparecerán nuevos juegos.</p></div></article>
     </div></div>`;
 }

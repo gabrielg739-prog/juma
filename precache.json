@@ -1,7 +1,7 @@
 {
- "version": "4a61b005f86e",
+ "version": "07c31375b903",
  "recursos": "juma-recursos-v1",
- "tamano": 244816406,
+ "tamano": 244928271,
  "archivos": [
   {
    "ruta": "audio/cumpleanos.mp3",
@@ -780,8 +780,8 @@
   },
   {
    "ruta": "js/app.js",
-   "tamano": 757041,
-   "hash": "f7b428b94308"
+   "tamano": 757659,
+   "hash": "b36ec4f79c87"
   },
   {
    "ruta": "js/fe.js",
@@ -1424,6 +1424,11 @@
    "hash": "16d61a272838"
   },
   {
+   "ruta": "juegos/portadas/uno.jpg",
+   "tamano": 44862,
+   "hash": "f8643a496094"
+  },
+  {
    "ruta": "juegos/rueda-y-pinta.html",
    "tamano": 46019,
    "hash": "a11c23b4cd08"
@@ -1432,6 +1437,11 @@
    "ruta": "juegos/sacristan.html",
    "tamano": 128071,
    "hash": "ac6be44940fd"
+  },
+  {
+   "ruta": "juegos/uno-juma.html",
+   "tamano": 66385,
+   "hash": "0700b646bb39"
   },
   {
    "ruta": "manifest.webmanifest",

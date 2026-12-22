@@ -1,0 +1,1343 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>UNO JUMA · Cartas Misioneras (hasta 12)</title>
+<style>
+  :root{
+    --bg:#06132b; --felt:#0a224d; --felt2:#071737; --oro:#ffd25a; --royal:#2452c8;
+    --rojo:#e11d48; --azul:#2563eb; --amarillo:#eab308; --verde:#16a34a; --negro:#111827;
+    --texto:#f8fafc;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:radial-gradient(circle at 50% 35%,var(--felt) 0%,var(--felt2) 55%,var(--bg) 100%);color:var(--texto);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;user-select:none;-webkit-user-select:none}
+  .app{position:fixed;inset:0;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-right,0px) + 8px) calc(env(safe-area-inset-bottom,0px) + 8px) calc(env(safe-area-inset-left,0px) + 8px);gap:6px}
+  /* Top bar */
+  .topbar{display:flex;align-items:center;gap:8px;min-height:40px;flex:0 0 auto}
+  body.en-app .topbar{padding-left:46px}
+  .t-btn{width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(255,255,255,.25);background:rgba(6,19,43,.72);color:#fff;font-size:15px;font-weight:900;display:grid;place-items:center;cursor:pointer;flex:0 0 auto}
+  .t-title{flex:1;min-width:0;display:flex;align-items:center;gap:8px}
+  .t-title b{font-size:15px;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .t-pill{padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:800;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);white-space:nowrap}
+  .t-pill.oro{background:rgba(255,210,90,.18);border-color:var(--oro);color:var(--oro)}
+
+  /* Rival strip (supports up to 11 opponents cleanly) */
+  .rivals{display:flex;gap:6px;overflow-x:auto;padding:3px 2px 5px;scrollbar-width:none;flex:0 0 auto;min-height:58px}
+  .rivals::-webkit-scrollbar{display:none}
+  .r-chip{flex:0 0 auto;min-width:84px;max-width:124px;padding:6px 8px;border-radius:12px;background:rgba(10,22,48,.78);border:1.5px solid rgba(255,255,255,.15);display:flex;flex-direction:column;gap:2px;position:relative;transition:transform .18s,border-color .18s,box-shadow .18s}
+  .r-chip.turn{border-color:var(--oro);box-shadow:0 0 14px rgba(255,210,90,.45);transform:translateY(-1px);background:rgba(36,82,200,.42)}
+  .r-chip.safe{border-color:#22c55e}
+  .r-chip.vuln{border-color:#ef4444;animation:pulseWarn .75s infinite alternate}
+  @keyframes pulseWarn{from{box-shadow:0 0 4px rgba(239,68,68,.5)}to{box-shadow:0 0 16px rgba(239,68,68,.95)}}
+  .r-name{font-size:11.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .r-meta{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:11px;color:#cbd5e1;font-weight:700}
+  .r-juma{padding:1px 6px;border-radius:999px;font-size:9.5px;font-weight:900;background:#22c55e;color:#052e16}
+  .r-catch{border:0;border-radius:999px;padding:2px 7px;font-size:10px;font-weight:900;background:#ef4444;color:#fff;cursor:pointer}
+  .r-react{position:absolute;right:6px;top:-6px;font-size:15px;background:rgba(6,19,43,.92);border:1px solid var(--oro);border-radius:999px;padding:1px 6px;pointer-events:none;animation:burstPop 1.4s ease forwards;z-index:8}
+  .sort-btn{border:1.5px solid rgba(255,255,255,.28);border-radius:999px;min-height:32px;padding:0 11px;font:800 11.5px/1 system-ui,sans-serif;background:rgba(255,255,255,.08);color:#e2e8f0;cursor:pointer}
+  .sort-btn:active{transform:scale(.95)}
+  .react-bar{display:flex;align-items:center;gap:4px}
+  .react-btn{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);border-radius:999px;width:30px;height:30px;font-size:15px;display:grid;place-items:center;cursor:pointer;padding:0;transition:transform .12s}
+  .react-btn:active{transform:scale(.85)}
+  .swap-list{display:grid;gap:8px;margin-top:12px;max-height:52dvh;overflow-y:auto}
+  .swap-opt{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:12px;border:1.5px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;font:800 14px/1 system-ui,sans-serif;cursor:pointer}
+  .swap-opt:hover{border-color:var(--oro);background:rgba(255,210,90,.16)}
+  .confetti-p{position:fixed;width:9px;height:9px;border-radius:2px;pointer-events:none;z-index:96}
+
+  /* Table center */
+  .table{flex:1 1 auto;min-height:0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:6px;border-radius:22px;border:2px solid var(--table-col,rgba(255,255,255,.16));background:radial-gradient(circle at 50% 45%,var(--table-glow,rgba(255,255,255,.07)),rgba(0,0,0,.22));transition:border-color .3s ease,background .35s ease;overflow:hidden}
+  .discard-stack{position:relative;width:82px;height:120px}
+  .discard-stack .ucard{position:absolute;inset:0;transition:transform .2s ease}
+  .discard-stack .top-card.landed{animation:cardLand 220ms cubic-bezier(0.22,1,0.36,1)}
+  @keyframes cardLand{0%{transform:scale(1.12) rotate(var(--rot,0deg))}100%{transform:scale(1) rotate(var(--rot,0deg))}}
+  .fly-layer{position:fixed;inset:0;pointer-events:none;z-index:95;overflow:hidden}
+  .fly-card{position:fixed;margin:0!important;transform-origin:center center;will-change:transform,opacity}
+  .fly-back{width:70px;height:104px;border-radius:12px;border:2.5px solid #fff;background:linear-gradient(145deg,#111827,#020617);display:grid;place-items:center;box-shadow:0 12px 24px rgba(0,0,0,.55)}
+  .fly-back .deck-oval{width:52px;height:74px}
+  .fly-back .deck-oval span{font-size:13px}
+  .table-burst{position:absolute;left:50%;top:20%;transform:translate(-50%,-50%);z-index:30;pointer-events:none;font-size:23px;font-weight:900;color:#fff;padding:7px 16px;border-radius:999px;background:rgba(6,19,43,.95);border:2.5px solid var(--oro);box-shadow:0 12px 32px rgba(0,0,0,.65);text-shadow:0 2px 8px rgba(0,0,0,.6);animation:burstPop 820ms cubic-bezier(0.22,1,0.36,1) forwards;white-space:nowrap}
+  @keyframes burstPop{0%{opacity:0;transform:translate(-50%,-30%) scale(.55)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.14)}70%{opacity:1;transform:translate(-50%,-58%) scale(1)}100%{opacity:0;transform:translate(-50%,-78%) scale(.92)}}
+  .table-status{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:8px}
+  .dir-badge{padding:4px 11px;border-radius:999px;font-size:12px;font-weight:800;background:rgba(6,19,43,.75);border:1px solid rgba(255,255,255,.22)}
+  .col-dot{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;font-size:12px;font-weight:900;background:rgba(6,19,43,.8);border:1.5px solid rgba(255,255,255,.3);text-transform:uppercase}
+  .col-dot i{width:12px;height:12px;border-radius:50%;display:inline-block;border:1.5px solid #fff}
+  .piles{display:flex;align-items:center;justify-content:center;gap:clamp(16px,5vw,34px)}
+  .deck-btn{position:relative;width:82px;height:120px;border-radius:14px;border:3px solid #fff;background:linear-gradient(145deg,#111827,#020617);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 12px 26px rgba(0,0,0,.55),3px 3px 0 #1e293b,6px 6px 0 #0f172a;transition:transform .14s}
+  .deck-btn:active{transform:scale(.95)}
+  .deck-btn.need{border-color:var(--oro);box-shadow:0 0 22px rgba(255,210,90,.65)}
+  .deck-oval{width:64px;height:88px;border-radius:50%;background:linear-gradient(135deg,#dc2626,#b91c1c);transform:rotate(-16deg);display:grid;place-items:center;border:2px solid rgba(255,255,255,.75)}
+  .deck-oval span{transform:rotate(16deg);font-weight:900;font-size:16px;letter-spacing:.04em;color:var(--oro);text-shadow:0 2px 4px rgba(0,0,0,.6)}
+  .deck-cnt{position:absolute;bottom:4px;right:6px;font-size:10px;font-weight:800;color:#cbd5e1}
+  .stack-badge{position:absolute;top:-10px;right:-10px;padding:4px 9px;border-radius:999px;background:#ef4444;border:2px solid #fff;color:#fff;font-size:12px;font-weight:900;box-shadow:0 4px 12px rgba(0,0,0,.45)}
+
+  /* UNO Cards */
+  .ucard{width:82px;height:120px;border-radius:14px;border:3px solid #fff;position:relative;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 22px rgba(0,0,0,.48);overflow:hidden;flex:0 0 auto;color:#fff;font-weight:900}
+  .ucard.rojo{background:linear-gradient(160deg,#f43f5e,#be123c)}
+  .ucard.azul{background:linear-gradient(160deg,#3b82f6,#1d4ed8)}
+  .ucard.amarillo{background:linear-gradient(160deg,#facc15,#ca8a04);color:#1e1b04;text-shadow:0 1px 0 rgba(255,255,255,.45)}
+  .ucard.verde{background:linear-gradient(160deg,#22c55e,#15803d)}
+  .ucard.negro{background:linear-gradient(160deg,#1f2937,#030712)}
+  .ucard::before{content:'';position:absolute;width:68px;height:96px;border-radius:50%;border:2.5px solid rgba(255,255,255,.45);transform:rotate(-20deg);pointer-events:none}
+  .ucard.negro::before{background:conic-gradient(var(--rojo) 0 90deg,var(--azul) 90deg 180deg,var(--amarillo) 180deg 270deg,var(--verde) 270deg 360deg);opacity:.85;border-color:#fff}
+  .ucard .tl,.ucard .br{position:absolute;font-size:13px;line-height:1;font-weight:900;z-index:2;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+  .ucard.amarillo .tl,.ucard.amarillo .br{text-shadow:none}
+  .ucard .tl{top:6px;left:7px}
+  .ucard .br{bottom:6px;right:7px;transform:rotate(180deg)}
+  .ucard .mid{position:relative;z-index:2;font-size:32px;line-height:1;text-shadow:0 2px 6px rgba(0,0,0,.45)}
+  .ucard.amarillo .mid{text-shadow:0 1px 0 rgba(255,255,255,.45)}
+  .ucard.negro .mid{background:rgba(3,7,18,.78);padding:4px 9px;border-radius:999px;font-size:21px;border:1.5px solid #fff}
+
+  .turn-banner{min-height:24px;font-size:13.5px;font-weight:800;text-align:center;color:#e2e8f0;padding:4px 14px;border-radius:999px;background:rgba(6,19,43,.62);max-width:94%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .turn-banner.mine{background:rgba(255,210,90,.2);color:var(--oro);border:1px solid rgba(255,210,90,.55)}
+
+  /* Player hand & action bar */
+  .hand-dock{flex:0 0 auto;display:flex;flex-direction:column;gap:6px;background:rgba(6,19,43,.72);border:1.5px solid rgba(255,255,255,.14);border-radius:18px;padding:8px 10px 10px}
+  .hand-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .hand-info{font-size:12px;font-weight:800;color:#cbd5e1}
+  .act-group{display:flex;align-items:center;gap:8px}
+  .juma-shout{border:0;border-radius:999px;min-height:36px;padding:0 16px;font:900 14px/1 system-ui,sans-serif;background:linear-gradient(135deg,#ffd25a,#f59e0b);color:#1e1400;cursor:pointer;box-shadow:0 4px 14px rgba(245,158,11,.45);transition:transform .14s,opacity .14s}
+  .juma-shout:active{transform:scale(.95)}
+  .juma-shout.idle{opacity:.38}
+  .juma-shout.hot{animation:pulseJuma .65s infinite alternate}
+  @keyframes pulseJuma{from{transform:scale(1)}to{transform:scale(1.08)}}
+  .pass-btn{border:1.5px solid rgba(255,255,255,.35);border-radius:999px;min-height:36px;padding:0 14px;font:800 12.5px/1 system-ui,sans-serif;background:rgba(255,255,255,.1);color:#fff;cursor:pointer}
+  .hand-scroll{display:flex;align-items:flex-end;gap:0;overflow-x:auto;padding:12px 6px 4px;min-height:122px;scrollbar-width:thin}
+  .hcard{width:70px;height:104px;margin-left:-14px;border-radius:12px;cursor:pointer;transition:transform .16s ease,filter .16s ease,opacity .16s ease;flex:0 0 auto}
+  .hcard:first-child{margin-left:0}
+  .hcard::before{width:56px;height:82px}
+  .hcard .mid{font-size:27px}
+  .hcard.negro .mid{font-size:18px;padding:3px 7px}
+  .hcard.can{transform:translateY(-8px);z-index:2;box-shadow:0 10px 20px rgba(0,0,0,.6),0 0 0 2px rgba(255,255,255,.9)}
+  .hcard.can:hover{transform:translateY(-14px);z-index:5}
+  .hcard.dim{filter:brightness(.55) saturate(.68);cursor:not-allowed}
+  .hcard.is-new{animation:cardNewPop 280ms cubic-bezier(0.22,1,0.36,1) both}
+  @keyframes cardNewPop{from{opacity:0;transform:translateY(22px) scale(.84)}to{opacity:1}}
+
+  /* Modals */
+  .screen{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,12,28,.88);backdrop-filter:blur(6px)}
+  .screen.hide{display:none!important}
+  .panel{width:100%;max-width:470px;max-height:92dvh;overflow-y:auto;background:linear-gradient(180deg,#0f2454 0%,#081433 100%);border:2px solid rgba(255,210,90,.45);border-radius:22px;padding:20px 18px;box-shadow:0 24px 60px rgba(0,0,0,.65);text-align:center}
+  .panel h1{margin:0 0 6px;font-size:25px;color:var(--oro)}
+  .panel p{margin:0 0 14px;font-size:13.5px;color:#dbeafe;line-height:1.45}
+  .cfg-box{text-align:left;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:12px 14px;margin-bottom:14px;display:flex;flex-direction:column;gap:10px}
+  .cfg-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13.5px;font-weight:700}
+  .cfg-row select,.cfg-row input[type=text]{background:#06132b;color:#fff;border:1.5px solid rgba(255,255,255,.25);border-radius:10px;padding:7px 10px;font:inherit;font-size:13.5px}
+  .cfg-row input[type=checkbox]{width:20px;height:20px;accent-color:var(--oro)}
+  .btn-main{width:100%;min-height:48px;border:0;border-radius:999px;background:linear-gradient(135deg,#ffd25a,#f59e0b);color:#1e1400;font:900 15.5px/1 system-ui,sans-serif;cursor:pointer;margin-top:8px;box-shadow:0 6px 18px rgba(245,158,11,.35)}
+  .btn-sec{width:100%;min-height:44px;border-radius:999px;border:1.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;font:800 14px/1 system-ui,sans-serif;cursor:pointer;margin-top:8px}
+  .color-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+  .c-pick{height:68px;border-radius:16px;border:3px solid #fff;font:900 15px/1 system-ui,sans-serif;color:#fff;cursor:pointer;box-shadow:0 8px 18px rgba(0,0,0,.35)}
+  .c-pick.rojo{background:var(--rojo)} .c-pick.azul{background:var(--azul)}
+  .c-pick.amarillo{background:var(--amarillo);color:#1e1400} .c-pick.verde{background:var(--verde)}
+  .triv-opts{display:grid;gap:8px;margin-top:12px;text-align:left}
+  .triv-btn{min-height:44px;padding:8px 12px;border-radius:12px;border:1.5px solid rgba(255,255,255,.26);background:rgba(255,255,255,.08);color:#fff;font:700 13.5px/1.3 system-ui,sans-serif;text-align:left;cursor:pointer}
+  .triv-btn:hover{background:rgba(255,210,90,.2);border-color:var(--oro)}
+  .toast-msg{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:80;background:rgba(6,19,43,.94);border:1.5px solid var(--oro);color:#fff;padding:7px 16px;border-radius:999px;font-size:13px;font-weight:800;pointer-events:none;opacity:0;transition:opacity .2s;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+  .toast-msg.on{opacity:1}
+    @media (max-width:480px){
+    .ucard:not(.hcard){width:72px;height:106px}
+    .discard-stack{width:72px;height:106px}
+    .ucard:not(.hcard)::before{width:58px;height:84px}
+    .deck-btn{width:72px;height:106px}
+    .deck-oval{width:54px;height:76px}
+    .hcard{width:64px;height:96px;margin-left:-14px}
+    .hcard::before{width:52px;height:74px}
+    .hcard .mid{font-size:24px}
+  }
+</style>
+</head>
+<body>
+
+<div class="toast-msg" id="toast" role="status"></div>
+
+<div class="app">
+  <header class="topbar">
+    <button type="button" class="t-btn" id="btn-menu" aria-label="Menú" title="Salir / Menú">☰</button>
+    <div class="t-title">
+      <b>UNO JUMA</b>
+      <span class="t-pill oro" id="deck-pill">Mazo: 1</span>
+    </div>
+    <button type="button" class="t-btn" id="btn-sound" aria-label="Sonido">🔊</button>
+  </header>
+
+  <section class="rivals" id="rivals" aria-label="Jugadores en la mesa"></section>
+
+  <main class="table">
+    <div class="table-status">
+      <span class="dir-badge" id="dir-badge">↻ Sentido horario</span>
+      <span class="col-dot" id="col-badge"><i style="background:#3b82f6"></i><span>Azul</span></span>
+    </div>
+    <div class="piles">
+      <button type="button" class="deck-btn" id="btn-draw" aria-label="Robar carta del mazo">
+        <div class="deck-oval"><span>JUMA</span></div>
+        <span class="deck-cnt" id="deck-cnt">108</span>
+        <span class="stack-badge" id="stack-badge" hidden>+2</span>
+      </button>
+      <div id="discard-slot" class="discard-stack"></div>
+    </div>
+    <div class="turn-banner" id="turn-banner">Preparando mesa…</div>
+  </main>
+
+  <section class="hand-dock" aria-label="Tus cartas">
+    <div class="hand-actions">
+      <div style="display:flex;align-items:center;gap:6px">
+        <span class="hand-info" id="hand-info">Tus cartas (0)</span>
+        <button type="button" class="sort-btn" id="btn-sort" title="Ordenar cartas por color">Ordenar</button>
+      </div>
+      <div class="act-group">
+        <div class="react-bar" id="react-bar" aria-label="Reacciones rápidas">
+          <button type="button" class="react-btn" data-react="🔥">🔥</button>
+          <button type="button" class="react-btn" data-react="😱">😱</button>
+          <button type="button" class="react-btn" data-react="😂">😂</button>
+          <button type="button" class="react-btn" data-react="🙏">🙏</button>
+        </div>
+        <button type="button" class="pass-btn" id="btn-pass" hidden>Pasar turno</button>
+        <button type="button" class="juma-shout idle" id="btn-juma">¡JUMA!</button>
+      </div>
+    </div>
+    <div class="hand-scroll" id="hand-scroll"></div>
+  </section>
+</div>
+
+<!-- Menú principal -->
+<div class="screen" id="sc-menu" role="dialog" aria-modal="true" aria-labelledby="m-title">
+  <div class="panel">
+    <h1 id="m-title">🃏 UNO JUMA</h1>
+    <p>El UNO clásico de toda la vida para hasta <b>12 personas</b>: combina color o número, usa +2, +4, Salta y Reversa, y pulsa <b>¡JUMA!</b> cuando te quede 1 carta.</p>
+    <div class="cfg-box">
+      <div class="cfg-row">
+        <label for="in-name">Tu nombre</label>
+        <input id="in-name" type="text" maxlength="20" placeholder="Misionero">
+      </div>
+      <div class="cfg-row">
+        <label for="sel-bots">Jugadores (Solo vs Bots)</label>
+        <select id="sel-bots">
+          <option value="4">4 jugadores</option>
+          <option value="6" selected>6 jugadores</option>
+          <option value="8">8 jugadores (doble mazo)</option>
+          <option value="10">10 jugadores (doble mazo)</option>
+          <option value="12">12 jugadores (doble mazo)</option>
+        </select>
+      </div>
+      <div class="cfg-row">
+        <label for="sel-pace">Ritmo de la mesa</label>
+        <select id="sel-pace">
+          <option value="slow">Pausado (tranquilo)</option>
+          <option value="normal" selected>Normal (recomendado)</option>
+          <option value="fast">Ágil</option>
+        </select>
+      </div>
+      <div class="cfg-row">
+        <label for="chk-stack">Acumular +2 y +4</label>
+        <input id="chk-stack" type="checkbox" checked>
+      </div>
+      <div class="cfg-row">
+        <label for="chk-70">Regla 7-0 (7 cambia mano · 0 rotan) <small style="display:block;font-weight:500;color:#93c5fd">(le da emoción sin cambiar las cartas)</small></label>
+        <input id="chk-70" type="checkbox" checked>
+      </div>
+      <div class="cfg-row">
+        <label for="chk-trivia">Reto Trivia al +2 / +4 <small style="display:block;font-weight:500;color:#93c5fd">(opcional · reduce a la mitad si aciertas)</small></label>
+        <input id="chk-trivia" type="checkbox">
+      </div>
+    </div>
+    <button type="button" class="btn-main" id="btn-solo">🎮 Jugar Solo (Bots)</button>
+    <button type="button" class="btn-sec" id="btn-friends">👥 Jugar con Amigos (hasta 12)</button>
+  </div>
+</div>
+
+<!-- Selector de color (Comodín / +4) -->
+<div class="screen hide" id="sc-color" role="dialog" aria-modal="true" aria-label="Elige el nuevo color">
+  <div class="panel" style="max-width:340px">
+    <h1>Elige un color</h1>
+    <p>Selecciona el nuevo color que queda en la mesa:</p>
+    <div class="color-grid">
+      <button type="button" class="c-pick rojo" data-pick-color="rojo">Rojo</button>
+      <button type="button" class="c-pick azul" data-pick-color="azul">Azul</button>
+      <button type="button" class="c-pick amarillo" data-pick-color="amarillo">Amarillo</button>
+      <button type="button" class="c-pick verde" data-pick-color="verde">Verde</button>
+    </div>
+  </div>
+</div>
+
+<!-- Selector de jugador para cambiar mano (Carta 7) -->
+<div class="screen hide" id="sc-swap" role="dialog" aria-modal="true" aria-label="Elige con quién cambiar cartas">
+  <div class="panel" style="max-width:360px">
+    <h1>🔄 Jugaste un 7</h1>
+    <p>Elige con quién quieres intercambiar TODA tu mano:</p>
+    <div class="swap-list" id="swap-list"></div>
+  </div>
+</div>
+
+<!-- Modal Reto Trivia opcional (+2 / +4) -->
+<div class="screen hide" id="sc-trivia" role="dialog" aria-modal="true" aria-labelledby="triv-q">
+  <div class="panel" style="max-width:420px">
+    <h1>⚡ Reto Trivia JUMA</h1>
+    <p id="triv-sub">Responde bien antes que acabe el tiempo para reducir tu castigo a la mitad.</p>
+    <b id="triv-q" style="display:block;font-size:15.5px;line-height:1.4;margin-bottom:8px;color:#fff"></b>
+    <div id="triv-timer" style="font-size:12.5px;font-weight:900;color:var(--oro)">12s</div>
+    <div class="triv-opts" id="triv-opts"></div>
+  </div>
+</div>
+
+<!-- Modal Fin de partida -->
+<div class="screen hide" id="sc-win" role="dialog" aria-modal="true" aria-labelledby="win-t">
+  <div class="panel" style="max-width:390px">
+    <h1 id="win-t">🏆 ¡Victoria!</h1>
+    <p id="win-sub">Ganó la ronda.</p>
+    <div id="win-list" style="text-align:left;background:rgba(255,255,255,.06);border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:14px"></div>
+    <button type="button" class="btn-main" id="btn-again">🔄 Jugar otra ronda</button>
+    <button type="button" class="btn-sec" id="btn-win-menu">Volver al menú</button>
+  </div>
+</div>
+
+<script src="lib/sonido.js"></script>
+<script type="module">
+import { abrirSala } from './lib/sala.js';
+
+(() => {
+  try { if (window.parent && window.parent !== window) document.body.classList.add('en-app'); } catch (e) {}
+  const JS = window.JumaSonido || null;
+  let soundOn = true;
+  try { soundOn = localStorage.getItem('juma-uno-snd') !== '0'; } catch (e) {}
+  if (JS) JS.permitido = () => soundOn;
+
+  const COLORS = ['rojo', 'azul', 'amarillo', 'verde'];
+  const COLOR_META = {
+    rojo: { name: 'Rojo', hex: '#e11d48' },
+    azul: { name: 'Azul', hex: '#2563eb' },
+    amarillo: { name: 'Amarillo', hex: '#eab308' },
+    verde: { name: 'Verde', hex: '#16a34a' }
+  };
+
+  const TRIVIAS = [
+    { q: '¿Quién fundó a los Misioneros de la Consolata?', o: ['Beato / San José Allamano', 'San Francisco de Asís', 'San Ignacio de Loyola'], ok: 0 },
+    { q: '¿Cuál es el lema de JUMA Duaca?', o: ['Siempre adelante', 'Misioneros en la cabeza, en la boca y en el corazón', 'La fe sin obras está muerta'], ok: 1 },
+    { q: '¿Cuántos libros tiene la Biblia Católica en total?', o: ['66 libros', '73 libros', '70 libros'], ok: 1 },
+    { q: '¿En qué fecha comienzan tradicionalmente las Posadas?', o: ['16 de diciembre', '1 de diciembre', '24 de diciembre'], ok: 0 },
+    { q: '¿Cuántos días duran las Posadas de Navidad?', o: ['7 días', '9 días (novena)', '12 días'], ok: 1 },
+    { q: '¿Qué representan los 7 picos de la piñata tradicional de Posadas?', o: ['Los 7 dones del Espíritu', 'Los 7 pecados capitales', 'Los 7 sacramentos'], ok: 1 },
+    { q: '¿Quién es considerado patrono juvenil de internet y la Eucaristía?', o: ['San Carlos Acutis', 'San Tarcisio', 'San Pancracio'], ok: 0 },
+    { q: '¿Cómo respondió María al ángel Gabriel en la Anunciación?', o: ['No soy digna', 'Hágase en mí según tu palabra', 'Esperaré una señal'], ok: 1 },
+    { q: '¿Cuál fue el primer milagro público de Jesús según San Juan?', o: ['Multiplicación de panes', 'Convertir el agua en vino en Caná', 'Resucitar a Lázaro'], ok: 1 },
+    { q: '¿A quién visitó la Virgen María de prisa después de la Anunciación?', o: ['A su prima Isabel', 'A Marta y María', 'A María Magdalena'], ok: 0 },
+    { q: '¿Cuántos Evangelios canónicos hay en el Nuevo Testamento?', o: ['3', '4', '5'], ok: 1 },
+    { q: '¿Qué santo es el patrono de las misiones junto con Santa Teresita?', o: ['San Francisco Javier', 'San José', 'San Juan Bosco'], ok: 0 }
+  ];
+
+  const BOT_NAMES = ['Allamano', 'Teresita', 'Carlo', 'Pier Giorgio', 'María', 'José', 'Kateri', 'Domingo', 'Clara', 'Gabriel', 'Lucía'];
+
+  // DOM refs
+  const rivalsEl = document.getElementById('rivals');
+  const dirBadgeEl = document.getElementById('dir-badge');
+  const colBadgeEl = document.getElementById('col-badge');
+  const btnDraw = document.getElementById('btn-draw');
+  const deckCntEl = document.getElementById('deck-cnt');
+  const deckPillEl = document.getElementById('deck-pill');
+  const stackBadgeEl = document.getElementById('stack-badge');
+  const discardSlotEl = document.getElementById('discard-slot');
+  const turnBannerEl = document.getElementById('turn-banner');
+  const handInfoEl = document.getElementById('hand-info');
+  const handScrollEl = document.getElementById('hand-scroll');
+  const btnJuma = document.getElementById('btn-juma');
+  const btnPass = document.getElementById('btn-pass');
+  const btnSound = document.getElementById('btn-sound');
+  const toastEl = document.getElementById('toast');
+
+  const scMenu = document.getElementById('sc-menu');
+  const scColor = document.getElementById('sc-color');
+  const scSwap = document.getElementById('sc-swap');
+  const scTrivia = document.getElementById('sc-trivia');
+  const scWin = document.getElementById('sc-win');
+
+  const inName = document.getElementById('in-name');
+  const selBots = document.getElementById('sel-bots');
+  const selPace = document.getElementById('sel-pace');
+  const chkStack = document.getElementById('chk-stack');
+  const chk70 = document.getElementById('chk-70');
+  const chkTrivia = document.getElementById('chk-trivia');
+
+  try { inName.value = localStorage.getItem('juma-nombre-red') || 'Misionero'; } catch (e) { inName.value = 'Misionero'; }
+  btnSound.textContent = soundOn ? '🔊' : '🔇';
+  btnSound.addEventListener('click', () => {
+    soundOn = !soundOn;
+    btnSound.textContent = soundOn ? '🔊' : '🔇';
+    try { localStorage.setItem('juma-uno-snd', soundOn ? '1' : '0'); } catch (e) {}
+  });
+
+  let toastTimer = 0;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('on'), 2200);
+  }
+  function sfx(tipo) {
+    if (!JS || !soundOn) return;
+    try {
+      JS.ctx();
+      if (tipo === 'card') JS.osc({ f: 540, f2: 720, dur: 0.08, vol: 0.14 });
+      else if (tipo === 'draw') JS.osc({ f: 340, f2: 260, dur: 0.09, vol: 0.12 });
+      else if (tipo === 'juma') { JS.campana(880, 0.4, 0.18); setTimeout(() => JS.campana(1174, 0.4, 0.18), 80); }
+      else if (tipo === 'pen') JS.osc({ f: 210, f2: 120, dur: 0.25, vol: 0.22, tipo: 'sawtooth' });
+      else if (tipo === 'win') { JS.campana(784, 0.5, 0.2); setTimeout(() => JS.campana(1046, 0.6, 0.22), 120); }
+    } catch (e) {}
+  }
+
+  /* ---------- Baraja UNO clásica ---------- */
+  let nextCardUid = 1;
+  function buildDeck(decksCount) {
+    const cards = [];
+    for (let d = 0; d < decksCount; d++) {
+      for (const c of COLORS) {
+        cards.push({ id: nextCardUid++, color: c, val: '0', kind: 'num' });
+        for (let n = 1; n <= 9; n++) {
+          cards.push({ id: nextCardUid++, color: c, val: String(n), kind: 'num' });
+          cards.push({ id: nextCardUid++, color: c, val: String(n), kind: 'num' });
+        }
+        for (let k = 0; k < 2; k++) {
+          cards.push({ id: nextCardUid++, color: c, val: 'skip', kind: 'skip' });
+          cards.push({ id: nextCardUid++, color: c, val: 'rev', kind: 'rev' });
+          cards.push({ id: nextCardUid++, color: c, val: '+2', kind: 'draw2' });
+        }
+      }
+      for (let w = 0; w < 4; w++) {
+        cards.push({ id: nextCardUid++, color: 'negro', val: 'wild', kind: 'wild' });
+        cards.push({ id: nextCardUid++, color: 'negro', val: '+4', kind: 'wild4' });
+      }
+    }
+    for (let i = cards.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [cards[i], cards[j]] = [cards[j], cards[i]];
+    }
+    return cards;
+  }
+
+  function cardSymbol(card) {
+    if (!card) return '?';
+    if (card.val === 'skip') return '⊘';
+    if (card.val === 'rev') return '⇄';
+    if (card.val === 'wild') return '🌈';
+    return card.val;
+  }
+  function cardLabel(card) {
+    if (!card) return '';
+    if (card.val === 'skip') return 'Salta';
+    if (card.val === 'rev') return 'Reversa';
+    if (card.val === 'wild') return 'Comodín';
+    if (card.val === '+4') return '+4';
+    return card.val;
+  }
+
+  function cardHtml(card, extraCls = '') {
+    const sym = cardSymbol(card);
+    const corner = card.val === 'skip' ? '⊘' : (card.val === 'rev' ? '⇄' : (card.val === 'wild' ? '★' : card.val));
+    return `<div class="ucard ${card.color} ${extraCls}" data-cid="${card.id || ''}" title="${cardLabel(card)}">
+      <span class="tl">${corner}</span>
+      <span class="mid">${sym}</span>
+      <span class="br">${corner}</span>
+    </div>`;
+  }
+
+  /* ---------- Estado de partida ---------- */
+  let mode = 'solo'; // 'solo' | 'red'
+  let red = null;
+  let sala = null;
+  let botTimer = 0;
+  let pendingWildCardId = null;
+  let pendingSwapCardId = null;
+  let trivTimer = 0;
+  let moveSeq = 0;
+  let lastAnimSeq = 0;
+  let lastReactSeq = 0;
+  let prevHandIds = new Set();
+  let pendingFlyRect = null;
+  const flyLayer = document.createElement('div');
+  flyLayer.className = 'fly-layer';
+  document.body.appendChild(flyLayer);
+
+  // Autoridad (solo o anfitrión de sala)
+  let hostState = null;
+  // Vista renderizada localmente en el cliente (o solo)
+  let viewState = null;
+
+  function isCardPlayable(card, st) {
+    if (!card || !st || st.winner) return false;
+    const top = st.top;
+    if (st.pendiente > 0 && st.stacking) {
+      if (top.kind === 'draw2') return card.kind === 'draw2' || card.kind === 'wild4';
+      if (top.kind === 'wild4') return card.kind === 'wild4';
+      return false;
+    }
+    if (st.pendiente > 0 && !st.stacking) return false;
+    if (card.color === 'negro') return true;
+    return card.color === st.activeColor || card.val === top.val;
+  }
+
+  function drawCardsFromHost(st, count) {
+    const out = [];
+    for (let i = 0; i < count; i++) {
+      if (!st.deck.length && st.discard.length > 1) {
+        const top = st.discard.pop();
+        const recycled = st.discard.splice(0);
+        for (let k = recycled.length - 1; k > 0; k--) {
+          const j = Math.floor(Math.random() * (k + 1));
+          [recycled[k], recycled[j]] = [recycled[j], recycled[k]];
+        }
+        st.deck = recycled;
+        st.discard.push(top);
+      }
+      if (st.deck.length) out.push(st.deck.pop());
+    }
+    return out;
+  }
+
+  function nextTurnIndex(st, fromIdx, steps = 1) {
+    const n = st.players.length;
+    return ((fromIdx + st.dir * steps) % n + n) % n;
+  }
+
+  function makeViewForPlayer(st, pid) {
+    const me = st.players.find((p) => p.id === pid);
+    return {
+      mode,
+      myId: pid,
+      players: st.players.map((p) => ({
+        id: p.id,
+        name: p.name,
+        isBot: !!p.isBot,
+        count: p.hand.length,
+        jumaSafe: !!p.jumaSafe
+      })),
+      myHand: me ? me.hand.slice() : [],
+      top: st.top,
+      recentDiscard: st.discard.slice(-4),
+      lastMove: st.lastMove || null,
+      lastReact: st.lastReact || null,
+      activeColor: st.activeColor,
+      dir: st.dir,
+      turnIdx: st.turnIdx,
+      pendiente: st.pendiente,
+      drawnPlayableId: st.drawnPlayableId,
+      drawnPlayerId: st.drawnPlayerId,
+      decksCount: st.decksCount,
+      deckCount: st.deck.length,
+      stacking: st.stacking,
+      rule70: st.rule70,
+      pace: st.pace,
+      triviaOn: st.triviaOn,
+      triviaPending: st.triviaPending && st.triviaPending.pid === pid ? st.triviaPending : null,
+      lastMsg: st.lastMsg,
+      winner: st.winner
+    };
+  }
+
+  function broadcastState() {
+    if (!hostState) return;
+    viewState = makeViewForPlayer(hostState, hostState.myId);
+    renderTable();
+    if (mode === 'red' && red && red.esAnfitrion) {
+      for (const p of hostState.players) {
+        if (!p.isBot && p.id !== red.miId) {
+          red.enviar({ t: 'estado', v: makeViewForPlayer(hostState, p.id) }, { a: p.id });
+        }
+      }
+    }
+    scheduleBotIfNeeded();
+  }
+
+  function startMatchHost(playersList, opts) {
+    clearTimeout(botTimer);
+    const decksCount = playersList.length > 6 ? 2 : 1;
+    const deck = buildDeck(decksCount);
+    const players = playersList.map((p) => ({
+      id: p.id,
+      name: p.name,
+      isBot: !!p.isBot,
+      hand: [],
+      jumaSafe: false
+    }));
+    for (let c = 0; c < 7; c++) {
+      for (const p of players) p.hand.push(deck.pop());
+    }
+    // Primera carta numérica limpia
+    let firstIdx = deck.findIndex((c) => c.kind === 'num');
+    if (firstIdx < 0) firstIdx = deck.length - 1;
+    const top = deck.splice(firstIdx, 1)[0];
+
+    hostState = {
+      myId: players[0].id,
+      players,
+      deck,
+      discard: [top],
+      top,
+      lastMove: { seq: ++moveSeq, type: 'start', pid: '', count: 0, card: top, effect: '' },
+      activeColor: top.color === 'negro' ? COLORS[Math.floor(Math.random() * 4)] : top.color,
+      dir: 1,
+      turnIdx: 0,
+      pendiente: 0,
+      drawnPlayableId: null,
+      drawnPlayerId: null,
+      decksCount,
+      stacking: !!opts.stacking,
+      rule70: opts.rule70 !== false,
+      pace: opts.pace || 'normal',
+      triviaOn: !!opts.triviaOn,
+      triviaPending: null,
+      lastReact: null,
+      lastJumaDropAt: 0,
+      lastMsg: `¡Comienza la partida con ${players.length} jugadores (${decksCount} ${decksCount > 1 ? 'mazos' : 'mazo'})!`,
+      winner: null
+    };
+    scMenu.classList.add('hide');
+    scWin.classList.add('hide');
+    scSwap.classList.add('hide');
+    scColor.classList.add('hide');
+    broadcastState();
+  }
+
+  function awardWinPoints(isMeWinner) {
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ tipo: 'juma-puntos', juego: 'uno', total: isMeWinner ? 120 : 35 }, location.origin);
+      }
+    } catch (e) {}
+  }
+
+  function handleActionHost(pid, act) {
+    const st = hostState;
+    if (!st || st.winner) return;
+
+    const pIdx = st.players.findIndex((p) => p.id === pid);
+    if (pIdx < 0) return;
+    const player = st.players[pIdx];
+
+    if (act.type === 'react') {
+      const allowed = ['🔥', '😱', '😂', '🙏', '😎'];
+      const emoji = allowed.includes(act.emoji) ? act.emoji : '🔥';
+      st.lastReact = { seq: ++moveSeq, pid: player.id, emoji };
+      if (mode === 'solo' || (red && red.esAnfitrion)) {
+        viewState = makeViewForPlayer(st, st.myId);
+        renderTable();
+        if (mode === 'red' && red && red.esAnfitrion) {
+          for (const p of st.players) {
+            if (!p.isBot && p.id !== red.miId) red.enviar({ t: 'estado', v: makeViewForPlayer(st, p.id) }, { a: p.id });
+          }
+        }
+      }
+      return;
+    }
+
+    if (act.type === 'juma') {
+      if (player.hand.length <= 2) {
+        player.jumaSafe = true;
+        st.lastMsg = `📣 ¡${player.name} gritó ¡JUMA!!`;
+        st.lastMove = { seq: ++moveSeq, type: 'juma', pid: player.id, effect: '📣 ¡JUMA!' };
+        st.lastReact = { seq: moveSeq, pid: player.id, emoji: '😎' };
+        sfx('juma');
+        broadcastState();
+      }
+      return;
+    }
+
+    if (act.type === 'catch') {
+      const target = st.players.find((p) => p.id === act.targetId);
+      if (target && target.hand.length === 1 && !target.jumaSafe) {
+        const pen = drawCardsFromHost(st, 2);
+        target.hand.push(...pen);
+        target.jumaSafe = false;
+        st.lastMsg = `🚨 ¡${player.name} atrapó a ${target.name} por no decir ¡JUMA!! (+2 cartas)`;
+        st.lastMove = { seq: ++moveSeq, type: 'draw', pid: target.id, count: 2, effect: '🚨 ¡NO DIJO JUMA! +2' };
+        st.lastReact = { seq: moveSeq, pid: player.id, emoji: '😂' };
+        sfx('pen');
+        broadcastState();
+      }
+      return;
+    }
+
+    if (act.type === 'triviaAns') {
+      const tp = st.triviaPending;
+      if (!tp || tp.pid !== pid) return;
+      const correct = Number(act.choice) === tp.ok;
+      const finalDraw = correct ? Math.max(1, Math.ceil(tp.amount / 2)) : tp.amount;
+      const cards = drawCardsFromHost(st, finalDraw);
+      player.hand.push(...cards);
+      player.jumaSafe = false;
+      st.pendiente = 0;
+      st.triviaPending = null;
+      st.turnIdx = nextTurnIndex(st, pIdx, 1);
+      st.lastMsg = correct
+        ? `⚡ ¡${player.name} acertó la Trivia y solo robó +${finalDraw}!`
+        : `❌ ${player.name} falló el reto y robó +${finalDraw} cartas.`;
+      st.lastMove = { seq: ++moveSeq, type: 'draw', pid: player.id, count: finalDraw, effect: correct ? `⚡ +${finalDraw}` : `+${finalDraw}` };
+      sfx(correct ? 'juma' : 'pen');
+      broadcastState();
+      return;
+    }
+
+    // Acciones solo en tu turno
+    if (pIdx !== st.turnIdx) return;
+
+    if (act.type === 'pass') {
+      if (st.drawnPlayerId === pid) {
+        st.drawnPlayableId = null;
+        st.drawnPlayerId = null;
+        st.turnIdx = nextTurnIndex(st, pIdx, 1);
+        st.lastMsg = `${player.name} robó carta y pasó turno.`;
+        broadcastState();
+      }
+      return;
+    }
+
+    if (act.type === 'draw') {
+      if (st.drawnPlayerId === pid) return;
+      if (st.pendiente > 0) {
+        const amount = st.pendiente;
+        if (st.triviaOn && !player.isBot && !st.triviaPending) {
+          const item = TRIVIAS[Math.floor(Math.random() * TRIVIAS.length)];
+          st.triviaPending = { pid, amount, q: item.q, o: item.o, ok: item.ok };
+          st.lastMsg = `⚡ ${player.name} tiene un Reto Trivia para reducir +${amount}…`;
+          broadcastState();
+          return;
+        }
+        const drawn = drawCardsFromHost(st, amount);
+        player.hand.push(...drawn);
+        player.jumaSafe = false;
+        st.pendiente = 0;
+        st.turnIdx = nextTurnIndex(st, pIdx, 1);
+        st.lastMsg = `${player.name} robó +${amount} cartas.`;
+        st.lastMove = { seq: ++moveSeq, type: 'draw', pid: player.id, count: amount, effect: `+${amount} CARTAS` };
+        sfx('pen');
+        broadcastState();
+        return;
+      }
+      const drawn = drawCardsFromHost(st, 1);
+      if (!drawn.length) {
+        st.turnIdx = nextTurnIndex(st, pIdx, 1);
+        st.lastMsg = `${player.name} pasó (mazo vacío).`;
+        broadcastState();
+        return;
+      }
+      const c = drawn[0];
+      player.hand.push(c);
+      player.jumaSafe = false;
+      sfx('draw');
+      if (isCardPlayable(c, st) && !player.isBot) {
+        st.drawnPlayableId = c.id;
+        st.drawnPlayerId = pid;
+        st.lastMsg = `${player.name} robó una carta jugable.`;
+        st.lastMove = { seq: ++moveSeq, type: 'draw', pid: player.id, count: 1, effect: '' };
+        broadcastState();
+      } else if (isCardPlayable(c, st) && player.isBot) {
+        const pickCol = COLORS[Math.floor(Math.random() * 4)];
+        handleActionHost(pid, { type: 'play', cardId: c.id, chosenColor: pickCol });
+      } else {
+        st.turnIdx = nextTurnIndex(st, pIdx, 1);
+        st.lastMsg = `${player.name} robó 1 carta.`;
+        st.lastMove = { seq: ++moveSeq, type: 'draw', pid: player.id, count: 1, effect: '' };
+        broadcastState();
+      }
+      return;
+    }
+
+    if (act.type === 'play') {
+      const cIdx = player.hand.findIndex((c) => c.id === act.cardId);
+      if (cIdx < 0) return;
+      const card = player.hand[cIdx];
+      if (st.drawnPlayerId === pid && st.drawnPlayableId !== card.id) return;
+      if (!isCardPlayable(card, st)) return;
+
+      player.hand.splice(cIdx, 1);
+      st.discard.push(card);
+      st.top = card;
+      st.drawnPlayableId = null;
+      st.drawnPlayerId = null;
+
+      if (card.color === 'negro') {
+        st.activeColor = COLORS.includes(act.chosenColor) ? act.chosenColor : COLORS[0];
+      } else {
+        st.activeColor = card.color;
+      }
+
+      if (player.hand.length > 1) player.jumaSafe = false;
+      else if (player.hand.length === 1 && !player.jumaSafe) {
+        st.lastJumaDropAt = Date.now();
+        if (player.isBot && Math.random() < 0.65) {
+          player.jumaSafe = true;
+        }
+      }
+
+      sfx('card');
+
+      // ¿Ganó?
+      if (player.hand.length === 0) {
+        st.winner = {
+          id: player.id,
+          name: player.name,
+          ranking: st.players.slice().sort((a, b) => a.hand.length - b.hand.length).map((x) => ({ name: x.name, left: x.hand.length }))
+        };
+        st.lastMsg = `🏆 ¡${player.name} ganó la partida!`;
+        sfx('win');
+        broadcastState();
+        return;
+      }
+
+      let steps = 1;
+      let extra = '';
+      let burst = '';
+      if (card.kind === 'skip') {
+        steps = 2;
+        extra = ' (Salta turno)';
+        burst = '⊘ ¡SALTA!';
+      } else if (card.kind === 'rev') {
+        if (st.players.length === 2) {
+          steps = 2;
+          extra = ' (Reversa = otro turno)';
+        } else {
+          st.dir *= -1;
+          extra = ' (Cambió el sentido)';
+        }
+        burst = '⇄ REVERSA';
+      } else if (card.kind === 'draw2') {
+        st.pendiente += 2;
+        extra = ` (+2 acumulado: ${st.pendiente})`;
+        burst = `+${st.pendiente}`;
+        const vic = st.players[nextTurnIndex(st, pIdx, 1)];
+        if (vic && vic.isBot) st.lastReact = { seq: moveSeq + 1, pid: vic.id, emoji: '😱' };
+      } else if (card.kind === 'wild4') {
+        st.pendiente += 4;
+        extra = ` (+4 · color ${COLOR_META[st.activeColor].name})`;
+        burst = `+${st.pendiente} · ${COLOR_META[st.activeColor].name.toUpperCase()}`;
+        const vic = st.players[nextTurnIndex(st, pIdx, 1)];
+        if (vic && vic.isBot) st.lastReact = { seq: moveSeq + 1, pid: vic.id, emoji: '😱' };
+      } else if (card.kind === 'wild') {
+        extra = ` (Color ${COLOR_META[st.activeColor].name})`;
+        burst = `🌈 ${COLOR_META[st.activeColor].name.toUpperCase()}`;
+      } else if (st.rule70 && card.val === '7' && act.swapWith) {
+        const target = st.players.find((o) => o.id === act.swapWith && o.id !== player.id);
+        if (target) {
+          const tmpHand = player.hand;
+          player.hand = target.hand;
+          target.hand = tmpHand;
+          player.jumaSafe = player.hand.length === 1 ? player.jumaSafe : false;
+          target.jumaSafe = target.hand.length === 1 ? target.jumaSafe : false;
+          extra = ` (🔄 cambió mano con ${target.name})`;
+          burst = `🔄 MANOS CON ${target.name.toUpperCase()}`;
+          st.lastReact = { seq: moveSeq + 1, pid: target.id, emoji: '😱' };
+        }
+      } else if (st.rule70 && card.val === '0') {
+        const hands = st.players.map((p) => p.hand);
+        const nP = st.players.length;
+        for (let k = 0; k < nP; k++) {
+          const dst = ((k + st.dir) % nP + nP) % nP;
+          st.players[dst].hand = hands[k];
+          st.players[dst].jumaSafe = st.players[dst].hand.length === 1;
+        }
+        extra = ' (🔄 ¡Todos rotaron sus cartas!)';
+        burst = '🔄 ¡MANOS ROTADAS!';
+      }
+
+      st.turnIdx = nextTurnIndex(st, pIdx, steps);
+      st.lastMsg = `${player.name} jugó ${cardLabel(card)}${extra}.`;
+      st.lastMove = { seq: ++moveSeq, type: 'play', pid: player.id, card, effect: burst };
+      broadcastState();
+    }
+  }
+
+  function sendAction(act) {
+    if (mode === 'solo' || (red && red.esAnfitrion)) {
+      handleActionHost(viewState.myId, act);
+    } else if (red) {
+      red.enviar({ t: 'act', act });
+    }
+  }
+
+  /* ---------- IA de Bots con ritmo natural y estrategia ---------- */
+  function scheduleBotIfNeeded() {
+    clearTimeout(botTimer);
+    if (!hostState || hostState.winner) return;
+    const cur = hostState.players[hostState.turnIdx];
+    if (!cur || !cur.isBot) return;
+
+    const paceBase = hostState.pace === 'slow' ? 2000 : (hostState.pace === 'fast' ? 850 : 1400);
+    const mv = hostState.lastMove;
+    const hadAction = mv && mv.type === 'play' && mv.card && mv.card.kind !== 'num';
+    const delay = paceBase + (hadAction ? 650 : 0) + Math.floor(Math.random() * 350);
+
+    botTimer = setTimeout(() => {
+      if (!hostState || hostState.winner) return;
+      const p = hostState.players[hostState.turnIdx];
+      if (!p || !p.isBot) return;
+      // Dar ~2.4s justos antes de atrapar a alguien que olvidó decir ¡JUMA!
+      const vuln = hostState.players.find((o) => o.id !== p.id && o.hand.length === 1 && !o.jumaSafe);
+      if (vuln && (Date.now() - (hostState.lastJumaDropAt || 0)) > 2400 && Math.random() < 0.5) {
+        handleActionHost(p.id, { type: 'catch', targetId: vuln.id });
+        if (!hostState || hostState.winner) return;
+      }
+      const playable = p.hand.filter((c) => isCardPlayable(c, hostState));
+      if (playable.length) {
+        const nxt = hostState.players[nextTurnIndex(hostState, hostState.turnIdx, 1)];
+        const danger = nxt && nxt.hand.length <= 2;
+        playable.sort((a, b) => {
+          if (danger) {
+            const offA = (a.kind === 'draw2' || a.kind === 'wild4' || a.kind === 'skip' || a.kind === 'rev') ? 0 : 1;
+            const offB = (b.kind === 'draw2' || b.kind === 'wild4' || b.kind === 'skip' || b.kind === 'rev') ? 0 : 1;
+            if (offA !== offB) return offA - offB;
+          }
+          return (a.color === 'negro' ? 1 : 0) - (b.color === 'negro' ? 1 : 0);
+        });
+        const chosen = playable[0];
+        const counts = { rojo: 0, azul: 0, amarillo: 0, verde: 0 };
+        for (const c of p.hand) if (counts[c.color] !== undefined) counts[c.color]++;
+        const bestCol = COLORS.slice().sort((a, b) => counts[b] - counts[a])[0];
+        let swapWith = null;
+        if (hostState.rule70 && chosen.val === '7') {
+          const others = hostState.players.filter((o) => o.id !== p.id).sort((a, b) => a.hand.length - b.hand.length);
+          if (others.length) swapWith = others[0].id;
+        }
+        handleActionHost(p.id, { type: 'play', cardId: chosen.id, chosenColor: bestCol, swapWith });
+      } else {
+        handleActionHost(p.id, { type: 'draw' });
+      }
+    }, delay);
+  }
+
+  /* ---------- Render UI ---------- */
+  let triviaCountdown = 0;
+  function showTriviaModal(tp) {
+    clearInterval(triviaCountdown);
+    document.getElementById('triv-q').textContent = tp.q;
+    document.getElementById('triv-sub').textContent = `Recibiste +${tp.amount}. Si respondes bien solo robas +${Math.max(1, Math.ceil(tp.amount / 2))}:`;
+    const optsEl = document.getElementById('triv-opts');
+    optsEl.innerHTML = tp.o.map((opt, idx) => `<button type="button" class="triv-btn" data-triv-idx="${idx}">${opt}</button>`).join('');
+    let sec = 12;
+    const tEl = document.getElementById('triv-timer');
+    tEl.textContent = sec + 's';
+    scTrivia.classList.remove('hide');
+    triviaCountdown = setInterval(() => {
+      sec--;
+      tEl.textContent = sec + 's';
+      if (sec <= 0) {
+        clearInterval(triviaCountdown);
+        scTrivia.classList.add('hide');
+        sendAction({ type: 'triviaAns', choice: -1 });
+      }
+    }, 1000);
+  }
+  document.getElementById('triv-opts').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-triv-idx]');
+    if (!b) return;
+    clearInterval(triviaCountdown);
+    scTrivia.classList.add('hide');
+    sendAction({ type: 'triviaAns', choice: Number(b.dataset.trivIdx) });
+  });
+
+  function cardTiltDeg(card) {
+    if (!card || !card.id) return 0;
+    return ((card.id * 37) % 17) - 8;
+  }
+
+  function spawnTableBurst(txt, hex) {
+    if (!txt) return;
+    const tableEl = document.querySelector('.table');
+    if (!tableEl) return;
+    const b = document.createElement('div');
+    b.className = 'table-burst';
+    b.textContent = txt;
+    if (hex) b.style.borderColor = hex;
+    tableEl.appendChild(b);
+    setTimeout(() => b.remove(), 860);
+  }
+
+  function animatePlayFly(move, st, topCardEl) {
+    if (!move || !move.card || !topCardEl) return;
+    const dest = topCardEl.getBoundingClientRect();
+    if (!dest.width) return;
+
+    let srcRect = null;
+    if (move.pid === st.myId && pendingFlyRect) {
+      srcRect = pendingFlyRect;
+      pendingFlyRect = null;
+    } else if (move.pid === st.myId) {
+      srcRect = handScrollEl.getBoundingClientRect();
+    } else {
+      const rEl = rivalsEl.querySelector(`.r-chip[data-pid="${move.pid}"]`);
+      srcRect = rEl ? rEl.getBoundingClientRect() : rivalsEl.getBoundingClientRect();
+    }
+
+    const startX = srcRect.left + srcRect.width / 2 - dest.width / 2;
+    const startY = srcRect.top + srcRect.height / 2 - dest.height / 2;
+    const endX = dest.left;
+    const endY = dest.top;
+    const startScale = move.pid === st.myId ? 0.86 : 0.45;
+    const startRot = move.pid === st.myId ? -8 : 18;
+    const endRot = cardTiltDeg(move.card);
+
+    const wrap = document.createElement('div');
+    wrap.className = 'fly-card';
+    wrap.style.left = startX + 'px';
+    wrap.style.top = startY + 'px';
+    wrap.innerHTML = cardHtml(move.card);
+    flyLayer.appendChild(wrap);
+
+    topCardEl.style.visibility = 'hidden';
+    const anim = wrap.animate([
+      { transform: `translate(0, 0) scale(${startScale}) rotate(${startRot}deg)`, opacity: 0.96 },
+      { transform: `translate(${Math.round((endX - startX) * 0.65)}px, ${Math.round((endY - startY) * 0.65 - 18)}px) scale(1.08) rotate(${Math.round(endRot * 0.5)}deg)`, opacity: 1, offset: 0.68 },
+      { transform: `translate(${Math.round(endX - startX)}px, ${Math.round(endY - startY)}px) scale(1) rotate(${endRot}deg)`, opacity: 1 }
+    ], { duration: 350, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+
+    const done = () => {
+      wrap.remove();
+      topCardEl.style.visibility = '';
+      topCardEl.classList.add('landed');
+      if (move.effect) spawnTableBurst(move.effect, (COLOR_META[st.activeColor] || {}).hex);
+    };
+    anim.onfinish = done;
+    setTimeout(() => { if (wrap.isConnected) done(); }, 420);
+  }
+
+  function animateDrawFly(move, st) {
+    const src = btnDraw.getBoundingClientRect();
+    if (!src.width) return;
+    let dst = null;
+    if (move.pid === st.myId) {
+      dst = handScrollEl.getBoundingClientRect();
+    } else {
+      const rEl = rivalsEl.querySelector(`.r-chip[data-pid="${move.pid}"]`);
+      dst = rEl ? rEl.getBoundingClientRect() : rivalsEl.getBoundingClientRect();
+    }
+    const n = Math.min(4, Math.max(1, move.count || 1));
+    for (let i = 0; i < n; i++) {
+      setTimeout(() => {
+        const el = document.createElement('div');
+        el.className = 'fly-card fly-back';
+        el.style.left = (src.left + src.width / 2 - 35) + 'px';
+        el.style.top = (src.top + src.height / 2 - 52) + 'px';
+        el.innerHTML = '<div class="deck-oval"><span>JUMA</span></div>';
+        flyLayer.appendChild(el);
+        const dx = (dst.left + dst.width / 2) - (src.left + src.width / 2);
+        const dy = (dst.top + dst.height / 2) - (src.top + src.height / 2);
+        const endScale = move.pid === st.myId ? 0.92 : 0.42;
+        const an = el.animate([
+          { transform: 'translate(0, 0) scale(1) rotate(0deg)', opacity: 1 },
+          { transform: `translate(${Math.round(dx)}px, ${Math.round(dy)}px) scale(${endScale}) rotate(${(i - 1) * 8}deg)`, opacity: 0.85 }
+        ], { duration: 310, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+        an.onfinish = () => el.remove();
+        setTimeout(() => { if (el.isConnected) el.remove(); }, 380);
+      }, i * 75);
+    }
+    if (move.effect) spawnTableBurst(move.effect, '#ef4444');
+  }
+
+  function renderTable() {
+    const st = viewState;
+    if (!st) return;
+
+    deckPillEl.textContent = st.decksCount > 1 ? `2 Mazos · ${st.players.length} jug.` : `${st.players.length} jugadores`;
+    deckCntEl.textContent = String(st.deckCount);
+    dirBadgeEl.textContent = st.dir === 1 ? '↻ Sentido horario' : '↺ Sentido antihorario';
+    const cm = COLOR_META[st.activeColor] || COLOR_META.azul;
+    colBadgeEl.innerHTML = `<i style="background:${cm.hex}"></i><span>${cm.name}</span>`;
+    const tableEl = document.querySelector('.table');
+    if (tableEl) {
+      tableEl.style.setProperty('--table-col', cm.hex + '88');
+      tableEl.style.setProperty('--table-glow', cm.hex + '26');
+    }
+
+    const stackCards = (st.recentDiscard && st.recentDiscard.length) ? st.recentDiscard : [st.top];
+    discardSlotEl.innerHTML = stackCards.map((c, idx) => {
+      const isTop = idx === stackCards.length - 1;
+      const deg = cardTiltDeg(c);
+      const ox = ((c.id * 13) % 7) - 3;
+      const oy = ((c.id * 19) % 7) - 3;
+      return cardHtml(c, isTop ? 'top-card' : 'under-card').replace('<div class="ucard ', `<div style="--rot:${deg}deg;transform:translate(${ox}px,${oy}px) rotate(${deg}deg)" class="ucard `);
+    }).join('');
+
+    if (st.pendiente > 0) {
+      stackBadgeEl.hidden = false;
+      stackBadgeEl.textContent = '+' + st.pendiente;
+    } else {
+      stackBadgeEl.hidden = true;
+    }
+
+    const activePlayer = st.players[st.turnIdx];
+    const isMyTurn = activePlayer && activePlayer.id === st.myId && !st.winner;
+    btnDraw.classList.toggle('need', isMyTurn && (st.pendiente > 0 || !st.myHand.some((c) => isCardPlayable(c, st))));
+
+    turnBannerEl.textContent = isMyTurn
+      ? (st.pendiente > 0 ? `¡TU TURNO! Responde al +${st.pendiente} o toca el mazo` : '¡ES TU TURNO! Toca una carta iluminada o roba')
+      : (st.lastMsg || `Turno de ${activePlayer ? activePlayer.name : '...'}`);
+    turnBannerEl.classList.toggle('mine', isMyTurn);
+
+    // Rivales
+    const myPos = st.players.findIndex((p) => p.id === st.myId);
+    const orderedRivals = [];
+    for (let k = 1; k < st.players.length; k++) {
+      const idx = (myPos + k) % st.players.length;
+      orderedRivals.push({ p: st.players[idx], isTurn: idx === st.turnIdx });
+    }
+    rivalsEl.innerHTML = orderedRivals.map(({ p, isTurn }) => {
+      const vuln = p.count === 1 && !p.jumaSafe;
+      const safe = p.count === 1 && p.jumaSafe;
+      return `<div data-pid="${p.id}" class="r-chip ${isTurn ? 'turn' : ''} ${safe ? 'safe' : ''} ${vuln ? 'vuln' : ''}">
+        <span class="r-name">${p.isBot ? '🤖 ' : '👤 '}${p.name}</span>
+        <div class="r-meta">
+          <span>🎴 ${p.count}</span>
+          ${safe ? '<span class="r-juma">¡JUMA!</span>' : (vuln ? `<button type="button" class="r-catch" data-catch="${p.id}">¡Atrapar!</button>` : '')}
+        </div>
+      </div>`;
+    }).join('');
+
+    // Mi mano
+    const me = st.players[myPos];
+    handInfoEl.textContent = `Tus cartas (${st.myHand.length})${me && me.jumaSafe && st.myHand.length <= 2 ? ' · ¡JUMA! ✔' : ''}`;
+    btnPass.hidden = !(isMyTurn && st.drawnPlayerId === st.myId);
+    const canShoutJuma = st.myHand.length <= 2 && !(me && me.jumaSafe) && !st.winner;
+    btnJuma.classList.toggle('idle', !canShoutJuma);
+    btnJuma.classList.toggle('hot', st.myHand.length === 1 && !(me && me.jumaSafe) && !st.winner);
+
+    const mv = st.lastMove;
+    const isFreshDeal = !!(mv && mv.type === 'start' && mv.seq !== lastAnimSeq);
+    if (isFreshDeal) prevHandIds = new Set();
+    const nextIds = new Set(st.myHand.map((c) => c.id));
+    handScrollEl.innerHTML = st.myHand.map((c) => {
+      const playable = isMyTurn && isCardPlayable(c, st) && (st.drawnPlayerId !== st.myId || st.drawnPlayableId === c.id);
+      const isNew = prevHandIds.size > 0 && !prevHandIds.has(c.id);
+      return cardHtml(c, `hcard ${playable ? 'can' : 'dim'}${isNew ? ' is-new' : ''}`);
+    }).join('');
+    prevHandIds = nextIds;
+
+    if (mv && mv.seq && mv.seq !== lastAnimSeq) {
+      lastAnimSeq = mv.seq;
+      if (mv.type === 'play') {
+        animatePlayFly(mv, st, discardSlotEl.querySelector('.top-card'));
+      } else if (mv.type === 'draw') {
+        animateDrawFly(mv, st);
+      } else if (mv.type === 'juma' && mv.effect) {
+        spawnTableBurst(mv.effect, '#ffd25a');
+      }
+    }
+
+    if (st.triviaPending) showTriviaModal(st.triviaPending);
+    else { clearInterval(triviaCountdown); scTrivia.classList.add('hide'); }
+
+    if (st.lastReact && st.lastReact.seq && st.lastReact.seq !== lastReactSeq) {
+      lastReactSeq = st.lastReact.seq;
+      if (st.lastReact.pid === st.myId) {
+        spawnTableBurst(`${st.lastReact.emoji} ¡Tú!`, '#ffd25a');
+      } else {
+        const rc = rivalsEl.querySelector(`.r-chip[data-pid="${st.lastReact.pid}"]`);
+        if (rc) {
+          const b = document.createElement('span');
+          b.className = 'r-react';
+          b.textContent = st.lastReact.emoji;
+          rc.appendChild(b);
+          setTimeout(() => b.remove(), 1450);
+        }
+      }
+    }
+
+    if (st.winner) {
+      const meWon = st.winner.id === st.myId;
+      document.getElementById('win-t').textContent = meWon ? '🏆 ¡GANASTE LA RONDA!' : `🏆 Ganó ${st.winner.name}`;
+      document.getElementById('win-sub').textContent = meWon
+        ? 'Te quedaste sin cartas antes que todos. ¡Sumaste +120 pts misioneros!'
+        : `¡Buena partida con ${st.players.length} jugadores! Sumaste +35 pts por participar.`;
+      document.getElementById('win-list').innerHTML = (st.winner.ranking || []).map((r, i) => `<div style="display:flex;justify-content:space-between;padding:3px 0"><span>${i + 1}. ${r.name}</span><b>${r.left === 0 ? '🏆 Ganó' : r.left + ' cartas'}</b></div>`).join('');
+      const againBtn = document.getElementById('btn-again');
+      againBtn.hidden = (mode === 'red' && (!red || !red.esAnfitrion));
+      scWin.classList.remove('hide');
+      awardWinPoints(meWon);
+      if (meWon) spawnConfetti();
+    }
+  }
+
+  function spawnConfetti() {
+    const cols = ['#ffd25a', '#e11d48', '#2563eb', '#16a34a', '#ffffff'];
+    for (let i = 0; i < 36; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti-p';
+      c.style.left = Math.round(Math.random() * 100) + 'vw';
+      c.style.top = '-12px';
+      c.style.background = cols[i % cols.length];
+      flyLayer.appendChild(c);
+      const dx = (Math.random() - 0.5) * 180;
+      const dy = (window.innerHeight || 700) + 40;
+      const rot = Math.round((Math.random() - 0.5) * 720);
+      const an = c.animate([
+        { transform: 'translate(0,0) rotate(0deg)', opacity: 1 },
+        { transform: `translate(${dx}px,${dy}px) rotate(${rot}deg)`, opacity: 0.2 }
+      ], { duration: 1500 + Math.random() * 900, easing: 'cubic-bezier(0.2,0.7,0.4,1)', delay: Math.random() * 250 });
+      an.onfinish = () => c.remove();
+    }
+  }
+
+  /* ---------- Eventos ---------- */
+  handScrollEl.addEventListener('click', (e) => {
+    const cardEl = e.target.closest('.hcard.can');
+    if (!cardEl || !viewState) return;
+    const cid = Number(cardEl.dataset.cid);
+    const card = viewState.myHand.find((c) => c.id === cid);
+    if (!card) return;
+    pendingFlyRect = cardEl.getBoundingClientRect();
+    if (card.color === 'negro') {
+      pendingWildCardId = cid;
+      scColor.classList.remove('hide');
+      return;
+    }
+    if (viewState.rule70 && card.val === '7' && viewState.players.length > 1) {
+      pendingSwapCardId = cid;
+      const listEl = document.getElementById('swap-list');
+      listEl.innerHTML = viewState.players
+        .filter((p) => p.id !== viewState.myId)
+        .sort((a, b) => a.count - b.count)
+        .map((p) => `<button type="button" class="swap-opt" data-swap-pid="${p.id}"><span>${p.isBot ? '🤖 ' : '👤 '}${p.name}</span><b>🎴 ${p.count}</b></button>`)
+        .join('');
+      scSwap.classList.remove('hide');
+      return;
+    }
+    sendAction({ type: 'play', cardId: cid });
+  });
+
+  document.getElementById('swap-list').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-swap-pid]');
+    if (!b || !pendingSwapCardId) return;
+    const cid = pendingSwapCardId;
+    pendingSwapCardId = null;
+    scSwap.classList.add('hide');
+    sendAction({ type: 'play', cardId: cid, swapWith: b.dataset.swapPid });
+  });
+
+  document.getElementById('btn-sort').addEventListener('click', () => {
+    if (!viewState || !viewState.myHand.length) return;
+    const cOrder = { rojo: 0, azul: 1, amarillo: 2, verde: 3, negro: 4 };
+    const sortFn = (a, b) => (cOrder[a.color] - cOrder[b.color]) || a.val.localeCompare(b.val, 'es', { numeric: true });
+    if (hostState && (mode === 'solo' || (red && red.esAnfitrion))) {
+      const me = hostState.players.find((p) => p.id === viewState.myId);
+      if (me) me.hand.sort(sortFn);
+    }
+    viewState.myHand.sort(sortFn);
+    renderTable();
+  });
+
+  document.getElementById('react-bar').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-react]');
+    if (!b || !viewState) return;
+    sendAction({ type: 'react', emoji: b.dataset.react });
+  });
+
+  scColor.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-pick-color]');
+    if (!b || !pendingWildCardId) return;
+    const cid = pendingWildCardId;
+    pendingWildCardId = null;
+    scColor.classList.add('hide');
+    sendAction({ type: 'play', cardId: cid, chosenColor: b.dataset.pickColor });
+  });
+
+  btnDraw.addEventListener('click', () => {
+    if (!viewState) return;
+    const active = viewState.players[viewState.turnIdx];
+    if (!active || active.id !== viewState.myId) { toast('Espera tu turno'); return; }
+    sendAction({ type: 'draw' });
+  });
+
+  btnPass.addEventListener('click', () => sendAction({ type: 'pass' }));
+  btnJuma.addEventListener('click', () => {
+    if (!viewState) return;
+    if (viewState.myHand.length > 2) { toast('Puedes decir ¡JUMA! cuando te queden 1 o 2 cartas'); return; }
+    sendAction({ type: 'juma' });
+  });
+
+  rivalsEl.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-catch]');
+    if (!b) return;
+    sendAction({ type: 'catch', targetId: b.dataset.catch });
+  });
+
+  document.getElementById('btn-menu').addEventListener('click', () => {
+    scMenu.classList.remove('hide');
+  });
+
+  document.getElementById('btn-solo').addEventListener('click', () => {
+    if (sala) { try { sala.red.cerrar(); sala.destruir(); } catch (e) {} sala = null; red = null; }
+    mode = 'solo';
+    const myName = (inName.value || 'Misionero').trim().slice(0, 20) || 'Misionero';
+    try { localStorage.setItem('juma-nombre-red', myName); } catch (e) {}
+    const total = Number(selBots.value) || 6;
+    const players = [{ id: 'me', name: myName, isBot: false }];
+    for (let i = 0; i < total - 1; i++) {
+      players.push({ id: 'bot' + i, name: BOT_NAMES[i % BOT_NAMES.length], isBot: true });
+    }
+    startMatchHost(players, { stacking: chkStack.checked, rule70: chk70.checked, pace: selPace.value || 'normal', triviaOn: chkTrivia.checked });
+  });
+
+  document.getElementById('btn-friends').addEventListener('click', () => {
+    const myName = (inName.value || 'Misionero').trim().slice(0, 20) || 'Misionero';
+    try { localStorage.setItem('juma-nombre-red', myName); } catch (e) {}
+    if (sala) { sala.mostrar(); return; }
+    scMenu.classList.add('hide');
+    sala = abrirSala({
+      juego: 'unojuma',
+      titulo: 'UNO JUMA · Hasta 12 jugadores',
+      acento: '#ffd25a',
+      max: 12,
+      opciones(el) {
+        el.innerHTML = `<label>Acumular +2 y +4 <select data-opt="stack"><option value="1" ${chkStack.checked ? 'selected' : ''}>Sí</option><option value="0" ${!chkStack.checked ? 'selected' : ''}>No</option></select></label>
+          <label>Regla 7-0 (intercambio) <select data-opt="r70"><option value="1" ${chk70.checked ? 'selected' : ''}>Sí</option><option value="0" ${!chk70.checked ? 'selected' : ''}>No</option></select></label>
+          <label>Reto Trivia al +2/+4 <select data-opt="triv"><option value="0" ${!chkTrivia.checked ? 'selected' : ''}>No (UNO normal)</option><option value="1" ${chkTrivia.checked ? 'selected' : ''}>Sí (mitiga castigo)</option></select></label>`;
+      },
+      alEmpezar(r) {
+        mode = 'red';
+        red = r;
+        const optEl = document.querySelector('.jsala-opciones');
+        const stackVal = optEl && optEl.querySelector('[data-opt="stack"]') ? optEl.querySelector('[data-opt="stack"]').value === '1' : chkStack.checked;
+        const r70Val = optEl && optEl.querySelector('[data-opt="r70"]') ? optEl.querySelector('[data-opt="r70"]').value === '1' : chk70.checked;
+        const trivVal = optEl && optEl.querySelector('[data-opt="triv"]') ? optEl.querySelector('[data-opt="triv"]').value === '1' : chkTrivia.checked;
+        if (sala) sala.ocultar();
+        const players = red.jugadores.map((j) => ({ id: j.id, name: j.nombre, isBot: false }));
+        startMatchHost(players, { stacking: stackVal, rule70: r70Val, pace: 'normal', triviaOn: trivVal });
+        hostState.myId = red.miId;
+        broadcastState();
+      },
+      alSalir() {
+        sala = null; red = null;
+        scMenu.classList.remove('hide');
+      }
+    });
+    red = sala.red;
+    red.on('mensaje', (m, de) => {
+      if (!m) return;
+      if (m.t === 'estado' && !red.esAnfitrion) {
+        mode = 'red';
+        if (sala && sala.visible) sala.ocultar();
+        scMenu.classList.add('hide');
+        scWin.classList.add('hide');
+        viewState = m.v;
+        renderTable();
+      } else if (m.t === 'act' && red.esAnfitrion) {
+        handleActionHost(de, m.act);
+      }
+    });
+  });
+
+  document.getElementById('btn-again').addEventListener('click', () => {
+    if (!hostState) return;
+    startMatchHost(hostState.players, { stacking: hostState.stacking, rule70: hostState.rule70, pace: hostState.pace, triviaOn: hostState.triviaOn });
+  });
+  document.getElementById('btn-win-menu').addEventListener('click', () => {
+    scWin.classList.add('hide');
+    scMenu.classList.remove('hide');
+  });
+
+  window.__uno = {
+    get state() { return viewState; },
+    get hostState() { return hostState; },
+    sendAction,
+    isCardPlayable
+  };
+})();
+</script>
+</body>
+</html>
