@@ -1,7 +1,7 @@
 {
- "version": "bf460b19220a",
+ "version": "422b7c4cf5a3",
  "recursos": "juma-recursos-v1",
- "tamano": 249455289,
+ "tamano": 249446367,
  "archivos": [
   {
    "ruta": "audio/cumpleanos.mp3",
@@ -1400,8 +1400,8 @@
   },
   {
    "ruta": "juegos/cartas/uno/amarillo_draw2.webp",
-   "tamano": 11364,
-   "hash": "294f677de66a"
+   "tamano": 9496,
+   "hash": "f6f97b074b0c"
   },
   {
    "ruta": "juegos/cartas/uno/amarillo_rev.webp",
@@ -1465,8 +1465,8 @@
   },
   {
    "ruta": "juegos/cartas/uno/azul_draw2.webp",
-   "tamano": 12088,
-   "hash": "71b1e33602c3"
+   "tamano": 10352,
+   "hash": "45fa295ee690"
   },
   {
    "ruta": "juegos/cartas/uno/azul_rev.webp",
@@ -1480,13 +1480,13 @@
   },
   {
    "ruta": "juegos/cartas/uno/negro_wild.webp",
-   "tamano": 11584,
-   "hash": "654907d3098d"
+   "tamano": 9704,
+   "hash": "96287d2b41e5"
   },
   {
    "ruta": "juegos/cartas/uno/negro_wild4.webp",
-   "tamano": 9854,
-   "hash": "78cbfa156507"
+   "tamano": 9196,
+   "hash": "46fdc0af20b8"
   },
   {
    "ruta": "juegos/cartas/uno/rojo_0.webp",
@@ -1540,8 +1540,8 @@
   },
   {
    "ruta": "juegos/cartas/uno/rojo_draw2.webp",
-   "tamano": 11164,
-   "hash": "a879f6170fec"
+   "tamano": 9768,
+   "hash": "688f31afddf4"
   },
   {
    "ruta": "juegos/cartas/uno/rojo_rev.webp",
@@ -1605,8 +1605,8 @@
   },
   {
    "ruta": "juegos/cartas/uno/verde_draw2.webp",
-   "tamano": 10982,
-   "hash": "6e92aa9c9246"
+   "tamano": 9598,
+   "hash": "628d373a42d5"
   },
   {
    "ruta": "juegos/cartas/uno/verde_rev.webp",
