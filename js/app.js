@@ -74,7 +74,8 @@ Object.assign(P, {
   plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',
   trash:'<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
   map:'<path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/>',
-  route:'<circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/>'
+  route:'<circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/>',
+  music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>'
 });
 const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ''}</svg>`;
 /* Botón de sonido de los videos de noticias */
@@ -2811,7 +2812,7 @@ function bajarA(id, smooth) {
   clearTimeout(ajusteScroll);
   ajusteScroll = setTimeout(() => { reajustarDestino(); setTimeout(reajustarDestino, 1200); }, 1000);
 }
-const VISTAS = ['comunidad', 'biblioteca', 'juegos', 'encuestas', 'adviento'];
+const VISTAS = ['comunidad', 'biblioteca', 'juegos', 'encuestas', 'adviento', 'musica'];
 function mostrarPagina(cual) {
   const feed = $('#feed');
   if (feed) feed.classList.toggle('hide', VISTAS.includes(cual));
@@ -2835,9 +2836,11 @@ function irA(destino, opt = {}) {
     else if (id === 'biblioteca') renderBibliotecaView();
     else if (id === 'encuestas') renderEncuestasView();
     else if (id === 'adviento') renderAdvientoView();
+    else if (id === 'musica') renderMusicaView();
     else renderJuegosView();
     if (opt.scroll !== false) window.scrollTo({ top: 0, behavior: 'auto' });
     marcarNav(id);
+    if (typeof musSyncUIState === 'function') musSyncUIState();
     return id;
   }
   const feed = $('#feed');
@@ -2848,6 +2851,7 @@ function irA(destino, opt = {}) {
   if (blk) revelarHasta(blk);
   currentSection = id;
   marcarNav(id);
+  if (typeof musSyncUIState === 'function') musSyncUIState();
   if (opt.scroll !== false) {
     if (id === 'inicio') { destinoPendiente = null; window.scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' }); }
     /* Una sección escondida (por ejemplo testimonios todavía sin contenido) lleva a su bloque, y se ajusta cuando aparezca */
@@ -2911,13 +2915,14 @@ const NAV_CONOCENOS = [
   ['novedades', 'Noticias', 'news'],
   ['galeria', 'Galería', 'image'],
   ['biblioteca', 'Biblioteca', 'library'],
+  ['musica', 'Música Católica', 'music'],
   ['juegos', 'Juegos', 'gamepad'],
   ['encuestas', 'Encuestas y votaciones', 'vote'],
   ['adviento', 'Adviento', 'map'],
   ['unete', 'Únete a JUMA', 'userplus']
 ];
 /* Qué entrada del menú se ilumina según la parte de la página que se está viendo */
-const NAV_DE_SECCION = { biblioteca: 'biblioteca', juegos: 'juegos', encuestas: 'encuestas', adviento: 'adviento', inicio: 'inicio', quienes: 'quienes', vive: 'vive', domingos: 'domingos', pilares: 'domingos', consolata: 'consolata', mapa: 'consolata', identidad: 'consolata', santos: 'santos', formacion: 'formacion', fe: 'fe', areas: 'fe', novedades: 'novedades', testimonios: 'novedades', galeria: 'galeria', 'muro-sec': 'galeria', logo: 'unete', unete: 'unete', comunidad: 'comunidad' };
+const NAV_DE_SECCION = { biblioteca: 'biblioteca', musica: 'musica', juegos: 'juegos', encuestas: 'encuestas', adviento: 'adviento', inicio: 'inicio', quienes: 'quienes', vive: 'vive', domingos: 'domingos', pilares: 'domingos', consolata: 'consolata', mapa: 'consolata', identidad: 'consolata', santos: 'santos', formacion: 'formacion', fe: 'fe', areas: 'fe', novedades: 'novedades', testimonios: 'novedades', galeria: 'galeria', 'muro-sec': 'galeria', logo: 'unete', unete: 'unete', comunidad: 'comunidad' };
 let navActual = 'inicio';
 function seccionDeElemento(id) {
   if (NAV_DE_SECCION[id]) return NAV_DE_SECCION[id];
@@ -2931,7 +2936,9 @@ function marcarNav(id) {
     if (a.dataset.nav === navActual) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
   $$('#tabbar [data-tb]').forEach((t) => {
-    const on = (t.dataset.tb === 'noticias' && navActual === 'novedades') || (t.dataset.tb === 'inicio' && navActual !== 'novedades' && navActual !== 'comunidad' && navActual !== 'biblioteca' && navActual !== 'juegos' && navActual !== 'encuestas' && navActual !== 'adviento');
+    const on = (t.dataset.tb === 'noticias' && navActual === 'novedades')
+      || (t.dataset.tb === 'musica' && navActual === 'musica')
+      || (t.dataset.tb === 'inicio' && navActual !== 'novedades' && navActual !== 'comunidad' && navActual !== 'biblioteca' && navActual !== 'juegos' && navActual !== 'encuestas' && navActual !== 'adviento' && navActual !== 'musica');
     if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
   });
 }
@@ -2988,15 +2995,16 @@ function renderShell() {
     const nn = $('#nav-nov'); if (nn) nn.classList.toggle('hide', !hayNoticias);
   }
   if (tabs) {
-    const tb = (k, t, i, extra = '') => { const dest = k === 'noticias' ? 'novedades' : 'inicio'; return `<a class="tb" href="#${dest}" data-tb="${k}" data-view-target="${dest}">${ic(i)}<span>${t}</span>${extra}</a>`; };
+    const tb = (k, t, i, extra = '') => { const dest = k === 'noticias' ? 'novedades' : k; return `<a class="tb" href="#${dest}" data-tb="${k}" data-view-target="${dest}">${ic(i)}<span>${t}</span>${extra}</a>`; };
     tabs.innerHTML = isAuth
       ? tb('inicio', 'Inicio', 'home') +
         `<button type="button" class="tb" data-open-guest-menu aria-haspopup="dialog">${ic('grid')}<span>Secciones</span></button>` +
         tb('noticias', 'Noticias', 'news') +
         `<button type="button" class="tb" data-open-chat aria-label="Mensajes">${ic('msg')}<span>Mensajes</span><span class="dot hide" id="tab-chat-badge"></span></button>` +
-        `<button type="button" class="tb" data-open-auth>${ic('user')}<span>Perfil</span></button>`
+        tb('musica', 'Música', 'music')
       : tb('inicio', 'Inicio', 'home') +
         `<button type="button" class="tb" data-open-guest-menu aria-haspopup="dialog">${ic('grid')}<span>Secciones</span></button>` +
+        tb('musica', 'Música', 'music') +
         `<button type="button" class="tb" data-open-form>${ic('userplus')}<span>Únete</span></button>`;
   }
   marcarNav(currentSection);
@@ -3471,7 +3479,10 @@ function renderBibliotecaView() {
   el.innerHTML = `<div class="wrap lib-wrap">
     <p class="eyebrow">Biblioteca JUMA</p>
     <h1 class="h-display h-lg">Libros para leer y crecer</h1>
-    <p class="body" style="max-width:56ch;margin:10px 0 28px">Aquí iremos cargando libros poco a poco. Puedes leerlos aquí mismo como un libro de verdad o descargarlos en formato ebook (EPUB).</p>
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:10px 0 28px">
+      <p class="body" style="max-width:56ch;margin:0">Aquí iremos cargando libros poco a poco. Puedes leerlos aquí mismo como un libro de verdad o descargarlos en formato ebook (EPUB).</p>
+      <button type="button" class="btn btn-primary btn-sm" data-view-target="musica">${ic('music')}Escuchar Música Católica</button>
+    </div>
     <div class="lib-grid">
       ${LIBROS.map((b) => `<article class="lib-card">
         <div class="lib-cover" style="--bk:${b.color}"><img src="${esc(b.portada)}" alt="" width="72" height="72" decoding="async"><b>${esc(b.titulo)}</b></div>
@@ -3655,6 +3666,482 @@ function renderJuegosView() {
       <article class="lib-card lib-soon"><div class="lib-cover lib-cover-empty" aria-hidden="true">${ic('gamepad')}</div><div class="lib-info"><h2>Próximamente</h2><p>Aquí aparecerán nuevos juegos.</p></div></article>
     </div></div>`;
 }
+
+/* ===================== Reproductor de Música Católica JUMA ===================== */
+const MUS_CATALOGO = [
+  { id: 'sencillamente', titulo: 'Sencillamente', artista: 'Hakuna', cat: 'Adoración', dur: 259, col1: '#17675C', col2: '#6EE7B7', mp3: 'juegos/piano/mp3/sencillamente-hakuna.mp3', verso: '«Venid a mí todos los que estáis cansados y agobiados» (Mt 11, 28)' },
+  { id: 'dime-padre', titulo: 'Dime Padre', artista: 'Hakuna Group Music', cat: 'Adoración', dur: 324, col1: '#1D4ED8', col2: '#93C5FD', mp3: 'juegos/piano/mp3/dime-padre-hakuna.mp3', verso: '«Padre, en tus manos encomiendo mi espíritu» (Lc 23, 46)' },
+  { id: 'derrama-gracia', titulo: 'Derrama Tu Gracia, Jesús', artista: 'Verónica Sanfilippo', cat: 'Adoración', dur: 224, col1: '#4F46E5', col2: '#C7D2FE', mp3: 'juegos/piano/mp3/derrama-tu-gracia-veronica.mp3', verso: '«Mi gracia te basta, que mi fuerza se muestra en la debilidad» (2 Cor 12, 9)' },
+  { id: 'la-fe-maria', titulo: 'La Fe de María', artista: 'Son By Four', cat: 'Adoración', dur: 257, col1: '#0369A1', col2: '#BAE6FD', mp3: 'juegos/piano/mp3/la-fe-de-maria-son-by-four.mp3', verso: '«Dichosa la que ha creído que se cumplirían las palabras del Señor» (Lc 1, 45)' },
+  { id: 'nadie-como-tu', titulo: 'Nadie Que No Seas Tú', artista: 'Alfareros', cat: 'Adoración', dur: 257, col1: '#0F766E', col2: '#99F6E4', mp3: 'juegos/piano/mp3/nadie-que-no-seas-tu-alfareros.mp3', verso: '«Señor, ¿a quién iremos? Tú tienes palabras de vida eterna» (Jn 6, 68)' },
+  { id: 'te-seguire', titulo: 'Te Seguiré', artista: 'Athenas', cat: 'Alabanza', dur: 240, col1: '#6D28D9', col2: '#DDD6FE', mp3: 'juegos/piano/mp3/te-seguire-athenas.mp3', verso: '«Sígueme, y te haré pescador de hombres» (Mt 4, 19)' },
+  { id: 'seremos-santos', titulo: 'Seremos Santos', artista: 'Son By Four', cat: 'Alabanza', dur: 259, col1: '#1E40AF', col2: '#BFDBFE', mp3: 'juegos/piano/mp3/seremos-santos-son-by-four.mp3', verso: '«Sean santos porque yo, el Señor su Dios, soy santo» (Lv 19, 2)' },
+  { id: 'hoy-despierto', titulo: 'Hoy Despierto', artista: 'Siervas', cat: 'Alabanza', dur: 287, col1: '#047857', col2: '#A7F3D0', mp3: 'juegos/piano/mp3/hoy-despierto-siervas.mp3', verso: '«Este es el día que hizo el Señor: sea nuestra alegría» (Sal 118, 24)' },
+  { id: 'por-la-fe', titulo: 'Por La Fe', artista: 'Verónica Sanfilippo', cat: 'Alabanza', dur: 227, col1: '#7C3AED', col2: '#E9D5FF', mp3: 'juegos/piano/mp3/por-la-fe-veronica.mp3', verso: '«Caminamos por la fe y no por la vista» (2 Cor 5, 7)' },
+  { id: 'baila-hakuna', titulo: 'Baila y Déjate de Historias', artista: 'Hakuna Group Music', cat: 'Alegría', dur: 253, col1: '#EA580C', col2: '#FED7AA', mp3: 'juegos/piano/mp3/baila-y-dejate-hakuna.mp3', verso: '«Estén siempre alegres en el Señor; se lo repito, estén alegres» (Flp 4, 4)' },
+  { id: 'forofos', titulo: 'Forofos', artista: 'Hakuna Group Music', cat: 'Alegría', dur: 288, col1: '#2563EB', col2: '#FDE047', mp3: 'juegos/piano/mp3/forofos-hakuna.mp3', verso: '«¡Arda nuestro corazón mientras nos habla por el camino!» (Lc 24, 32)' },
+  { id: 'beepeame', titulo: 'Beepeame Señor', artista: 'Alfareros', cat: 'Alegría', dur: 258, col1: '#D97706', col2: '#FEF08A', mp3: 'juegos/piano/mp3/beepeame-senor-alfareros.mp3', verso: '«Habla, Señor, que tu siervo escucha» (1 Sam 3, 9)' },
+  { id: 'para-quien-soy', titulo: '¿Para Quién Soy Yo?', artista: 'Hakuna Group Music', cat: 'Reflexión', dur: 219, col1: '#334155', col2: '#CBD5E1', mp3: 'juegos/piano/mp3/para-quien-soy-yo-hakuna.mp3', verso: '«Nadie vive para sí mismo, y nadie muere para sí mismo» (Rom 14, 7)' },
+  { id: 'por-que-lloras', titulo: '¿Por Qué Lloras?', artista: 'María Magdalena', cat: 'Reflexión', dur: 237, col1: '#831843', col2: '#FBCFE8', mp3: 'juegos/piano/mp3/por-que-lloras.mp3', verso: '«Mujer, ¿por qué lloras? ¿A quién buscas?» (Jn 20, 15)' },
+  { id: 'magnificat', titulo: 'Magnificat', artista: 'Trisagión', cat: 'Oración', dur: 357, col1: '#1E3A8A', col2: '#93C5FD', mp3: 'juegos/piano/mp3/magnificat-trisagion.mp3', verso: '«Proclama mi alma la grandeza del Señor» (Lc 1, 46)' },
+  { id: 'alma-rock', titulo: 'Alma Misionera (Rock)', artista: 'Versión Rock Católico', cat: 'Misión', dur: 257, col1: '#991B1B', col2: '#FCA5A5', mp3: 'juegos/piano/mp3/alma-misionera-rock.mp3', verso: '«Aquí estoy, Señor, envíame a mí» (Is 6, 8)' },
+  { id: 'hasta-el-fin', titulo: 'Hasta El Fin', artista: 'Gabriel Eshel · DJ Católico', cat: 'Electrónica', dur: 220, col1: '#312E81', col2: '#A5B4FC', mp3: 'juegos/piano/mp3/hasta-el-fin-eshel.mp3', verso: '«Vayan por todo el mundo y anuncien la Buena Nueva» (Mc 16, 15)' },
+  { id: 'burrito', titulo: 'El Burrito de Belén', artista: 'Efrén Jr · Aguinaldo', cat: 'Navidad', dur: 198, col1: '#0F62FE', col2: '#FFD25A', mp3: 'juegos/piano/mp3/burrito-de-belen.mp3', verso: '«Vayamos hasta Belén y veamos lo que ha sucedido» (Lc 2, 15)' },
+  { id: 'travolta', titulo: 'El Travolta de Petare', artista: 'Aguinaldo JUMA', cat: 'Navidad', dur: 217, col1: '#D9381E', col2: '#FFD25A', mp3: 'juegos/piano/mp3/travolta-de-petare.mp3', verso: '«¡Gloria a Dios en las alturas y paz en la tierra!» (Lc 2, 14)' },
+  { id: 'like-shepherds', titulo: 'Like The Shepherds', artista: 'Siervas', cat: 'Navidad', dur: 293, col1: '#0284C7', col2: '#FDE047', mp3: 'juegos/piano/mp3/like-the-shepherds-siervas.mp3', verso: '«Los pastores regresaron glorificando y alabando a Dios» (Lc 2, 20)' }
+];
+
+const MUS_FAV_KEY = 'juma-mus-favs-v1';
+const musFavs = new Set((() => { try { return JSON.parse(localStorage.getItem(MUS_FAV_KEY) || '[]') || []; } catch (e) { return []; } })());
+let musTracks = MUS_CATALOGO.slice();
+let musCurrentIdx = -1;
+let musCatFilter = 'Todas';
+let musQuery = '';
+let musShuffle = false;
+let musRepeat = 'all'; // 'all' | 'one' | 'off'
+let musPlaying = false;
+let musSleepTimer = 0;
+let musSleepEndsAt = 0;
+let musAudio = null;
+let musMiniDismissed = false;
+let musGhChecked = false;
+
+function musFmtSec(s) {
+  s = Math.max(0, Math.floor(Number(s) || 0));
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return `${m}:${String(sec).padStart(2, '0')}`;
+}
+
+function musEnsureAudio() {
+  if (musAudio) return musAudio;
+  musAudio = new Audio();
+  musAudio.preload = 'metadata';
+  musAudio.addEventListener('timeupdate', musUpdateProgressDOM);
+  musAudio.addEventListener('loadedmetadata', musUpdateProgressDOM);
+  musAudio.addEventListener('play', () => {
+    musPlaying = true;
+    musSyncUIState();
+  });
+  musAudio.addEventListener('pause', () => {
+    musPlaying = false;
+    musSyncUIState();
+  });
+  musAudio.addEventListener('ended', () => {
+    if (musRepeat === 'one') {
+      musAudio.currentTime = 0;
+      musAudio.play().catch(() => {});
+      return;
+    }
+    musNextTrack(musRepeat === 'all');
+  });
+  musAudio.addEventListener('error', () => {
+    const tr = musTracks[musCurrentIdx];
+    if (tr && tr.ghFallback && musAudio.src !== tr.ghFallback) {
+      musAudio.src = tr.ghFallback;
+      musAudio.play().catch(() => {});
+      return;
+    }
+    musPlaying = false;
+    showToast('No se pudo reproducir esta pista (verifica conexión o audio).');
+    musSyncUIState();
+  });
+  if ('mediaSession' in navigator) {
+    try {
+      navigator.mediaSession.setActionHandler('play', () => musTogglePlay());
+      navigator.mediaSession.setActionHandler('pause', () => musTogglePlay());
+      navigator.mediaSession.setActionHandler('previoustrack', () => musPrevTrack());
+      navigator.mediaSession.setActionHandler('nexttrack', () => musNextTrack(true));
+    } catch (e) {}
+  }
+  return musAudio;
+}
+
+function musFilteredTracks() {
+  const q = musQuery.toLowerCase().trim();
+  return musTracks.filter((tr) => {
+    if (musCatFilter === 'Favoritas' && !musFavs.has(tr.id)) return false;
+    if (musCatFilter !== 'Todas' && musCatFilter !== 'Favoritas' && tr.cat !== musCatFilter) return false;
+    if (q) {
+      const hay = `${tr.titulo} ${tr.artista} ${tr.cat}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function musPlayIndex(idx) {
+  if (idx < 0 || idx >= musTracks.length) return;
+  const au = musEnsureAudio();
+  const tr = musTracks[idx];
+  musCurrentIdx = idx;
+  musMiniDismissed = false;
+  if (au.getAttribute('data-sid') !== tr.id) {
+    au.setAttribute('data-sid', tr.id);
+    au.src = tr.mp3;
+  }
+  au.play().catch(() => {});
+  if ('mediaSession' in navigator && typeof MediaMetadata === 'function') {
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: tr.titulo,
+        artist: tr.artista + ' · JUMA Duaca',
+        album: 'Música Católica JUMA',
+        artwork: [{ src: 'img/logo.png', sizes: '192x192', type: 'image/png' }]
+      });
+    } catch (e) {}
+  }
+  if (currentSection === 'musica') renderMusicaView();
+  else musSyncUIState();
+}
+
+function musTogglePlay() {
+  if (musCurrentIdx < 0) {
+    const list = musFilteredTracks();
+    const pick = list[0] || musTracks[0];
+    if (pick) musPlayIndex(musTracks.indexOf(pick));
+    return;
+  }
+  const au = musEnsureAudio();
+  if (au.paused) au.play().catch(() => {});
+  else au.pause();
+}
+
+function musNextTrack(wrap = true) {
+  const pool = musFilteredTracks();
+  const list = pool.length ? pool : musTracks;
+  if (!list.length) return;
+  if (musShuffle && list.length > 1) {
+    const cur = musTracks[musCurrentIdx];
+    const choices = list.filter((x) => !cur || x.id !== cur.id);
+    const pick = choices[Math.floor(Math.random() * choices.length)] || list[0];
+    musPlayIndex(musTracks.indexOf(pick));
+    return;
+  }
+  const cur = musTracks[musCurrentIdx];
+  const pos = cur ? list.findIndex((x) => x.id === cur.id) : -1;
+  const nextPos = pos + 1;
+  if (nextPos >= list.length) {
+    if (!wrap) { musPlaying = false; musSyncUIState(); return; }
+    musPlayIndex(musTracks.indexOf(list[0]));
+  } else {
+    musPlayIndex(musTracks.indexOf(list[nextPos]));
+  }
+}
+
+function musPrevTrack() {
+  const au = musEnsureAudio();
+  if (musCurrentIdx >= 0 && au.currentTime > 4) {
+    au.currentTime = 0;
+    return;
+  }
+  const pool = musFilteredTracks();
+  const list = pool.length ? pool : musTracks;
+  if (!list.length) return;
+  const cur = musTracks[musCurrentIdx];
+  const pos = cur ? list.findIndex((x) => x.id === cur.id) : 0;
+  const prevPos = pos <= 0 ? list.length - 1 : pos - 1;
+  musPlayIndex(musTracks.indexOf(list[prevPos]));
+}
+
+function musSetSleep(mins) {
+  if (musSleepTimer) { clearTimeout(musSleepTimer); musSleepTimer = 0; }
+  musSleepEndsAt = 0;
+  if (mins > 0) {
+    musSleepEndsAt = Date.now() + mins * 60000;
+    musSleepTimer = setTimeout(() => {
+      musSleepTimer = 0;
+      musSleepEndsAt = 0;
+      if (musAudio && !musAudio.paused) musAudio.pause();
+      showToast('⏱️ Temporizador de música completado.');
+      if (currentSection === 'musica') renderMusicaView();
+    }, mins * 60000);
+    showToast(`⏱️ La música se detendrá en ${mins} min.`);
+  } else {
+    showToast('⏱️ Temporizador desactivado.');
+  }
+  if (currentSection === 'musica') renderMusicaView();
+}
+
+function musUpdateProgressDOM() {
+  if (!musAudio) return;
+  const cur = musAudio.currentTime || 0;
+  const tr = musTracks[musCurrentIdx];
+  const dur = (Number.isFinite(musAudio.duration) && musAudio.duration > 0) ? musAudio.duration : ((tr && tr.dur) || 0);
+  const cEl = $('#mus-cur-time');
+  const dEl = $('#mus-dur-time');
+  const sEl = $('#mus-seek');
+  if (cEl) cEl.textContent = musFmtSec(cur);
+  if (dEl) dEl.textContent = musFmtSec(dur);
+  if (sEl && dur > 0) {
+    sEl.max = Math.floor(dur);
+    sEl.value = Math.floor(cur);
+  }
+}
+
+function musEnsureMiniEl() {
+  let mini = $('#mus-mini-bar');
+  if (mini) return mini;
+  mini = document.createElement('div');
+  mini.id = 'mus-mini-bar';
+  mini.className = 'mus-mini hide';
+  mini.innerHTML = `
+    <button type="button" class="mus-mini-go" data-mus-open title="Abrir Reproductor">
+      <span class="mus-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span style="min-width:0;flex:1"><b id="mus-mini-title">Música Católica</b><small id="mus-mini-art">JUMA Duaca</small></span>
+    </button>
+    <button type="button" class="mus-mini-btn play" id="mus-mini-play" data-mus-toggle aria-label="Reproducir o pausar">▶</button>
+    <button type="button" class="mus-mini-btn" data-mus-next aria-label="Siguiente canción">⏭</button>
+    <button type="button" class="mus-mini-btn" data-mus-close-mini aria-label="Ocultar reproductor">✕</button>`;
+  document.body.appendChild(mini);
+  mini.addEventListener('click', (e) => {
+    if (e.target.closest('[data-mus-open]')) { switchSection('musica'); return; }
+    if (e.target.closest('[data-mus-toggle]')) { musTogglePlay(); return; }
+    if (e.target.closest('[data-mus-next]')) { musNextTrack(true); return; }
+    if (e.target.closest('[data-mus-close-mini]')) {
+      musMiniDismissed = true;
+      if (musAudio && !musAudio.paused) musAudio.pause();
+      musSyncUIState();
+    }
+  });
+  return mini;
+}
+
+function musSyncUIState() {
+  const hero = $('#mus-hero-card');
+  const playBtn = $('#mus-play-btn');
+  if (hero) hero.classList.toggle('is-playing', musPlaying);
+  if (playBtn) {
+    playBtn.textContent = musPlaying ? '⏸' : '▶';
+    playBtn.setAttribute('aria-label', musPlaying ? 'Pausar' : 'Reproducir');
+  }
+  $$('#view-musica .mus-row').forEach((r) => {
+    const isAct = musTracks[musCurrentIdx] && r.dataset.musId === musTracks[musCurrentIdx].id;
+    r.classList.toggle('is-active', !!isAct);
+    r.classList.toggle('is-playing', !!(isAct && musPlaying));
+  });
+  const mini = musEnsureMiniEl();
+  const tr = musTracks[musCurrentIdx];
+  const showMini = !!(tr && !musMiniDismissed && currentSection !== 'musica');
+  mini.classList.toggle('hide', !showMini);
+  if (showMini && tr) {
+    const mt = $('#mus-mini-title');
+    const ma = $('#mus-mini-art');
+    const mp = $('#mus-mini-play');
+    if (mt) mt.textContent = tr.titulo;
+    if (ma) ma.textContent = tr.artista;
+    if (mp) mp.textContent = musPlaying ? '⏸' : '▶';
+    mini.classList.toggle('is-playing', musPlaying);
+  }
+}
+
+async function musScanExtraGithubMp3() {
+  if (musGhChecked) return;
+  musGhChecked = true;
+  try {
+    const res = await fetch('https://api.github.com/repos/gabrielg739-prog/juma/contents/musica/mp3?ref=main', { cache: 'no-store' });
+    if (!res.ok) return;
+    const arr = await res.json();
+    if (!Array.isArray(arr)) return;
+    const existing = new Set(musTracks.map((t) => String(t.mp3 || '').split('/').pop().toLowerCase()));
+    let added = 0;
+    for (const f of arr) {
+      if (!f || !f.name || !/\.(mp3|mpeg|m4a|ogg)$/i.test(f.name)) continue;
+      if (existing.has(f.name.toLowerCase())) continue;
+      const clean = f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
+      musTracks.push({
+        id: 'gh_' + f.name.replace(/[^a-z0-9]/gi, '_').toLowerCase(),
+        titulo: clean.replace(/\b\w/g, (c) => c.toUpperCase()),
+        artista: 'Música Católica JUMA',
+        cat: 'Alabanza',
+        dur: 0,
+        col1: '#1E3A8A',
+        col2: '#93C5FD',
+        mp3: 'musica/mp3/' + encodeURIComponent(f.name),
+        ghFallback: f.download_url || '',
+        verso: '«Canten al Señor un cántico nuevo» (Sal 96, 1)'
+      });
+      added++;
+    }
+    if (added && currentSection === 'musica') renderMusicaView();
+  } catch (e) {}
+}
+
+function renderMusicaView() {
+  const el = $('#view-musica'); if (!el) return;
+  musScanExtraGithubMp3();
+  const active = musCurrentIdx >= 0 ? musTracks[musCurrentIdx] : musTracks[0];
+  const isFavActive = active && musFavs.has(active.id);
+  const filtered = musFilteredTracks();
+  const cats = ['Todas', 'Adoración', 'Alabanza', 'Alegría', 'Reflexión', 'Oración', 'Misión', 'Electrónica', 'Navidad', 'Favoritas'];
+  const curSecs = musAudio && musCurrentIdx >= 0 ? (musAudio.currentTime || 0) : 0;
+  const durSecs = (musAudio && musCurrentIdx >= 0 && Number.isFinite(musAudio.duration) && musAudio.duration > 0) ? musAudio.duration : ((active && active.dur) || 0);
+  const sleepMinLeft = musSleepEndsAt > Date.now() ? Math.ceil((musSleepEndsAt - Date.now()) / 60000) : 0;
+
+  el.innerHTML = `<div class="mus-wrap">
+    <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px">
+      <div>
+        <p class="eyebrow" style="margin:0 0 4px">Música Católica JUMA</p>
+        <h1 class="h-display h-lg" style="margin:0">Reproductor para orar y alegrarse</h1>
+      </div>
+      <span class="enc-pill voted">${musTracks.length} cantos católicos</span>
+    </div>
+
+    <div class="mus-hero${musPlaying ? ' is-playing' : ''}" id="mus-hero-card">
+      <div class="mus-hero-top">
+        <div class="mus-disc" style="background:linear-gradient(135deg,${esc(active.col1)},${esc(active.col2)})">
+          <div class="mus-disc-vinyl"><span class="mus-eq" aria-hidden="true"><i></i><i></i><i></i></span></div>
+        </div>
+        <div class="mus-meta">
+          <span class="mus-badge">🎵 ${esc(active.cat)}</span>
+          <h2 class="mus-title">${esc(active.titulo)}</h2>
+          <p class="mus-artist">${esc(active.artista)}</p>
+          ${active.verso ? `<p class="mus-verse">${esc(active.verso)}</p>` : ''}
+        </div>
+      </div>
+
+      <div class="mus-seek-box">
+        <input id="mus-seek" type="range" class="mus-seek" min="0" max="${Math.max(1, Math.floor(durSecs))}" value="${Math.floor(curSecs)}" aria-label="Progreso de la canción">
+        <div class="mus-times"><span id="mus-cur-time">${musFmtSec(curSecs)}</span><span id="mus-dur-time">${musFmtSec(durSecs)}</span></div>
+      </div>
+
+      <div class="mus-ctrls">
+        <div class="mus-main-btns">
+          <button type="button" class="mus-btn${musShuffle ? ' on' : ''}" data-mus-shuffle title="Aleatorio" aria-label="Modo aleatorio">🔀</button>
+          <button type="button" class="mus-btn" data-mus-prev title="Anterior" aria-label="Canción anterior">⏮</button>
+          <button type="button" class="mus-btn play" id="mus-play-btn" data-mus-toggle aria-label="${musPlaying ? 'Pausar' : 'Reproducir'}">${musPlaying ? '⏸' : '▶'}</button>
+          <button type="button" class="mus-btn" data-mus-next title="Siguiente" aria-label="Siguiente canción">⏭</button>
+          <button type="button" class="mus-btn${musRepeat !== 'off' ? ' on' : ''}" data-mus-repeat title="Repetir (${esc(musRepeat)})" aria-label="Modo repetir">${musRepeat === 'one' ? '🔂' : '🔁'}</button>
+        </div>
+        <div class="mus-extra-btns">
+          <button type="button" class="mus-pill${isFavActive ? ' on' : ''}" data-mus-fav="${esc(active.id)}">${isFavActive ? '❤️ Favorita' : '🤍 Guardar'}</button>
+          <button type="button" class="mus-pill${sleepMinLeft ? ' on' : ''}" data-mus-sleep>${sleepMinLeft ? `⏱️ ${sleepMinLeft}m` : '⏱️ Temporizador'}</button>
+          <button type="button" class="mus-pill" data-jugar-juego="juegos/piano-juma.html">🎹 Tocar en Piano</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="mus-toolbar">
+      <input id="mus-search" type="search" value="${esc(musQuery)}" placeholder="Buscar canción o artista (ej. Hakuna, Siervas, Athenas, María)…" class="chat-input" style="width:100%;min-height:44px;background:#fff">
+      <div class="mus-cats">
+        ${cats.map((c) => `<button type="button" class="mus-cat${musCatFilter === c ? ' on' : ''}" data-mus-cat="${esc(c)}">${c === 'Favoritas' ? `❤️ Favoritas (${musFavs.size})` : esc(c)}</button>`).join('')}
+      </div>
+    </div>
+
+    <div class="mus-list">
+      ${filtered.length ? filtered.map((tr) => {
+        const realIdx = musTracks.indexOf(tr);
+        const isAct = realIdx === musCurrentIdx;
+        const fav = musFavs.has(tr.id);
+        return `<div class="mus-row${isAct ? ' is-active' : ''}${isAct && musPlaying ? ' is-playing' : ''}" data-mus-id="${esc(tr.id)}" data-mus-play-idx="${realIdx}" role="button" tabindex="0">
+          <div class="mus-row-num" style="background:linear-gradient(135deg,${esc(tr.col1)},${esc(tr.col2)})">
+            ${isAct ? '<span class="mus-eq"><i></i><i></i><i></i></span>' : '🎵'}
+          </div>
+          <div class="mus-row-info">
+            <b>${esc(tr.titulo)}</b>
+            <small>${esc(tr.artista)} · ${esc(tr.cat)} · ${musFmtSec(tr.dur)}</small>
+          </div>
+          <button type="button" class="mus-row-fav" data-mus-fav="${esc(tr.id)}" aria-label="Marcar como favorita">${fav ? '❤️' : '🤍'}</button>
+        </div>`;
+      }).join('') : `<div class="com-card" style="grid-column:1/-1;text-align:center;padding:30px 16px"><b style="color:var(--navy)">No hay canciones con ese filtro</b><p style="margin:6px 0 0;color:var(--muted);font-size:14px">Prueba cambiando la categoría o borrando la búsqueda.</p></div>`}
+    </div>
+  </div>`;
+
+  const seekEl = $('#mus-seek');
+  if (seekEl) {
+    seekEl.addEventListener('input', (e) => {
+      if (musCurrentIdx < 0) {
+        musPlayIndex(musTracks.indexOf(active));
+      }
+      const au = musEnsureAudio();
+      au.currentTime = Number(e.target.value) || 0;
+      musUpdateProgressDOM();
+    });
+  }
+  const searchEl = $('#mus-search');
+  if (searchEl) {
+    searchEl.addEventListener('input', (e) => {
+      musQuery = e.target.value;
+      const pos = e.target.selectionStart || musQuery.length;
+      renderMusicaView();
+      const s2 = $('#mus-search');
+      if (s2) { try { s2.focus(); s2.setSelectionRange(pos, pos); } catch (err) {} }
+    });
+  }
+}
+
+document.addEventListener('click', (e) => {
+  const catB = e.target.closest('[data-mus-cat]');
+  if (catB) { musCatFilter = catB.dataset.musCat; renderMusicaView(); return; }
+  const favB = e.target.closest('[data-mus-fav]');
+  if (favB) {
+    e.stopPropagation();
+    const id = favB.dataset.musFav;
+    if (musFavs.has(id)) musFavs.delete(id); else musFavs.add(id);
+    try { localStorage.setItem(MUS_FAV_KEY, JSON.stringify(Array.from(musFavs))); } catch (err) {}
+    if (currentSection === 'musica') renderMusicaView();
+    return;
+  }
+  const rowB = e.target.closest('[data-mus-play-idx]');
+  if (rowB) {
+    const idx = Number(rowB.dataset.musPlayIdx);
+    if (idx === musCurrentIdx && musAudio) musTogglePlay();
+    else musPlayIndex(idx);
+    return;
+  }
+  if (e.target.closest('#view-musica [data-mus-toggle]')) { musTogglePlay(); return; }
+  if (e.target.closest('#view-musica [data-mus-next]')) { musNextTrack(true); return; }
+  if (e.target.closest('#view-musica [data-mus-prev]')) { musPrevTrack(); return; }
+  if (e.target.closest('[data-mus-shuffle]')) {
+    musShuffle = !musShuffle;
+    showToast(musShuffle ? '🔀 Modo aleatorio activado.' : '🔀 Orden normal.');
+    renderMusicaView();
+    return;
+  }
+  if (e.target.closest('[data-mus-repeat]')) {
+    musRepeat = musRepeat === 'all' ? 'one' : (musRepeat === 'one' ? 'off' : 'all');
+    showToast(musRepeat === 'one' ? '🔂 Repetir esta canción.' : (musRepeat === 'all' ? '🔁 Repetir toda la lista.' : '🔁 Sin repetición.'));
+    renderMusicaView();
+    return;
+  }
+  if (e.target.closest('[data-mus-sleep]')) {
+    const nextMins = musSleepEndsAt > Date.now()
+      ? (Math.ceil((musSleepEndsAt - Date.now()) / 60000) <= 5 ? 15 : (Math.ceil((musSleepEndsAt - Date.now()) / 60000) <= 15 ? 30 : 0))
+      : 5;
+    musSetSleep(nextMins);
+    return;
+  }
+});
+
+window.JUMA_MUSICA = {
+  tracks: () => musTracks.slice(),
+  openWithQuery: (q) => {
+    const raw = String(q || '').trim();
+    const cats = ['Adoración', 'Alabanza', 'Alegría', 'Reflexión', 'Oración', 'Misión', 'Electrónica', 'Navidad'];
+    const matchedCat = cats.find((c) => c.toLowerCase() === raw.toLowerCase());
+    if (matchedCat) {
+      musCatFilter = matchedCat;
+      musQuery = '';
+      switchSection('musica');
+      const firstInCat = musTracks.find((t) => t.cat === matchedCat);
+      if (firstInCat) musPlayIndex(musTracks.indexOf(firstInCat));
+      return;
+    }
+    if (raw) {
+      const f = raw.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const hit = musTracks.find((t) => `${t.titulo} ${t.artista}`.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(f));
+      musCatFilter = 'Todas';
+      musQuery = hit ? '' : raw;
+      switchSection('musica');
+      if (hit) musPlayIndex(musTracks.indexOf(hit));
+      else musTogglePlay();
+      return;
+    }
+    musCatFilter = 'Todas';
+    musQuery = '';
+    switchSection('musica');
+  }
+};
 /* Juego a pantalla completa (mismo marco que la Biblioteca) */
 function abrirJuego(url) {
   /* Sin internet y sin sesión también se puede jugar (los puntos misioneros se cuentan con cuenta) */
@@ -8184,25 +8671,28 @@ document.addEventListener('click', (e) => {
 .jchat-min:hover{background:#FEE2E2;color:#B91C1C;border-color:#FCA5A5;transform:scale(1.08)}
 .jchat-min:active{transform:scale(.92)}
 #btn-top-joriel{color:var(--royal,#2452C8)}
-.jchat{position:fixed;left:16px;bottom:16px;z-index:70;width:min(380px,calc(100vw - 32px));height:min(600px,calc(100dvh - 32px));display:flex;flex-direction:column;background:var(--paper,#F6F9FE);border-radius:20px;overflow:hidden;box-shadow:0 30px 60px -20px rgba(6,21,54,.6);transform-origin:bottom left;animation:jchatIn 220ms cubic-bezier(0.23,1,0.32,1) both}
+.jchat{position:fixed;left:16px;bottom:16px;z-index:70;width:min(390px,calc(100vw - 32px));height:min(620px,calc(100dvh - 32px));display:flex;flex-direction:column;background:var(--paper,#F6F9FE);border-radius:20px;overflow:hidden;box-shadow:0 30px 60px -20px rgba(6,21,54,.6);transform-origin:bottom left;animation:jchatIn 220ms cubic-bezier(0.23,1,0.32,1) both}
 @keyframes jchatIn{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:none}}
-.jchat-head{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;background:var(--navy,#061536);color:#fff}
-.jchat-head img{width:46px;height:46px;border-radius:50%}
+.jchat-head{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:12px 12px 12px 14px;background:var(--navy,#061536);color:#fff}
+.jchat-head img{width:44px;height:44px;border-radius:50%;flex:0 0 auto}
+.jchat-head-info{min-width:0;flex:1}
 .jchat-head b{display:block;font-size:16px}
-.jchat-head small{display:block;font-size:12.5px;color:#BFD3F2}
-.jchat-x{margin-left:auto;width:44px;height:44px;border-radius:10px;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-size:18px;cursor:pointer;display:inline-grid;place-items:center}
-.jchat-log{flex:1 1 auto;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
-.jmsg{display:flex;gap:8px;align-items:flex-end;max-width:92%}
+.jchat-head small{display:block;font-size:12px;color:#BFD3F2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jchat-head-acts{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.jchat-clear,.jchat-x{width:38px;height:38px;border-radius:10px;border:1.5px solid rgba(255,255,255,.3);background:transparent;color:#fff;font-size:16px;cursor:pointer;display:inline-grid;place-items:center}
+.jchat-clear:hover,.jchat-x:hover{background:rgba(255,255,255,.14)}
+.jchat-log{flex:1 1 auto;min-height:0;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
+.jmsg{display:flex;gap:8px;align-items:flex-end;max-width:94%}
 .jmsg > img{width:30px;height:30px;border-radius:50%;flex:0 0 auto}
 .jmsg .b img.jfull{display:block;width:120px;height:auto;max-width:100%;margin:0 auto 8px;border-radius:12px}
-.jmsg .b{padding:10px 13px;border-radius:16px 16px 16px 4px;background:#fff;color:var(--ink,#0A1B3F);font-size:15px;line-height:1.5;box-shadow:0 1px 2px rgba(6,21,54,.08)}
+.jmsg .b{padding:10px 13px;border-radius:16px 16px 16px 4px;background:#fff;color:var(--ink,#0A1B3F);font-size:14.5px;line-height:1.5;box-shadow:0 1px 2px rgba(6,21,54,.08);overflow-wrap:anywhere}
 .jmsg .b p{margin:0 0 6px}.jmsg .b p:last-child{margin:0}
 .jmsg .b a{color:var(--royal,#2452C8);font-weight:700}
 .jmsg.me{align-self:flex-end}
 .jmsg.me .b{background:var(--royal,#2452C8);color:#fff;border-radius:16px 16px 4px 16px}
-.jmsg .b .jbtn{display:inline-block;margin-top:8px;padding:9px 14px;border-radius:999px;background:var(--royal,#2452C8);color:#fff;font-weight:700;text-decoration:none;border:0;font-size:14px;cursor:pointer}
+.jmsg .b .jbtn{display:inline-flex;align-items:center;gap:6px;margin:8px 6px 0 0;padding:8px 13px;border-radius:999px;background:var(--royal,#2452C8);color:#fff;font-weight:700;text-decoration:none;border:0;font-size:13.5px;line-height:1.25;cursor:pointer;vertical-align:top}
 .jact{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.jact-btn{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:999px;background:#EEF4FF;color:#0A235C;border:1.5px solid #B9C8E4;font-weight:700;font-size:13px;cursor:pointer;text-decoration:none;transition:background .15s,transform .12s}
+.jact-btn{display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border-radius:999px;background:#EEF4FF;color:#0A235C;border:1.5px solid #B9C8E4;font-weight:700;font-size:12.5px;line-height:1.2;cursor:pointer;text-decoration:none;transition:background .15s,transform .12s}
 .jact-btn:hover{background:#DCE9FF}
 .jact-btn:active{transform:scale(.97)}
 .jstream-cur{display:inline-block;width:2px;height:1em;background:#2452C8;vertical-align:-2px;margin-left:2px;animation:jdot .8s infinite}
@@ -8210,9 +8700,15 @@ document.addEventListener('click', (e) => {
 .jtyping i{width:7px;height:7px;border-radius:50%;background:#9DB3D6;animation:jdot 1s infinite}
 .jtyping i:nth-child(2){animation-delay:.15s}.jtyping i:nth-child(3){animation-delay:.3s}
 @keyframes jdot{0%,60%,100%{opacity:.3}30%{opacity:1}}
-.jchips{display:flex;gap:8px;overflow-x:auto;padding:8px 14px;border-top:1px solid #E1E9F6;scrollbar-width:none}
-.jchips button{flex:0 0 auto;padding:8px 12px;border-radius:999px;border:1.5px solid #B9C8E4;background:#fff;color:var(--ink,#0A1B3F);font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap}
-.jchat form{display:flex;gap:8px;padding:10px 12px 12px;background:#fff;border-top:1px solid #E1E9F6}
+.jchips-box{flex:0 0 auto;background:#EEF4FD;border-top:1px solid #D7E4F8;display:flex;flex-direction:column}
+.jchips-bar{display:flex;align-items:center;justify-content:space-between;padding:5px 12px 2px;font-size:11px;font-weight:800;color:#475569;letter-spacing:.02em}
+.jchips-tog{border:0;background:transparent;color:var(--royal,#2452C8);font-size:11.5px;font-weight:800;cursor:pointer;padding:2px 6px;border-radius:6px}
+.jchips-tog:hover{background:#DCE9FF}
+.jchips{display:flex;flex-wrap:wrap;gap:6px;padding:5px 12px 10px;max-height:160px;overflow-y:auto;overscroll-behavior:contain}
+.jchips-box.collapsed .jchips{display:none}
+.jchips button{flex:0 0 auto;padding:5px 10px;margin:0;border-radius:999px;border:1.5px solid #B9C8E4;background:#fff;color:var(--ink,#0A1B3F);font-size:12px;line-height:1.2;font-weight:700;cursor:pointer;white-space:nowrap;box-shadow:0 1px 2px rgba(6,21,54,.06);transition:background .15s,border-color .15s}
+.jchips button:hover{background:#DCE9FF;border-color:#7EA6EA}
+.jchat form{flex:0 0 auto;display:flex;gap:8px;padding:10px 12px 12px;background:#fff;border-top:1px solid #E1E9F6}
 .jchat input{flex:1 1 auto;min-width:0;min-height:46px;padding:0 14px;border-radius:12px;border:1.5px solid #B9C8E4;font-size:16px;color:var(--ink,#0A1B3F)}
 .jchat form button{min-width:84px;min-height:46px;border:0;border-radius:12px;background:var(--royal,#2452C8);color:#fff;font-weight:800;font-size:15px;cursor:pointer}
 .jhello{position:fixed;left:16px;bottom:76px;z-index:42;display:flex;align-items:flex-end;gap:6px;max-width:min(340px,calc(100vw - 32px));animation:jhelloIn 320ms cubic-bezier(0.23,1,0.32,1) both;transform-origin:bottom left}
@@ -8378,6 +8874,52 @@ document.addEventListener('click', (e) => {
         ]) + '<button type="button" class="jbtn" data-goto="#santos">Ver Santos y Beatos</button>';
       }
     }
+
+    // 3. Cumpleaños por nombre específico ("cuándo cumple Gabriel")
+    if (has(t, [' cumple', ' cumpleanos'])) {
+      const listaC = typeof getCumpleanosList === 'function' ? getCumpleanosList(cfg) : [];
+      const hitC = listaC.find((c) => {
+        const fn = norm(c.nombre || '').trim();
+        const words = fn.split(/\s+/).filter((w) => w.length >= 3);
+        return words.some((w) => t.includes(' ' + w + ' '));
+      });
+      if (hitC) {
+        jCtx.lastTopic = 'cumpleanos';
+        const falta = hitC.esHoy ? '¡Es HOY! 🎉🎂' : (hitC.dias === 1 ? '¡Es mañana!' : (hitC.dias > 1 ? `Faltan ${hitC.dias} días.` : ''));
+        return P([
+          `🎂 <b>Cumpleaños de ${esc(hitC.nombre)}:</b> ${esc(hitC.fechaTxt || 'fecha registrada')}. ${falta}`
+        ]) + '<button type="button" class="jbtn" data-goto="#comunidad">Ver todos en Comunidad</button>';
+      }
+    }
+
+    // 4. Canción o artista católico del reproductor
+    if (window.JUMA_MUSICA && typeof window.JUMA_MUSICA.tracks === 'function') {
+      const hitMus = window.JUMA_MUSICA.tracks().find((tr) => {
+        const tn = norm(tr.titulo).trim();
+        const an = norm(tr.artista).trim();
+        return (tn.length >= 5 && t.includes(' ' + tn + ' ')) || (an.length >= 5 && t.includes(' ' + an.split(/\s+/)[0] + ' ') && has(t, [' musica', ' cancion', ' escuchar', ' canta', ' reproductor']));
+      });
+      if (hitMus) {
+        return P([
+          `🎵 <b>${esc(hitMus.titulo)}</b> — ${esc(hitMus.artista)} (${esc(hitMus.cat)})`,
+          hitMus.verso ? `<i>${esc(hitMus.verso)}</i>` : '',
+          'Puedes escucharla ahora mismo en nuestro Reproductor de Música Católica sin que se detenga mientras navegas.'
+        ]) + `<div class="jact"><button type="button" class="jact-btn" data-launch-music="${esc(hitMus.titulo)}">▶️ Escuchar ahora</button><button type="button" class="jact-btn" data-launch-music="">🎵 Ver playlist</button></div>`;
+      }
+    }
+
+    // 5. Encuestas activas en vivo
+    if (has(t, [' que encuestas hay', ' encuestas activas', ' hay encuesta', ' votaciones activas', ' que se esta votando'])) {
+      const abiertas = Array.isArray(encuestasList) ? encuestasList.filter((e) => typeof encEstado === 'function' ? encEstado(e).open : e.activa !== false) : [];
+      jCtx.lastTopic = 'encuestas_sorteo';
+      if (abiertas.length) {
+        return P([
+          `🗳️ Hay <b>${abiertas.length} encuesta(s) abierta(s)</b> ahora mismo:`,
+          abiertas.slice(0, 5).map((e) => `• <b>${esc(e.titulo)}</b>`).join('<br>')
+        ]) + '<button type="button" class="jbtn" data-goto="#encuestas">Ir a votar</button>';
+      }
+    }
+
     return null;
   }
 
@@ -8859,51 +9401,60 @@ document.addEventListener('click', (e) => {
         return P(['Cada joven tiene un don para servir. Nuestras áreas en JUMA son:', (ar.length ? ar.join(', ') : 'Coro, Liturgia, Logística, Animación') + '.', 'Cada área cuenta con un encargado y un auxiliar.']);
       }
       case 'juegos': {
+        if (has(t, ['uno', 'cartas', '7 0', 'siete cero'])) {
+          return P(['🃏 <b>UNO JUMA (hasta 12 jugadores):</b> juega con bots o con tus amigos por código o QR, con +2/+4 acumulables, regla 7-0, reto trivia opcional y el botón <b>«¡JUMA!»</b> cuando te quede 1 carta.']) + '<button type="button" class="jbtn" data-launch-game="juegos/uno-juma.html">🃏 Jugar UNO JUMA</button>';
+        }
         if (has(t, ['huyendo', 'santa', 'grinch', 'patineta'])) {
-          return P(['🛷 <b>Huyendo del pecado (Edición Navidad):</b> corres con Santa Claus esquivando obstáculos mientras El Grinch te persigue. Usa monedas para subir imán, multiplicador, jetpack y comprar patinetas con escudo.']) + '<button type="button" class="jbtn" data-goto="#juegos">Jugar Huyendo del pecado</button>';
+          return P(['🛷 <b>Huyendo del pecado (Edición Navidad):</b> corres con Santa Claus esquivando obstáculos mientras El Grinch te persigue. Usa monedas para subir imán, multiplicador, jetpack y comprar patinetas con escudo.']) + '<button type="button" class="jbtn" data-launch-game="juegos/huyendo-del-pecado.html">🛷 Jugar Huyendo del pecado</button>';
         }
         if (has(t, ['premio', 'carro', 'carrera'])) {
-          return P(['🏎️ <b>Gran Premio de la Fe:</b> carreras 3D por pistas temáticas. Puedes elegir Calidad Media o Baja en ajustes para máxima fluidez y usar derrape en curvas para ganar turbo.']) + '<button type="button" class="jbtn" data-goto="#juegos">Ir a Juegos</button>';
+          return P(['🏎️ <b>Gran Premio de la Fe:</b> carreras 3D por pistas temáticas. Puedes elegir Calidad Media o Baja en ajustes para máxima fluidez y usar derrape en curvas para ganar turbo.']) + '<button type="button" class="jbtn" data-launch-game="juegos/gran-premio-de-la-fe.html">🏎️ Jugar Gran Premio</button>';
         }
         if (has(t, ['piano', 'tiles', 'cancion', 'musica'])) {
-          return P(['🎹 <b>Piano Tiles JUMA:</b> 20 canciones reales (Hakuna, Siervas, Athenas, Alfareros, Son By Four, Verónica Sanfilippo, El Burrito de Belén, El Travolta de Petare, Alma Misionera Rock y más). Toca las teclas al ritmo sin pisar los espacios vacíos.']) + '<button type="button" class="jbtn" data-goto="#juegos">Ir a Juegos</button>';
+          return P(['🎹 <b>Piano Tiles JUMA:</b> canciones reales al ritmo (Hakuna, Siervas, Athenas, Alfareros, Son By Four, Verónica Sanfilippo, El Burrito de Belén, El Travolta de Petare, Alma Misionera Rock y más). Toca las teclas al ritmo sin pisar los espacios vacíos.']) + '<div class="jact"><button type="button" class="jact-btn" data-launch-game="juegos/piano-juma.html">🎹 Piano Tiles</button><button type="button" class="jact-btn" data-launch-music="">🎵 Solo escuchar Música</button></div>';
         }
         if (has(t, ['camino', 'misionero', 'ruta', 'apostol', 'peregrino'])) {
-          return P(['✝️ <b>Camino del misionero (Extendido):</b> 8 rutas en 3D (incluyendo Montaña, Costa, Campamento y Duaca en Navidad), 64 encuentros, 3 dificultades (Peregrino, Misionero, Apóstol), doble salto, barra de energía, 10 Estrellas de Gracia y pistas con <b>🕯️ Discernir</b>.']) + '<button type="button" class="jbtn" data-goto="#juegos">Ir a Juegos</button>';
+          return P(['✝️ <b>Camino del misionero (Extendido):</b> 8 rutas en 3D (incluyendo Montaña, Costa, Campamento y Duaca en Navidad), 64 encuentros, 3 dificultades (Peregrino, Misionero, Apóstol), doble salto, barra de energía, 10 Estrellas de Gracia y pistas con <b>🕯️ Discernir</b>.']) + '<button type="button" class="jbtn" data-launch-game="juegos/camino-del-misionero.html">✝️ Jugar Camino</button>';
         }
         if (has(t, ['palabras', 'rueda', 'sacristan'])) {
-          return P(['🧩 <b>Palabras JUMA</b> tiene 500 niveles de crucigrama misionero y <b>Rueda y pinta</b> 260 niveles de laberintos; además tienes <b>Camino del misionero</b> (8 rutas 3D), <b>Piano Tiles JUMA</b> (20 canciones reales), <b>El Sacristán</b>, <b>Memoria de Santos</b>, <b>Ángel que vuela</b> y <b>Cuentas de Gracia</b>.']) + '<button type="button" class="jbtn" data-goto="#juegos">Ir a Juegos</button>';
+          return P(['🧩 <b>Palabras JUMA</b> tiene 500 niveles de crucigrama misionero y <b>Rueda y pinta</b> 260 niveles de laberintos; además tienes <b>UNO JUMA</b>, <b>Camino del misionero</b> (8 rutas 3D), <b>Piano Tiles JUMA</b>, <b>El Sacristán</b>, <b>Memoria de Santos</b>, <b>Ángel que vuela</b> y <b>Cuentas de Gracia</b>.']) + '<button type="button" class="jbtn" data-goto="#juegos">Ir a Juegos</button>';
         }
         return P([
-          '🎮 En la sección de <b>Juegos</b> tienes minijuegos católicos para divertirte y ganar puntos misioneros:',
-          '• <b>Camino del misionero:</b> 8 rutas 3D, 64 personajes, 3 dificultades y estrellas.<br>• <b>Piano Tiles JUMA:</b> 20 canciones reales al ritmo.<br>• <b>Huyendo del pecado (Navidad):</b> con Santa Claus, El Grinch, patinetas y mejoras.<br>• <b>Gran Premio de la Fe:</b> carreras 3D.<br>• <b>Palabras JUMA</b> (500 niveles), <b>Rueda y pinta</b> (260 niveles), <b>El Sacristán</b>, <b>Memoria de Santos</b>, <b>Ángel que vuela</b> y <b>Cuentas de Gracia</b>.'
+          '🎮 En la sección de <b>Juegos</b> tienes 13 minijuegos católicos para divertirte y ganar puntos misioneros:',
+          '• <b>UNO JUMA:</b> cartas clásico hasta 12 jugadores.<br>• <b>Piano Tiles JUMA:</b> canciones reales al ritmo.<br>• <b>Camino del misionero:</b> 8 rutas 3D, 64 personajes y estrellas.<br>• <b>Huyendo del pecado (Navidad)</b> y <b>Gran Premio de la Fe</b>.<br>• <b>Luz contra el pecado</b>, <b>Palabras JUMA</b> (500 niveles), <b>Rueda y pinta</b> (260), <b>El Sacristán</b>, <b>Memoria de Santos</b>, <b>Ángel que vuela</b> y <b>Cuentas de Gracia</b>.'
         ]) + '<button type="button" class="jbtn" data-goto="#juegos">Ir a Juegos</button>';
       }
       case 'puntos_rangos': {
-        const misPts = typeof misioneros !== 'undefined' ? misioneros.puntos() : 0;
-        const niv = typeof misioneros !== 'undefined' && typeof misioneros.nivelActual === 'function' ? misioneros.nivelActual() : null;
+        const estMis = typeof misioneros !== 'undefined' && typeof misioneros.estado === 'function' ? misioneros.estado() : null;
+        const misPts = estMis ? estMis.pts : (typeof misioneros !== 'undefined' ? misioneros.puntos() : 0);
+        const niv = estMis ? estMis.nivel : null;
         return P([
-          '🏆 Ganas <b>puntos misioneros</b> al leer la Biblia/oraciones/libros, entrar a tus secciones y jugar minijuegos cada día (manteniendo tu racha).',
-          niv ? `Ahora mismo tienes <b>${misPts.toLocaleString('es-VE')} puntos</b> y tu rango actual es <b>${esc(niv.nombre)}</b>.` : 'Hay 10 rangos misioneros por desbloquear conforme sumas puntos.',
-          'En tu <b>Perfil</b> encontrarás el botón <b>«🏆 Ver ranking de puntos»</b> para comparar tu puntaje y los récords con toda la comunidad.'
+          '🏆 Ganas <b>puntos misioneros</b> al leer la Biblia/oraciones/libros, entrar a tus secciones y jugar minijuegos cada día.',
+          niv ? `Ahora mismo tienes <b>${misPts.toLocaleString('es-VE')} puntos</b> y tu rango actual es <b>${esc(niv.nombre)}</b>${niv.siguiente ? ` (te faltan ${niv.faltan.toLocaleString('es-VE')} para <i>${esc(niv.siguiente.nombre)}</i>)` : ' (¡rango máximo!)'}.` : 'Hay 10 rangos misioneros por desbloquear conforme sumas puntos.',
+          'En tu <b>Perfil</b> encontrarás el botón <b>«🏆 Ver ranking de puntos»</b> para comparar tu puntaje con toda la comunidad.'
         ]) + '<button type="button" class="jbtn" data-goto="#comunidad">Ir a mi Perfil y Ranking</button>';
       }
       case 'biblioteca_libros': {
+        if (has(t, ['biblia', 'straubinger', 'platense'])) {
+          return P(['📖 La <b>Sagrada Biblia Católica (Edición Platense · Mons. Juan Straubinger)</b> ya está completa en Biblioteca con los <b>73 libros canónicos</b> y buscador rápido.']) + '<button type="button" class="jbtn" data-launch-book="biblia-catolica">📖 Abrir Biblia Católica</button>';
+        }
         if (has(t, ['cancionero', 'aguinaldo', 'travolta', 'cuatro'])) {
-          return P(['🎶 El <b>Cancionero Venezolano · Aguinaldos</b> trae 46 aguinaldos tradicionales con acordes para cuatro venezolano (incluyendo <i>El Travolta de Petare</i>). En teléfono usa el botón <b>«☰ Canciones»</b> para abrir el índice rápido y navegar sin estorbos.']) + '<button type="button" class="jbtn" data-goto="#biblioteca">Abrir Cancionero</button>';
+          return P(['🎶 El <b>Cancionero Venezolano · Aguinaldos</b> trae 46 aguinaldos tradicionales con acordes completos en todas sus estrofas, transpositor de tono y <i>El Travolta de Petare</i>.']) + '<button type="button" class="jbtn" data-launch-book="cancionero-aguinaldos">🎶 Abrir Cancionero</button>';
         }
         return P([
-          '📚 En la <b>Biblioteca JUMA</b> puedes leer directo o descargar en EPUB/PDF:',
-          '• <b>Manual de identidad JUMA</b><br>• <b>Los quiero así</b> (espiritualidad del beato José Allamano)<br>• <b>Cancionero Venezolano · Aguinaldos</b> (46 cantos con acordes para cuatro + <i>El Travolta de Petare</i>)'
-        ]) + '<button type="button" class="jbtn" data-goto="#biblioteca">Abrir Biblioteca</button>';
+          '📚 En la <b>Biblioteca JUMA</b> tienes 4 libros interactivos (también en EPUB/PDF):',
+          '• <b>Sagrada Biblia Católica</b> (73 libros completos)<br>• <b>Manual de identidad JUMA</b><br>• <b>Los quiero así</b> (San José Allamano)<br>• <b>Cancionero Venezolano · Aguinaldos</b> (46 cantos con acordes y transpositor)',
+          'Y si quieres escuchar canciones, ya tenemos también nuestro <b>Reproductor de Música Católica</b>.'
+        ]) + '<div class="jact"><button type="button" class="jact-btn" data-goto="#biblioteca">📚 Abrir Biblioteca</button><button type="button" class="jact-btn" data-launch-music="">🎵 Música Católica</button></div>';
       }
       case 'encuestas_sorteo': {
         const pend = typeof getPendingEncuestasCount === 'function' ? getPendingEncuestasCount() : 0;
         const visRifa = typeof rifaData !== 'undefined' && rifaData && rifaData.visible;
+        const spinningLive = typeof rifaHasLiveSpin === 'function' && rifaHasLiveSpin();
         return P([
           '🗳️ En <b>Encuestas y votaciones</b> los jóvenes inscritos pueden votar en las encuestas activas antes de su fecha límite.',
           pend > 0 ? `Tienes <b>${pend} votación(es) pendiente(s)</b> por responder.` : 'Cuando haya una votación publicada por los coordinadores aparecerá ahí.',
-          visRifa ? '🎲 ¡Además hay un <b>Sorteo / Rifa visible</b> activo ahora mismo!' : 'Los sorteos con ruleta al azar aparecen en esa misma sección cuando un coordinador los habilita.'
+          spinningLive ? '🔴🎲 <b>¡ATENCIÓN! Hay una ruleta del sorteo girando EN VIVO ahora mismo!</b>' : (visRifa ? '🎲 ¡Además hay un <b>Sorteo / Rifa visible</b> activo ahora mismo!' : 'Los sorteos con ruleta al azar giran en vivo para todos cuando un coordinador los habilita.')
         ]) + '<button type="button" class="jbtn" data-goto="#encuestas">Ir a Encuestas y Sorteos</button>';
       }
       case 'cumpleanos': {
@@ -9083,6 +9634,16 @@ document.addEventListener('click', (e) => {
         return respondByIntent('ayuda_general', q, t);
       }
 
+      // 0e2. Conocimiento católico profundo y versículos / apoyo espiritual
+      if (typeof JB.answerCatholicQA === 'function') {
+        const qaHtml = JB.answerCatholicQA(q);
+        if (qaHtml) return qaHtml;
+      }
+      if (typeof JB.buildSpiritualSupport === 'function') {
+        const spHtml = JB.buildSpiritualSupport(q);
+        if (spHtml) return spHtml;
+      }
+
       // 0f. Envoltorio de fluidez natural con memoria de nombre cuando aplica más abajo
       jCtx._wrapFluent = (html, warm) => JB.composeFluent(html, { name: uName, turn: jCtx.turns, warm });
     } else {
@@ -9151,14 +9712,31 @@ document.addEventListener('click', (e) => {
       }
     }
 
-    // 3. Respaldo ligero
+    // 3. Respaldo inteligente contextual (antes de decir "no sé")
     if (has(t, ['posada', 'adviento'])) { jCtx.lastTopic = 'proxima_posada'; return respondByIntent('proxima_posada', q, t); }
     if (has(t, ['hola', 'buenas', 'epa'])) return respondByIntent('saludo', q, t);
     if (has(t, ['juma'])) { jCtx.lastTopic = 'que_es_juma'; return respondByIntent('que_es_juma', q, t); }
-    return P(['Mmm, sobre eso aún estoy aprendiendo en JUMA. 🙏', `Puedes preguntarle directo a un coordinador por WhatsApp: ${waLinks()}.`, 'O prueba tocar una de las sugerencias de abajo.']);
+    if (has(t, ['musica', 'cancion', 'cantar', 'alabanza', 'adoracion'])) {
+      return respondByIntent('musica_instrumentos_coro', q, t);
+    }
+    return P([
+      '🤔 Quiero darte justo lo que buscas. Aunque no capté exacto ese punto, puedo ayudarte al instante con:',
+      '<div class="jact"><button type="button" class="jact-btn" data-jask="evangelio de hoy">📖 Evangelio de hoy</button><button type="button" class="jact-btn" data-jask="dame un versículo">✨ Versículo</button><button type="button" class="jact-btn" data-launch-music="">🎵 Música Católica</button><button type="button" class="jact-btn" data-jask="qué encuestas hay">🗳️ Encuestas</button><button type="button" class="jact-btn" data-jask="quién cumple años hoy">🎂 Cumpleaños</button></div>',
+      `O escríbele directo a un coordinador por WhatsApp: ${waLinks()}.`
+    ]);
   }
 
-  const CHIPS = ['📖 Evangelio de hoy', '😂 Cuéntame un chiste', '🧮 25% de 800', '🎯 Reto trivia', '🕯️ Próxima Posada', '🎹 Abrir Piano Tiles', '🤖 Mi asistente', 'Contacto'];
+  const CHIPS = [
+    { label: '📖 Evangelio', q: 'evangelio de hoy' },
+    { label: '🎵 Música Católica', q: 'abre música católica' },
+    { label: '🕯️ Posada', q: 'próxima posada' },
+    { label: '🃏 UNO JUMA', q: 'qué es uno juma' },
+    { label: '😂 Chiste', q: 'cuéntame un chiste' },
+    { label: '🎯 Trivia', q: 'juguemos trivia' },
+    { label: '🧮 Cuenta', q: 'cuánto es 25% de 800' },
+    { label: '✝️ Mandamientos', q: 'cuáles son los 10 mandamientos' },
+    { label: '🎂 Cumples', q: 'próximos cumpleaños' }
+  ];
 
   function proxPosadaInfo() {
     if (typeof advSortedItems !== 'function' || typeof advLocalIsoDate !== 'function') return null;
@@ -9333,6 +9911,7 @@ document.addEventListener('click', (e) => {
     setTimeout(() => {
       if (!box || box.style.display === 'none') return;
       if (act.type === 'game') { close(); abrirJuego(act.target); }
+      else if (act.type === 'music' && window.JUMA_MUSICA) { close(); window.JUMA_MUSICA.openWithQuery(act.target); }
       else if (act.type === 'book') { close(); abrirLibro(act.target); }
       else if (act.type === 'section') { close(); switchSection(act.target); }
       else if (act.type === 'fe' && window.JUMA_FE) { close(); window.JUMA_FE.abrir(act.target); }
@@ -9388,11 +9967,26 @@ document.addEventListener('click', (e) => {
     if (box) { box.style.display = ''; syncJorielDockUI(); setTimeout(() => { try { box.querySelector('input').focus({ preventScroll: true }); } catch (e) {} }, 50); return; }
     const nnP = (window.JORIEL_NN && window.JORIEL_NN.params) ? (window.JORIEL_NN.params / 1e6).toFixed(1) : '34.0';
     box = document.createElement('section'); box.className = 'jchat'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Joriel, asistente de JUMA');
-    box.innerHTML = `<div class="jchat-head"><img src="${AV}" alt=""><div><b>Joriel</b><small id="jchat-sub">Asistente Virtual · ${nnP}M parámetros + Motor JUMA</small></div><button type="button" class="jchat-x" aria-label="Cerrar">${ic('x')}</button></div><div class="jchat-log" aria-live="polite"></div><div class="jchips">${CHIPS.map((c) => `<button type="button">${esc(c)}</button>`).join('')}</div><form><label for="jchat-in" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Escribe tu pregunta</label><input id="jchat-in" type="text" autocomplete="off" placeholder="Pídeme cuentas, chistes, el Evangelio o abrir algo…"><button type="submit">Enviar</button></form>`;
+    box.innerHTML = `<div class="jchat-head"><img src="${AV}" alt=""><div class="jchat-head-info"><b>Joriel</b><small id="jchat-sub">Asistente Virtual · ${nnP}M params + Cerebro JUMA</small></div><div class="jchat-head-acts"><button type="button" class="jchat-clear" data-jchat-clear aria-label="Limpiar chat" title="Limpiar conversación">🧹</button><button type="button" class="jchat-x" aria-label="Cerrar">${ic('x')}</button></div></div><div class="jchat-log" aria-live="polite"></div><div class="jchips-box" id="jchips-box"><div class="jchips-bar"><span>⚡ Atajos rápidos</span><button type="button" class="jchips-tog" data-jchips-tog>Ocultar ▾</button></div><div class="jchips">${CHIPS.map((c) => `<button type="button" data-jchip-q="${esc(c.q)}">${esc(c.label)}</button>`).join('')}</div></div><form><label for="jchat-in" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Escribe tu pregunta</label><input id="jchat-in" type="text" autocomplete="off" placeholder="Pídeme versículos, dudas de fe, música, cuentas o abrir algo…"><button type="submit">Enviar</button></form>`;
     document.body.appendChild(box); syncJorielDockUI();
     log = box.querySelector('.jchat-log');
     box.querySelector('.jchat-x').addEventListener('click', close);
-    box.querySelector('.jchips').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) ask(b.textContent); });
+    box.querySelector('[data-jchat-clear]').addEventListener('click', () => {
+      if (streamTimer) { clearInterval(streamTimer); streamTimer = 0; }
+      jCtx.history = []; jCtx.lastTopic = ''; jCtx.pendingYes = ''; jCtx.trivia = null;
+      log.innerHTML = '';
+      add(`<p>Conversación reiniciada ✨ ¿En qué te ayudo ahora?</p>`);
+    });
+    box.querySelector('[data-jchips-tog]').addEventListener('click', (e) => {
+      const cb = box.querySelector('#jchips-box');
+      if (!cb) return;
+      const collapsed = cb.classList.toggle('collapsed');
+      e.currentTarget.textContent = collapsed ? 'Mostrar atajos ▴' : 'Ocultar ▾';
+    });
+    box.querySelector('.jchips').addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (b) ask(b.dataset.jchipQ || b.textContent);
+    });
     box.querySelector('form').addEventListener('submit', (e) => { e.preventDefault(); const i = box.querySelector('input'); ask(i.value); i.value = ''; });
     box.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
     box.addEventListener('click', (e) => {
@@ -9400,6 +9994,7 @@ document.addEventListener('click', (e) => {
       const f = e.target.closest('[data-feopen]'); if (f && window.JUMA_FE) { close(); window.JUMA_FE.abrir(f.dataset.feopen); }
       const mk = e.target.closest('[data-mapk]'); if (mk && window.JUMA_FE) { close(); window.JUMA_FE.paisMapa(mk.dataset.mapk); }
       const lg = e.target.closest('[data-launch-game]'); if (lg) { close(); abrirJuego(lg.dataset.launchGame); }
+      const lm = e.target.closest('[data-launch-music]'); if (lm && window.JUMA_MUSICA) { close(); window.JUMA_MUSICA.openWithQuery(lm.dataset.launchMusic || ''); }
       const lb = e.target.closest('[data-launch-book]'); if (lb) { close(); abrirLibro(lb.dataset.launchBook); }
       /* Los botones de Joriel abren el bloque del inicio que haga falta y bajan hasta la sección */
       const g = e.target.closest('[data-goto]'); if (g) { close(); switchSection(String(g.dataset.goto || '').replace(/^#/, '')); }

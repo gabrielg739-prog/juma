@@ -1395,6 +1395,60 @@ body.is-guest .solo-miembros { display: none !important; }
 .rifa-p-btn .avatar{width:34px;height:34px;font-size:13px;flex:0 0 auto}
 .rifa-p-btn b{display:block;font-size:13px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rifa-p-btn small{display:block;font-size:11px;font-weight:700}
+
+/* ---------- reproductor de música católica ---------- */
+.mus-wrap{max-width:980px;margin:0 auto;padding:24px 16px 96px;display:flex;flex-direction:column;gap:18px}
+.mus-hero{position:relative;overflow:hidden;border-radius:24px;padding:24px 22px;color:#fff;background:linear-gradient(135deg,#061536 0%,#14388C 58%,#1F4FB0 100%);box-shadow:0 24px 50px -18px rgba(6,21,54,.6)}
+.mus-hero-top{display:flex;flex-wrap:wrap;align-items:center;gap:18px}
+.mus-disc{position:relative;width:96px;height:96px;flex:0 0 auto;border-radius:24px;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.3),rgba(255,255,255,.06));border:2px solid rgba(255,255,255,.26);display:grid;place-items:center;box-shadow:0 16px 32px rgba(0,0,0,.35)}
+.mus-disc-vinyl{width:68px;height:68px;border-radius:50%;background:radial-gradient(circle,#FFD25A 0 18%,#0B193D 19% 46%,#1E3A8A 47% 72%,#07112B 73%);display:grid;place-items:center;box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+.mus-hero.is-playing .mus-disc-vinyl{animation:musSpin 7s linear infinite}
+@keyframes musSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.mus-eq{display:inline-flex;align-items:flex-end;gap:3px;height:16px}
+.mus-eq i{display:block;width:3px;height:5px;border-radius:2px;background:#FFD25A;transition:height .2s}
+.mus-hero.is-playing .mus-eq i,.mus-row.is-active.is-playing .mus-eq i{animation:musEq .75s ease-in-out infinite alternate}
+.mus-hero.is-playing .mus-eq i:nth-child(2),.mus-row.is-active.is-playing .mus-eq i:nth-child(2){animation-delay:.18s}
+.mus-hero.is-playing .mus-eq i:nth-child(3),.mus-row.is-active.is-playing .mus-eq i:nth-child(3){animation-delay:.34s}
+@keyframes musEq{from{height:4px}to{height:16px}}
+.mus-meta{flex:1 1 220px;min-width:0}
+.mus-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(255,210,90,.18);color:#FFE484;font-size:12px;font-weight:800;margin-bottom:8px}
+.mus-title{margin:0;font-size:clamp(22px,4vw,30px);line-height:1.15;font-weight:900}
+.mus-artist{margin:4px 0 0;font-size:15px;color:#CFE0FF;font-weight:600}
+.mus-verse{margin:8px 0 0;font-size:13px;color:rgba(255,255,255,.82);font-style:italic}
+.mus-seek-box{margin-top:18px;display:flex;flex-direction:column;gap:6px}
+.mus-seek{width:100%;accent-color:#FFD25A;cursor:pointer;height:6px}
+.mus-times{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#BFD3F2;font-variant-numeric:tabular-nums}
+.mus-ctrls{margin-top:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.mus-main-btns{display:flex;align-items:center;gap:10px}
+.mus-btn{width:42px;height:42px;border-radius:50%;border:1.5px solid rgba(255,255,255,.26);background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center;font-size:16px;font-weight:800;cursor:pointer;transition:transform .12s,background .15s}
+.mus-btn:hover{background:rgba(255,255,255,.2)}
+.mus-btn.on{background:#FFD25A;color:#061536;border-color:#FFD25A}
+.mus-btn.play{width:54px;height:54px;background:#FFD25A;color:#061536;border-color:#FFD25A;font-size:20px;box-shadow:0 10px 24px rgba(245,158,11,.4)}
+.mus-extra-btns{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.mus-pill{min-height:36px;padding:0 12px;border-radius:999px;border:1.5px solid rgba(255,255,255,.26);background:rgba(255,255,255,.1);color:#fff;font-size:12.5px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.mus-pill.on{background:#FFD25A;color:#061536;border-color:#FFD25A}
+.mus-toolbar{display:flex;flex-direction:column;gap:10px}
+.mus-cats{display:flex;flex-wrap:wrap;gap:7px}
+.mus-cat{min-height:34px;padding:0 13px;border-radius:999px;border:1.5px solid #CBD5E1;background:#fff;color:var(--navy);font-size:13px;font-weight:800;cursor:pointer}
+.mus-cat.on{background:var(--royal,#2452C8);color:#fff;border-color:var(--royal,#2452C8)}
+.mus-list{display:grid;grid-template-columns:1fr;gap:9px}
+@media(min-width:720px){.mus-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mus-row{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:15px;border:1.5px solid #E2E8F0;background:#fff;cursor:pointer;transition:border-color .15s,background .15s,transform .12s;text-align:left}
+.mus-row:hover{border-color:#93C5FD;background:#F8FAFF}
+.mus-row.is-active{border-color:#2452C8;background:#EEF4FF;box-shadow:0 6px 16px -8px rgba(36,82,200,.35)}
+.mus-row-num{width:38px;height:38px;border-radius:11px;flex:0 0 auto;display:grid;place-items:center;color:#fff;font-weight:900;font-size:14px}
+.mus-row-info{flex:1 1 auto;min-width:0}
+.mus-row-info b{display:block;font-size:14.5px;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mus-row-info small{display:block;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mus-row-fav{width:34px;height:34px;border-radius:50%;border:0;background:transparent;font-size:16px;cursor:pointer;display:grid;place-items:center;flex:0 0 auto}
+.mus-mini{position:fixed;right:16px;bottom:16px;z-index:39;width:min(340px,calc(100vw - 32px));background:#061536;color:#fff;border-radius:16px;padding:8px 10px;display:flex;align-items:center;gap:10px;box-shadow:0 16px 36px -10px rgba(6,21,54,.65);border:1px solid rgba(255,255,255,.16)}
+.mus-mini.hide{display:none}
+.mus-mini-go{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:9px;background:transparent;border:0;color:inherit;text-align:left;cursor:pointer;padding:2px}
+.mus-mini-go b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mus-mini-go small{display:block;font-size:11.5px;color:#BFD3F2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mus-mini-btn{width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:14px;font-weight:800;cursor:pointer;display:grid;place-items:center;flex:0 0 auto}
+.mus-mini-btn.play{background:#FFD25A;color:#061536}
+@media(max-width:640px){.mus-mini{left:78px;right:10px;width:auto;bottom:calc(var(--tab-h,64px) + 10px + env(safe-area-inset-bottom))}}
 </style>
 </head>
 <body class="is-guest">
@@ -1968,6 +2022,7 @@ body.is-guest .solo-miembros { display: none !important; }
 <div class="pagina-comunidad hide" id="view-juegos"></div>
 <div class="pagina-comunidad hide" id="view-encuestas"></div>
 <div class="pagina-comunidad hide" id="view-adviento"></div>
+<div class="pagina-comunidad hide" id="view-musica"></div>
 </main>
 
 
