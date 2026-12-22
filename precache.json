@@ -1,7 +1,7 @@
 {
- "version": "422b7c4cf5a3",
+ "version": "50a644493597",
  "recursos": "juma-recursos-v1",
- "tamano": 249446367,
+ "tamano": 249457964,
  "archivos": [
   {
    "ruta": "audio/cumpleanos.mp3",
@@ -780,8 +780,8 @@
   },
   {
    "ruta": "js/app.js",
-   "tamano": 841167,
-   "hash": "71be465da1ba"
+   "tamano": 841182,
+   "hash": "7e93b6fa9fd4"
   },
   {
    "ruta": "js/fe.js",
@@ -1620,8 +1620,8 @@
   },
   {
    "ruta": "juegos/chinchon.html",
-   "tamano": 72204,
-   "hash": "5ebc65bb07f5"
+   "tamano": 83786,
+   "hash": "6f668a29f1b9"
   },
   {
    "ruta": "juegos/cuadros/cap1-consolata.jpg",

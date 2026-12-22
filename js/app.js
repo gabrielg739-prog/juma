@@ -3670,7 +3670,7 @@ function renderJuegosView() {
       </article>
       <article class="lib-card">
         <div class="lib-cover con-img" style="--bk:#0a2a38;background-image:url(juegos/portadas/chinchon.jpg)" role="img" aria-label="Portada de Chinchón JUMA"><b>Chinchón JUMA</b></div>
-        <div class="lib-info"><h2>Chinchón JUMA</h2><small>Baraja inglesa y española · 2 a 6 jugadores · ¡Nuevo!</small><p>Forma tríos y escaleras eligiendo entre baraja inglesa (52 cartas) o española (40/48), con comodines opcionales, bots o sala con amigos.</p>
+        <div class="lib-info"><h2>Chinchón JUMA</h2><small>Baraja inglesa y española · 3 dificultades · 2 a 6 jugadores</small><p>Forma tríos y escaleras eligiendo entre baraja inglesa (52) o española (40/48), con animaciones, 3 niveles de dificultad, bots o sala con amigos.</p>
         <button type="button" class="btn btn-primary btn-sm" data-jugar-juego="juegos/chinchon.html">${ic('gamepad')}Jugar</button></div>
       </article>
       <article class="lib-card lib-soon"><div class="lib-cover lib-cover-empty" aria-hidden="true">${ic('gamepad')}</div><div class="lib-info"><h2>Próximamente</h2><p>Aquí aparecerán nuevos juegos.</p></div></article>

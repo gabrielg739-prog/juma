@@ -35,7 +35,8 @@
   .r-react{position:absolute;right:6px;top:-6px;font-size:15px;background:rgba(6,19,43,.92);border:1px solid var(--oro);border-radius:999px;padding:1px 6px;pointer-events:none;animation:burstPop 1.4s ease forwards;z-index:8}
 
   /* Table center */
-  .table{flex:1 1 auto;min-height:0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:8px;border-radius:22px;border:2px solid rgba(255,210,90,.2);background:radial-gradient(circle at 50% 45%,rgba(34,197,94,.1),rgba(0,0,0,.28));overflow:hidden}
+  .table{flex:1 1 auto;min-height:0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:8px;border-radius:22px;border:2px solid rgba(255,210,90,.2);background:radial-gradient(circle at 50% 45%,rgba(34,197,94,.1),rgba(0,0,0,.28));transition:border-color .3s ease,box-shadow .3s ease;overflow:hidden}
+  .table.my-turn{border-color:rgba(255,210,90,.55);box-shadow:inset 0 0 28px rgba(255,210,90,.09)}
   .table-status{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:8px}
   .info-badge{padding:4px 11px;border-radius:999px;font-size:11.5px;font-weight:800;background:rgba(6,19,43,.78);border:1px solid rgba(255,255,255,.2);color:#e2e8f0}
   .info-badge.oro{border-color:rgba(255,210,90,.55);color:var(--oro)}
@@ -52,10 +53,14 @@
   .deck-pattern span{font-weight:900;font-size:13px;letter-spacing:.08em;color:var(--oro);text-shadow:0 2px 6px rgba(0,0,0,.8)}
   .deck-cnt{position:absolute;bottom:5px;right:7px;font-size:10px;font-weight:900;background:rgba(6,19,43,.85);padding:1px 5px;border-radius:6px;color:#fde68a}
 
-  /* Discard pile */
+  /* Discard pile (stacked like UNO JUMA) */
   .discard-btn{position:relative;width:86px;height:126px;border:0;background:none;padding:0;cursor:pointer;border-radius:13px;transition:transform .14s,box-shadow .2s}
   .discard-btn:active{transform:scale(.95)}
-  .discard-btn.need .scard{box-shadow:0 0 22px rgba(255,210,90,.7),0 10px 22px rgba(0,0,0,.5);border-color:var(--oro)}
+  .discard-btn.need .top-card{box-shadow:0 0 22px rgba(255,210,90,.75),0 10px 22px rgba(0,0,0,.5);border-color:var(--oro)}
+  .discard-stack{position:relative;width:86px;height:126px}
+  .discard-stack .scard{position:absolute;inset:0;transition:transform .22s ease}
+  .discard-stack .top-card.landed{animation:cardLand 240ms cubic-bezier(0.22,1,0.36,1)}
+  @keyframes cardLand{0%{transform:scale(1.13) rotate(var(--rot,0deg))}100%{transform:scale(1) rotate(var(--rot,0deg))}}
   .discard-empty{width:86px;height:126px;border-radius:13px;border:2px dashed rgba(255,255,255,.28);display:grid;place-items:center;font-size:11px;font-weight:800;color:rgba(255,255,255,.45)}
 
   /* Spanish Card (Baraja Española) */
@@ -84,6 +89,9 @@
   /* Fly animations */
   .fly-layer{position:fixed;inset:0;pointer-events:none;z-index:95;overflow:hidden}
   .fly-card{position:fixed;margin:0!important;transform-origin:center center;will-change:transform,opacity}
+  .fly-back{width:70px;height:104px;border-radius:12px;border:2.5px solid #fff7e6;background:linear-gradient(155deg,#1e3a8a,#0f172a);display:grid;place-items:center;box-shadow:0 12px 24px rgba(0,0,0,.55)}
+  .fly-back .deck-pattern{width:54px;height:86px}
+  .fly-back .deck-pattern span{font-size:11px}
   .table-burst{position:absolute;left:50%;top:18%;transform:translate(-50%,-50%);z-index:30;pointer-events:none;font-size:21px;font-weight:900;color:#fff;padding:7px 16px;border-radius:999px;background:rgba(6,19,43,.95);border:2.5px solid var(--oro);box-shadow:0 12px 32px rgba(0,0,0,.65);animation:burstPop 1.05s cubic-bezier(0.22,1,0.36,1) forwards;white-space:nowrap}
   @keyframes burstPop{0%{opacity:0;transform:translate(-50%,-30%) scale(.55)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}75%{opacity:1;transform:translate(-50%,-58%) scale(1)}100%{opacity:0;transform:translate(-50%,-78%) scale(.92)}}
 
@@ -168,7 +176,7 @@
   .confetti-p{position:fixed;width:9px;height:9px;border-radius:2px;pointer-events:none;z-index:96}
 
   @media (max-width:460px){
-    .deck-btn,.discard-btn,.discard-empty,.scard:not(.hcard){width:74px;height:110px}
+    .deck-btn,.discard-btn,.discard-stack,.discard-empty,.scard:not(.hcard){width:74px;height:110px}
     .deck-pattern{width:58px;height:92px}
     .scard:not(.hcard) .c-art{width:38px;height:48px}
     .hcard{width:66px;height:98px;margin-left:-12px}
@@ -212,7 +220,7 @@
 
       <div class="pile-col">
         <button type="button" class="discard-btn" id="btn-draw-discard" aria-label="Tomar carta del pozo">
-          <div id="discard-slot"><div class="discard-empty">Pozo vacío</div></div>
+          <div id="discard-slot" class="discard-stack"><div class="discard-empty">Pozo vacío</div></div>
         </button>
         <span class="pile-lbl">Pozo</span>
       </div>
@@ -295,10 +303,18 @@
         </select>
       </div>
       <div class="cfg-row">
-        <label for="sel-pace">Ritmo de bots</label>
+        <label for="sel-diff">Dificultad (Bots)</label>
+        <select id="sel-diff">
+          <option value="easy">Fácil (Aprendiz)</option>
+          <option value="normal" selected>Normal (Misionero)</option>
+          <option value="hard">Difícil (Maestro)</option>
+        </select>
+      </div>
+      <div class="cfg-row">
+        <label for="sel-pace">Ritmo de la mesa</label>
         <select id="sel-pace">
-          <option value="slow">Pausado</option>
-          <option value="normal" selected>Normal</option>
+          <option value="slow">Muy pausado</option>
+          <option value="normal" selected>Pausado / Normal</option>
           <option value="fast">Ágil</option>
         </select>
       </div>
@@ -406,6 +422,7 @@ import { abrirSala } from './lib/sala.js';
   const selDeck = document.getElementById('sel-deck');
   const selLimit = document.getElementById('sel-limit');
   const selClose = document.getElementById('sel-close');
+  const selDiff = document.getElementById('sel-diff');
   const selPace = document.getElementById('sel-pace');
   const chkJokers = document.getElementById('chk-jokers');
 
@@ -709,10 +726,12 @@ import { abrirSala } from './lib/sala.js';
   let red = null;
   let sala = null;
   let botTimer = 0;
+  let roundModalTimer = 0;
   let moveSeq = 0;
   let lastAnimSeq = 0;
   let lastReactSeq = 0;
   let selectedCardId = null;
+  let pendingFlyRect = null;
   let prevHandIds = new Set();
 
   let hostState = null;
@@ -789,6 +808,7 @@ import { abrirSala } from './lib/sala.js';
     st.phase = 'draw'; // 'draw' | 'discard' | 'round_end'
     st.drawnFromDiscardId = null;
     st.lastClosedInfo = null;
+    st.recentPicked = [];
     st.winner = null;
 
     // First active player starts (rotating start player across rounds)
@@ -801,10 +821,12 @@ import { abrirSala } from './lib/sala.js';
 
   function startMatchHost(playersList, opts) {
     clearTimeout(botTimer);
+    clearTimeout(roundModalTimer);
     scMenu.classList.add('hide');
     scRound.classList.add('hide');
     scClosePick.classList.add('hide');
     selectedCardId = null;
+    pendingFlyRect = null;
     prevHandIds = new Set();
 
     hostState = {
@@ -813,6 +835,7 @@ import { abrirSala } from './lib/sala.js';
       jokers: !!opts.jokers,
       limitPts: opts.limitPts || 100,
       closeMax: opts.closeMax || 4,
+      difficulty: opts.difficulty || 'normal',
       pace: opts.pace || 'normal',
       myId: playersList[0].id,
       round: 1,
@@ -821,6 +844,7 @@ import { abrirSala } from './lib/sala.js';
       deck: [],
       discard: [],
       drawnFromDiscardId: null,
+      recentPicked: [],
       lastClosedInfo: null,
       winner: null,
       lastAction: null,
@@ -840,10 +864,12 @@ import { abrirSala } from './lib/sala.js';
       jokers: st.jokers,
       limitPts: st.limitPts,
       closeMax: st.closeMax,
+      difficulty: st.difficulty,
       turnIdx: st.turnIdx,
       phase: st.phase,
       deckCount: st.deck.length,
       topDiscard: st.discard.length ? st.discard[st.discard.length - 1] : null,
+      recentDiscard: st.discard.slice(-3),
       drawnFromDiscardId: st.drawnFromDiscardId,
       myHand: me ? me.hand.map((c) => ({ ...c })) : [],
       banner: st.banner,
@@ -892,10 +918,8 @@ import { abrirSala } from './lib/sala.js';
   function closeRoundHost(st, closer, opt) {
     // Discard the closing card first
     const idx = closer.hand.findIndex((c) => c.id === opt.discard.id);
-    if (idx >= 0) {
-      const [disc] = closer.hand.splice(idx, 1);
-      st.discard.push(disc);
-    }
+    const closedCard = idx >= 0 ? closer.hand.splice(idx, 1)[0] : null;
+    if (closedCard) st.discard.push(closedCard);
     st.phase = 'round_end';
 
     const results = [];
@@ -961,6 +985,7 @@ import { abrirSala } from './lib/sala.js';
       seq: ++moveSeq,
       type: 'close',
       pid: closer.id,
+      card: closedCard,
       text: opt.kind === 'chinchon' ? '👑 ¡CHINCHÓN!' : `✋ ¡${closer.name} cerró!`
     };
     broadcastState();
@@ -1004,6 +1029,7 @@ import { abrirSala } from './lib/sala.js';
         active.hand.push(c);
         hostState.phase = 'discard';
         hostState.drawnFromDiscardId = c.id;
+        hostState.recentPicked = (hostState.recentPicked || []).concat([{ pid: active.id, suit: c.suit, val: c.val }]).slice(-8);
         hostState.banner = `${active.name} tomó ${cardShort(c)} del pozo · Elige descarte`;
         hostState.lastAction = { seq: ++moveSeq, type: 'draw_discard', pid: active.id, card: c };
         broadcastState();
@@ -1038,13 +1064,32 @@ import { abrirSala } from './lib/sala.js';
     }
   }
 
-  /* ---------- Bots Inteligentes ---------- */
+  /* ---------- Bots por Niveles de Dificultad + Ritmo Pausado ---------- */
+  function handPotentialBonus(deadwood, deckSize) {
+    if (!deadwood || deadwood.length < 2) return 0;
+    const seq = seqForDeck(deckSize);
+    let bonus = 0;
+    for (let i = 0; i < deadwood.length; i++) {
+      for (let j = i + 1; j < deadwood.length; j++) {
+        const a = deadwood[i], b = deadwood[j];
+        if (a.isJoker || b.isJoker) { bonus -= 6; continue; }
+        if (a.val === b.val) bonus -= 4;
+        if (a.suit === b.suit) {
+          const d = Math.abs(seq.indexOf(a.val) - seq.indexOf(b.val));
+          if (d === 1) bonus -= 4;
+          else if (d === 2) bonus -= 2;
+        }
+      }
+    }
+    return bonus;
+  }
+
   function scheduleBotTurn() {
     clearTimeout(botTimer);
     if (!hostState || hostState.winner || hostState.phase === 'round_end') return;
     const active = hostState.players[hostState.turnIdx];
     if (!active || !active.isBot) return;
-    const delay = hostState.pace === 'fast' ? 480 : (hostState.pace === 'slow' ? 1200 : 800);
+    const delay = hostState.pace === 'fast' ? 850 : (hostState.pace === 'slow' ? 2200 : 1450);
     botTimer = setTimeout(() => runBotTurn(), delay);
   }
 
@@ -1052,50 +1097,75 @@ import { abrirSala } from './lib/sala.js';
     if (!hostState || hostState.winner || hostState.phase === 'round_end') return;
     const bot = hostState.players[hostState.turnIdx];
     if (!bot || !bot.isBot) return;
+    const diff = hostState.difficulty || 'normal';
 
-    // 1. Evaluate whether top of discard helps bot hand meaningfully
+    // 1. Evaluar si conviene tomar la carta del Pozo según la dificultad
     const curSol = solveBestHand(bot.hand, hostState.deckSize);
+    const curPot = curSol.deadwoodPts * 10 + (diff === 'hard' ? handPotentialBonus(curSol.deadwood, hostState.deckSize) * 4 : 0);
     const topDisc = hostState.discard.length ? hostState.discard[hostState.discard.length - 1] : null;
     let takeDiscard = false;
     if (topDisc) {
       const testHand8 = bot.hand.concat([topDisc]);
       const closeWithTop = evaluateCloseOptions(testHand8, hostState.deckSize, hostState.closeMax, topDisc.id);
       if (closeWithTop.length > 0) {
-        takeDiscard = true;
+        takeDiscard = diff !== 'easy' || closeWithTop[0].kind !== 'close' || Math.random() < 0.75;
       } else {
-        // Check if picking topDisc lowers best deadwood after discarding some other card
-        let bestAfter = 999;
+        let bestAfterDead = 999;
+        let bestAfterScore = Infinity;
         for (let i = 0; i < testHand8.length; i++) {
           if (testHand8[i].id === topDisc.id) continue;
           const rem7 = testHand8.filter((_, idx) => idx !== i);
           const s = solveBestHand(rem7, hostState.deckSize);
-          if (s.deadwoodPts < bestAfter) bestAfter = s.deadwoodPts;
+          if (s.deadwoodPts < bestAfterDead) bestAfterDead = s.deadwoodPts;
+          const sc = s.deadwoodPts * 10 + (diff === 'hard' ? handPotentialBonus(s.deadwood, hostState.deckSize) * 4 : 0);
+          if (sc < bestAfterScore) bestAfterScore = sc;
         }
-        if (bestAfter <= curSol.deadwoodPts - 3 || (topDisc.isJoker)) {
-          takeDiscard = true;
+        if (diff === 'easy') {
+          takeDiscard = topDisc.isJoker || (bestAfterDead <= curSol.deadwoodPts - 7 && Math.random() < 0.65);
+        } else if (diff === 'hard') {
+          takeDiscard = topDisc.isJoker || bestAfterScore <= curPot - 40;
+        } else {
+          takeDiscard = topDisc.isJoker || bestAfterDead <= curSol.deadwoodPts - 3;
         }
       }
     }
 
     handleActionHost(bot.id, { type: takeDiscard ? 'draw_discard' : 'draw_deck' });
 
-    const discDelay = hostState.pace === 'fast' ? 420 : (hostState.pace === 'slow' ? 980 : 650);
+    const discDelay = hostState.pace === 'fast' ? 700 : (hostState.pace === 'slow' ? 1800 : 1200);
     botTimer = setTimeout(() => {
       if (!hostState || hostState.winner || hostState.phase !== 'discard') return;
       const b = hostState.players[hostState.turnIdx];
       if (!b || b.id !== bot.id) return;
 
-      // Check close opportunity
+      // 2. Decidir si cerrar según dificultad
       const closeOpts = evaluateCloseOptions(b.hand, hostState.deckSize, hostState.closeMax, hostState.drawnFromDiscardId);
       if (closeOpts.length > 0) {
         const bestClose = closeOpts[0];
-        if (bestClose.kind === 'chinchon' || bestClose.kind === 'menos10' || bestClose.roundDelta <= Math.min(3, hostState.closeMax) || hostState.round >= 2) {
+        let shouldClose = false;
+        if (bestClose.kind === 'chinchon' || bestClose.kind === 'menos10') {
+          shouldClose = true;
+        } else if (diff === 'easy') {
+          shouldClose = bestClose.roundDelta <= 2;
+        } else if (diff === 'hard') {
+          const danger = hostState.players.some((p) => p.id !== b.id && !p.eliminated && p.score >= hostState.limitPts - 35);
+          shouldClose = bestClose.roundDelta <= 2 || danger || hostState.round >= 2;
+        } else {
+          shouldClose = bestClose.roundDelta <= Math.min(3, hostState.closeMax) || hostState.round >= 2;
+        }
+        if (shouldClose) {
           handleActionHost(b.id, { type: 'close', cardId: bestClose.discard.id });
           return;
         }
       }
 
-      // Otherwise choose best discard minimizing deadwoodPts (and preferring to drop highest unmelded card)
+      // 3. Elegir mejor descarte según dificultad
+      const nextP = hostState.players[nextActiveIdx(hostState, hostState.turnIdx)];
+      const nextPicked = diff === 'hard' && nextP
+        ? (hostState.recentPicked || []).filter((r) => r.pid === nextP.id)
+        : [];
+      const seq = seqForDeck(hostState.deckSize);
+
       let bestDiscard = b.hand.find((c) => c.id !== hostState.drawnFromDiscardId) || b.hand[0];
       let bestScore = Infinity;
       for (let i = 0; i < b.hand.length; i++) {
@@ -1103,7 +1173,17 @@ import { abrirSala } from './lib/sala.js';
         if (hostState.drawnFromDiscardId && cand.id === hostState.drawnFromDiscardId) continue;
         const rem7 = b.hand.filter((_, idx) => idx !== i);
         const s = solveBestHand(rem7, hostState.deckSize);
-        const penalty = s.deadwoodPts * 100 - cardPts(cand);
+        let penalty = s.deadwoodPts * 100 - cardPts(cand);
+        if (diff === 'easy') {
+          penalty += (Math.random() - 0.5) * 420;
+        } else if (diff === 'hard') {
+          penalty += handPotentialBonus(s.deadwood, hostState.deckSize) * 18;
+          for (const pk of nextPicked) {
+            if (!cand.isJoker && (cand.val === pk.val || (cand.suit === pk.suit && Math.abs(seq.indexOf(cand.val) - seq.indexOf(pk.val)) <= 2))) {
+              penalty += 150;
+            }
+          }
+        }
         if (penalty < bestScore) {
           bestScore = penalty;
           bestDiscard = cand;
@@ -1122,6 +1202,126 @@ import { abrirSala } from './lib/sala.js';
     }
   }
 
+  /* ---------- Animaciones estilo UNO JUMA ---------- */
+  function cardTiltDeg(card) {
+    if (!card || !card.id) return 0;
+    return ((card.id * 37) % 13) - 6;
+  }
+
+  function animateDiscardFly(act, st, topCardEl) {
+    if (!act || !act.card || !topCardEl) return;
+    const dest = topCardEl.getBoundingClientRect();
+    if (!dest.width) return;
+
+    let srcRect = null;
+    if (act.pid === st.myId && pendingFlyRect) {
+      srcRect = pendingFlyRect;
+      pendingFlyRect = null;
+    } else if (act.pid === st.myId) {
+      srcRect = handScrollEl.getBoundingClientRect();
+    } else {
+      const rEl = rivalsEl.querySelector(`.r-chip[data-pid="${act.pid}"]`);
+      srcRect = rEl ? rEl.getBoundingClientRect() : rivalsEl.getBoundingClientRect();
+    }
+
+    const startX = srcRect.left + srcRect.width / 2 - dest.width / 2;
+    const startY = srcRect.top + srcRect.height / 2 - dest.height / 2;
+    const endX = dest.left;
+    const endY = dest.top;
+    const startScale = act.pid === st.myId ? 0.88 : 0.45;
+    const startRot = act.pid === st.myId ? -7 : 16;
+    const endRot = cardTiltDeg(act.card);
+
+    const wrap = document.createElement('div');
+    wrap.className = 'fly-card';
+    wrap.style.left = startX + 'px';
+    wrap.style.top = startY + 'px';
+    wrap.innerHTML = cardHtml(act.card);
+    flyLayer.appendChild(wrap);
+
+    topCardEl.style.visibility = 'hidden';
+    const anim = wrap.animate([
+      { transform: `translate(0, 0) scale(${startScale}) rotate(${startRot}deg)`, opacity: 0.96 },
+      { transform: `translate(${Math.round((endX - startX) * 0.65)}px, ${Math.round((endY - startY) * 0.65 - 18)}px) scale(1.08) rotate(${Math.round(endRot * 0.5)}deg)`, opacity: 1, offset: 0.68 },
+      { transform: `translate(${Math.round(endX - startX)}px, ${Math.round(endY - startY)}px) scale(1) rotate(${endRot}deg)`, opacity: 1 }
+    ], { duration: 380, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+
+    const done = () => {
+      wrap.remove();
+      topCardEl.style.visibility = '';
+      topCardEl.classList.add('landed');
+    };
+    anim.onfinish = done;
+    setTimeout(() => { if (wrap.isConnected) done(); }, 450);
+  }
+
+  function animateDrawFly(act, st) {
+    const isDiscard = act.type === 'draw_discard' && act.card;
+    const src = (isDiscard ? btnDrawDiscard : btnDrawDeck).getBoundingClientRect();
+    if (!src.width) return;
+    let dst = null;
+    if (act.pid === st.myId) {
+      dst = handScrollEl.getBoundingClientRect();
+    } else {
+      const rEl = rivalsEl.querySelector(`.r-chip[data-pid="${act.pid}"]`);
+      dst = rEl ? rEl.getBoundingClientRect() : rivalsEl.getBoundingClientRect();
+    }
+
+    const el = document.createElement('div');
+    if (isDiscard) {
+      el.className = 'fly-card';
+      el.style.left = src.left + 'px';
+      el.style.top = src.top + 'px';
+      el.innerHTML = cardHtml(act.card);
+    } else {
+      el.className = 'fly-card fly-back';
+      el.style.left = (src.left + src.width / 2 - 35) + 'px';
+      el.style.top = (src.top + src.height / 2 - 52) + 'px';
+      el.innerHTML = '<div class="deck-pattern"><span>JUMA</span></div>';
+    }
+    flyLayer.appendChild(el);
+    const dx = (dst.left + dst.width / 2) - (src.left + src.width / 2);
+    const dy = (dst.top + dst.height / 2) - (src.top + src.height / 2);
+    const endScale = act.pid === st.myId ? 0.92 : 0.42;
+    const an = el.animate([
+      { transform: 'translate(0, 0) scale(1) rotate(0deg)', opacity: 1 },
+      { transform: `translate(${Math.round(dx * 0.5)}px, ${Math.round(dy * 0.5 - 14)}px) scale(1.04) rotate(-5deg)`, opacity: 1, offset: 0.55 },
+      { transform: `translate(${Math.round(dx)}px, ${Math.round(dy)}px) scale(${endScale}) rotate(4deg)`, opacity: 0.85 }
+    ], { duration: 360, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+    an.onfinish = () => el.remove();
+    setTimeout(() => { if (el.isConnected) el.remove(); }, 430);
+  }
+
+  function animateDealBurst(st) {
+    const src = btnDrawDeck.getBoundingClientRect();
+    if (!src.width) return;
+    const targets = [handScrollEl.getBoundingClientRect()];
+    st.players.forEach((p) => {
+      if (p.id === st.myId) return;
+      const rEl = rivalsEl.querySelector(`.r-chip[data-pid="${p.id}"]`);
+      if (rEl) targets.push(rEl.getBoundingClientRect());
+    });
+    targets.forEach((dst, idx) => {
+      setTimeout(() => {
+        const el = document.createElement('div');
+        el.className = 'fly-card fly-back';
+        el.style.left = (src.left + src.width / 2 - 35) + 'px';
+        el.style.top = (src.top + src.height / 2 - 52) + 'px';
+        el.innerHTML = '<div class="deck-pattern"><span>JUMA</span></div>';
+        flyLayer.appendChild(el);
+        const dx = (dst.left + dst.width / 2) - (src.left + src.width / 2);
+        const dy = (dst.top + dst.height / 2) - (src.top + src.height / 2);
+        const endScale = idx === 0 ? 0.9 : 0.4;
+        const an = el.animate([
+          { transform: 'translate(0, 0) scale(.9) rotate(0deg)', opacity: 1 },
+          { transform: `translate(${Math.round(dx)}px, ${Math.round(dy)}px) scale(${endScale}) rotate(${(idx % 2 ? 1 : -1) * 10}deg)`, opacity: 0.7 }
+        ], { duration: 360, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+        an.onfinish = () => el.remove();
+        setTimeout(() => { if (el.isConnected) el.remove(); }, 430);
+      }, idx * 70);
+    });
+  }
+
   /* ---------- Renderizado ---------- */
   function renderTable() {
     if (!viewState) return;
@@ -1129,16 +1329,28 @@ import { abrirSala } from './lib/sala.js';
     const active = st.players[st.turnIdx];
     const isMyTurn = active && active.id === st.myId && !st.winner && st.phase !== 'round_end';
     const me = st.players.find((p) => p.id === st.myId);
+    const diffNames = { easy: 'Fácil', normal: 'Normal', hard: 'Difícil' };
+    const hasBots = st.players.some((p) => p.isBot);
 
     roundPillEl.textContent = `Ronda ${st.round}`;
     limitPillEl.textContent = `Límite: ${st.limitPts}`;
-    deckModeBadgeEl.textContent = `${st.deckSize === 52 ? 'Inglesa (52)' : 'Española (' + st.deckSize + ')'}${st.jokers ? ' + 2★' : ''} · Cierre ≤ ${st.closeMax}`;
+    deckModeBadgeEl.textContent = `${st.deckSize === 52 ? 'Inglesa (52)' : 'Española (' + st.deckSize + ')'}${hasBots ? ' · ' + (diffNames[st.difficulty] || 'Normal') : ''}${st.jokers ? ' +2★' : ''} · ≤${st.closeMax}`;
     myTotalBadgeEl.textContent = `Tus puntos: ${me ? me.score : 0}`;
     deckCntEl.textContent = String(st.deckCount);
 
-    // Discard pile visual
-    if (st.topDiscard) {
-      discardSlotEl.innerHTML = cardHtml(st.topDiscard);
+    const tableEl = document.querySelector('.table');
+    if (tableEl) tableEl.classList.toggle('my-turn', !!isMyTurn);
+
+    // Discard pile visual (stacked cards tilted like UNO JUMA)
+    const stackCards = (st.recentDiscard && st.recentDiscard.length) ? st.recentDiscard : (st.topDiscard ? [st.topDiscard] : []);
+    if (stackCards.length) {
+      discardSlotEl.innerHTML = stackCards.map((c, idx) => {
+        const isTop = idx === stackCards.length - 1;
+        const deg = cardTiltDeg(c);
+        const ox = ((c.id * 13) % 7) - 3;
+        const oy = ((c.id * 19) % 7) - 3;
+        return cardHtml(c, isTop ? 'top-card' : 'under-card').replace('<div class="scard ', `<div style="--rot:${deg}deg;transform:translate(${ox}px,${oy}px) rotate(${deg}deg)" class="scard `);
+      }).join('');
     } else {
       discardSlotEl.innerHTML = '<div class="discard-empty">Pozo vacío</div>';
     }
@@ -1219,13 +1431,28 @@ import { abrirSala } from './lib/sala.js';
       selBarEl.hidden = true;
     }
 
-    // SFX & burst
-    if (st.lastAction && st.lastAction.seq !== lastAnimSeq) {
-      lastAnimSeq = st.lastAction.seq;
-      if (st.lastAction.type === 'draw_deck' || st.lastAction.type === 'draw_discard') sfx('draw');
-      else if (st.lastAction.type === 'discard') sfx('card');
-      else if (st.lastAction.type === 'close') sfx('close');
-      if (st.lastAction.text) showBurst(st.lastAction.text);
+    // SFX, flying card animations & burst
+    const act = st.lastAction;
+    let triggeredCloseAnim = false;
+    if (act && act.seq !== lastAnimSeq) {
+      lastAnimSeq = act.seq;
+      if (act.type === 'draw_deck' || act.type === 'draw_discard') {
+        sfx('draw');
+        animateDrawFly(act, st);
+      } else if (act.type === 'discard') {
+        sfx('card');
+        animateDiscardFly(act, st, discardSlotEl.querySelector('.top-card'));
+      } else if (act.type === 'close') {
+        sfx('close');
+        if (act.card) {
+          triggeredCloseAnim = true;
+          animateDiscardFly(act, st, discardSlotEl.querySelector('.top-card'));
+        }
+      } else if (act.type === 'deal') {
+        sfx('card');
+        animateDealBurst(st);
+      }
+      if (act.text) showBurst(act.text);
     }
 
     if (st.lastReaction && st.lastReaction.seq !== lastReactSeq) {
@@ -1281,8 +1508,16 @@ import { abrirSala } from './lib/sala.js';
           <div class="mini-cards">${mHtml.join('')}</div>
         </div>`;
       }).join('');
-      scRound.classList.remove('hide');
+      clearTimeout(roundModalTimer);
+      if (triggeredCloseAnim) {
+        roundModalTimer = setTimeout(() => {
+          if (viewState && viewState.phase === 'round_end') scRound.classList.remove('hide');
+        }, 460);
+      } else {
+        scRound.classList.remove('hide');
+      }
     } else {
+      clearTimeout(roundModalTimer);
       scRound.classList.add('hide');
     }
   }
@@ -1318,6 +1553,7 @@ import { abrirSala } from './lib/sala.js';
           toast('No puedes descartar la misma carta que acabas de tomar del pozo');
           return;
         }
+        pendingFlyRect = cardEl.getBoundingClientRect();
         selectedCardId = null;
         sendAction({ type: 'discard', cardId: cid });
       } else {
@@ -1348,12 +1584,16 @@ import { abrirSala } from './lib/sala.js';
   document.getElementById('btn-mv-right').addEventListener('click', () => moveSelected(1));
   document.getElementById('btn-discard-sel').addEventListener('click', () => {
     if (!selectedCardId) return;
+    const el = handScrollEl.querySelector(`.hcard[data-cid="${selectedCardId}"]`);
+    if (el) pendingFlyRect = el.getBoundingClientRect();
     const cid = selectedCardId;
     selectedCardId = null;
     sendAction({ type: 'discard', cardId: cid });
   });
   btnCloseSel.addEventListener('click', () => {
     if (!selectedCardId) return;
+    const el = handScrollEl.querySelector(`.hcard[data-cid="${selectedCardId}"]`);
+    if (el) pendingFlyRect = el.getBoundingClientRect();
     const cid = selectedCardId;
     selectedCardId = null;
     sendAction({ type: 'close', cardId: cid });
@@ -1435,6 +1675,7 @@ import { abrirSala } from './lib/sala.js';
           jokers: hostState.jokers,
           limitPts: hostState.limitPts,
           closeMax: hostState.closeMax,
+          difficulty: hostState.difficulty,
           pace: hostState.pace
         });
       } else {
@@ -1465,6 +1706,7 @@ import { abrirSala } from './lib/sala.js';
       deckSize: Number(selDeck.value) || 52,
       limitPts: Number(selLimit.value) || 100,
       closeMax: Number(selClose.value) || 4,
+      difficulty: selDiff.value || 'normal',
       pace: selPace.value || 'normal',
       jokers: chkJokers.checked
     });
